@@ -3,86 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>בית | המטרו ברמלה</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <title>רמלה בתנועה | המטרו ברמלה</title>
+  <style>
+    /* סגנונות בסיס מתוך הדף המקורי של החתך */
+    *{box-sizing:border-box}
+    html{background:#111;color:#f4f1ed;font:16px Arial,sans-serif}
+    body{margin:auto;max-width:1550px;min-height:100svh;background:#151414}
+    section{background:#101010;border-bottom:1px solid #47423f}
+    svg{width:100%;display:block}
+    a{color:#ff8cab}
+    /* כפתור הכניסה לאתר */
+    .mast-actions{display:flex;align-items:center;gap:12px}
+    .enter{display:inline-flex;align-items:center;min-height:42px;padding:9px 18px;border-radius:24px;background:#ffc0d1;color:#231820;font-weight:700;text-decoration:none;white-space:nowrap}
+    .enter:hover{background:#ffd6e1}
+    @media(max-width:540px){.mast{flex-wrap:wrap;gap:8px}}
+  </style>
+  <link rel="stylesheet" href="cover/lab.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <a class="logo" href="index.html"><span class="logo-mark">M</span>המטרו ברמלה</a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">תפריט</button>
-      <nav class="site-nav" id="site-nav" aria-label="ניווט ראשי">
-        <ul>
-        <li><a href="index.html" aria-current="page">בית</a></li>
-        <li><a href="about.html">רקע</a></li>
-        <li><a href="analysis.html">ניתוח</a></li>
-        <li><a href="proposal.html">ההצעה</a></li>
-        <li><a href="map.html">מפה</a></li>
-        <li><a href="participate.html">השתתפות</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="container">
-        <span class="eyebrow">פרויקט לימודי · תכנון עירוני</span>
-        <h1>המטרו ברמלה:<br>איך תחנה משנה עיר</h1>
-        <p class="lead">בפרויקט בוחנים איך הגעת המטרו יכולה לחבר מחדש את רמלה: את המרחב סביב התחנות, את הרחובות ואת האנשים שגרים בהם.
-        <span class="todo">להחלפה: תקציר הפרויקט במשפט או שניים</span></p>
-        <div class="btn-row">
-          <a class="btn" href="about.html">על הפרויקט</a>
-          <a class="btn secondary" href="map.html">למפה האינטראקטיבית</a>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="container">
-        <h2>מה יש באתר</h2>
-        <div class="grid">
-          <div class="card">
-            <h3>רקע</h3>
-            <p>רמלה, תוכנית המטרו והשאלה התכנונית שעומדת במרכז הפרויקט.</p>
-            <a class="more" href="about.html">לקריאה ←</a>
-          </div>
-          <div class="card">
-            <h3>ניתוח</h3>
-            <p>ניתוח של המצב הקיים: תנועה, שימושי קרקע, מרחב ציבורי ואוכלוסייה.</p>
-            <a class="more" href="analysis.html">לניתוח ←</a>
-          </div>
-          <div class="card">
-            <h3>ההצעה</h3>
-            <p>ההצעה התכנונית: הדמיות, תוכניות ועקרונות התכנון.</p>
-            <a class="more" href="proposal.html">להצעה ←</a>
-          </div>
-          <div class="card">
-            <h3>מפה</h3>
-            <p>מפה אינטראקטיבית של התחנות, הקו ואזורי ההשפעה.</p>
-            <a class="more" href="map.html">למפה ←</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="container">
-        <div class="placeholder-img wide">תמונה ראשית / הדמיה של הפרויקט<br>להחלפה</div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      פרויקט לימודי · המטרו ברמלה · <span class="todo">להחלפה: שם הסטודנט/ית, המוסד, המנחה ושנה</span>
-    </div>
-  </footer>
-
-  <script src="js/site.js"></script>
+<section id="motion"><div class="mast"><div><span>רמלה בתנועה</span><h1>האדמה נפערת</h1></div><div class="mast-actions"><a class="enter" href="home.html">כניסה לאתר ←</a><button id="sound" aria-pressed="false">הפעלת צליל</button></div></div><div id="world"><svg id="cut" tabindex="0" aria-label="חתך פנורמי של רמלה. חצים לצדדים לתנועה, חץ מטה לפתיחה וחץ מעלה לסגירה." xmlns="http://www.w3.org/2000/svg"></svg><span id="place"></span></div><p id="hint">במחשב קרבי את הסמן לקצה כדי לנוע ברחוב. בטלפון החליקי לצדדים. משכי מהקרקע מטה כדי להעמיק, ואז הצידה כדי למתוח את הפתח. תנועה חזרה מצרה אותו.</p><div class="choices"><button id="prev" aria-label="שמאלה לאורך הרחוב">←</button><label class="breadth">רוחב הבקע<input id="breadth" type="range" min="0" max="100" value="35"></label><button id="dig">פתיחת הקרקע</button><button id="next" aria-label="ימינה לאורך הרחוב">→</button></div><details><summary>מה מתועד בחתך?</summary><p>תצלומי הפריטים המגולפים והמשקולות מתוך תיק התיעוד של רמלה, עמ׳ 18, 23–24 ו־72. תצלומי הרחוב והתחנות מעמ׳ 36 ו־61. הגזירים הופרדו מהרקע לצורך ההנפשה. מקום הופעתם בבקע הוא בחירה אמנותית. החזיתות והחפירות נגזרו מחומרי הפרויקט. שלוש ההדמיות במקטע העתידי מציגות בינוי מוצע. מיקום החפירות הבלתי מזוהות ומסלול הרכבת העילית הם המחשה. האתרים חוברו לפנורמה רעיונית. המגדל הלבן ניצב בקצה מתחם המסגד ושלושת המאגרים מתחת לחצר. בבריכת הקשתות פתחי השאיבה בגג נמצאים מעל המאגר. המרחקים, המבנים העתידיים, המטרו והממצאים המרחפים מוצגים כהמחשה. <a href="https://deadseaquake.info/pdfs/temp/ByzIsTrans.pdf#page=181">תכנית המסגד והמאגרים</a> · <a href="https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=1575">דוח חפירת בריכת הקשתות</a></p></details></section>
+<script src="cover/lab.js"></script>
 </body>
 </html>
