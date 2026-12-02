@@ -1,0 +1,29 @@
+{
+  "type": "FeatureCollection",
+  "_note": "נתוני דוגמה בלבד, לא התוואי האמיתי. להחלפה בנתוני הפרויקט.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "kind": "line", "name": "תוואי לדוגמה" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[34.8560, 31.9335], [34.8625, 31.9290], [34.8700, 31.9265], [34.8775, 31.9285]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "station", "name": "תחנה א' (דוגמה)", "description": "להחלפה: תיאור התחנה, מה יש סביבה ומה מוצע." },
+      "geometry": { "type": "Point", "coordinates": [34.8560, 31.9335] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "station", "name": "תחנה ב' (דוגמה)", "description": "להחלפה: תיאור התחנה, מה יש סביבה ומה מוצע." },
+      "geometry": { "type": "Point", "coordinates": [34.8700, 31.9265] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "station", "name": "תחנה ג' (דוגמה)", "description": "להחלפה: תיאור התחנה, מה יש סביבה ומה מוצע." },
+      "geometry": { "type": "Point", "coordinates": [34.8775, 31.9285] }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מפה | המטרו ברמלה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html"><span class="logo-mark">M</span>המטרו ברמלה</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">תפריט</button>
+      <nav class="site-nav" id="site-nav" aria-label="ניווט ראשי">
+        <ul>
+        <li><a href="index.html">בית</a></li>
+        <li><a href="about.html">רקע</a></li>
+        <li><a href="analysis.html">ניתוח</a></li>
+        <li><a href="proposal.html">ההצעה</a></li>
+        <li><a href="map.html" aria-current="page">מפה</a></li>
+        <li><a href="participate.html">השתתפות</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <h1>מפה אינטראקטיבית</h1>
+      <p>הדלקה וכיבוי של שכבות, ולחיצה על תחנה כדי לראות פרטים.</p>
+    </div>
+
+    <div class="container">
+      <div class="note"><strong>שימו לב:</strong> הנקודות והקו במפה הם נתוני דוגמה בלבד, ולא התוואי האמיתי. הם יוחלפו בנתוני הפרויקט.</div>
+      <div class="map-wrap">
+        <aside class="map-panel card">
+          <div>
+            <h3>שכבות</h3>
+            <label class="layer-toggle"><input type="checkbox" data-layer="line" checked><span class="swatch line" style="background:#0e6b5c"></span>תוואי המטרו</label>
+            <label class="layer-toggle"><input type="checkbox" data-layer="stations" checked><span class="swatch dot" style="background:#0e6b5c"></span>תחנות</label>
+            <label class="layer-toggle"><input type="checkbox" data-layer="radius" checked><span class="swatch" style="background:#0e6b5c33;border:1px solid #0e6b5c"></span>טווח הליכה (500 מ')</label>
+          </div>
+          <div id="station-info">
+            <h3>פרטי תחנה</h3>
+            <p style="color:var(--muted);margin:0">לחצו על תחנה במפה.</p>
+          </div>
+        </aside>
+        <div id="map" role="region" aria-label="מפת המטרו ברמלה"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      פרויקט לימודי · המטרו ברמלה · <span class="todo">להחלפה: שם הסטודנט/ית, המוסד, המנחה ושנה</span>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>
