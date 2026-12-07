@@ -1,0 +1,76 @@
+# Publishes the site to GitHub Pages:
+#   main    -> https://moria2026.github.io/STUDIO/          (the live site)
+#   staging -> https://moria2026.github.io/STUDIO/staging/  (the test site)
+#
+# Requires: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+
+name: Publish site
+
+on:
+  push:
+    branches: [main, staging]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # The github-pages environment only accepts deployments from main by default,
+  # so a push to staging asks main to republish both versions.
+  trigger-from-staging:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+
+      - name: Check out staging
+        id: staging
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+          path: staging
+
+      - name: Assemble the site
+        run: |
+          mkdir _site
+          cp -r main/. _site/ && rm -rf _site/.git _site/.github
+          if [ -d staging ] && [ "${{ steps.staging.outcome }}" = "success" ]; then
+            mkdir -p _site/staging
+            cp -r staging/. _site/staging/ && rm -rf _site/staging/.git _site/staging/.github
+            # Mark the test site: keep it out of search engines and show a label.
+            for f in _site/staging/*.html; do
+              sed -i 's|<head>|<head>\n  <meta name="robots" content="noindex">|' "$f"
+              sed -i 's|</body>|<div style="position:fixed;bottom:0;left:0;z-index:99999;background:#c0392b;color:#fff;font:bold 13px sans-serif;padding:4px 10px;border-top-right-radius:6px;pointer-events:none">גרסת בדיקה</div>\n</body>|' "$f"
+            done
+          fi
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
