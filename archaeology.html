@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ממצאים ארכיאולוגיים | המטרו ברמלה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/archaeology.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="home.html"><span class="logo-mark">M</span>המטרו ברמלה</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">תפריט</button>
+      <nav class="site-nav" id="site-nav" aria-label="ניווט ראשי">
+        <ul>
+        <li><a href="index.html">שער</a></li>
+        <li><a href="home.html">בית</a></li>
+        <li><a href="history.html">היסטוריה</a></li>
+        <li><a href="archaeology.html" aria-current="page">ממצאים</a></li>
+        <li><a href="analysis.html">ניתוח</a></li>
+        <li><a href="proposal.html">ההצעה</a></li>
+        <li><a href="map.html">מפה</a></li>
+        <li><a href="participate.html">השתתפות</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container arch-head">
+      <div>
+        <span class="eyebrow">אטלס ארכיאולוגי · רמלה</span>
+        <h1>ממצאים ארכיאולוגיים ברמלה</h1>
+        <p>חפירות שפורסמו על ידי רשות העתיקות. לחצו על נקודה במפה או על כרטיס כדי לראות פרטים וקישור לדוח.</p>
+      </div>
+      <div class="btn-row arch-views">
+        <a class="btn" href="archaeology-3d.html" title="ממצאים ושחזורים על מפה תלת־ממדית">תלת־ממד</a>
+        <a class="btn secondary" href="archaeology-walk.html" title="תצלומים ותכניות בתוך המפה">מפת שיטוט</a>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="arch-filters card" role="search">
+        <div class="filter-row">
+          <div class="field grow">
+            <label for="q">חיפוש</label>
+            <input id="q" type="search" placeholder="כותרת, מחבר או מילה בתיאור">
+          </div>
+          <div class="field">
+            <label for="year">שנת חפירה</label>
+            <select id="year"><option value="">כל השנים</option></select>
+          </div>
+          <button class="btn secondary" id="reset" type="button" hidden>נקו סינון</button>
+        </div>
+        <details class="more-filters">
+          <summary>סינון לפי תקופה וסוג ממצא <span class="fcount" id="fcount" hidden></span></summary>
+        <div class="chip-group" role="group" aria-labelledby="period-label">
+            <span class="chip-label" id="period-label">תקופה</span>
+            <div class="chip-row" id="period-chips"></div>
+          </div>
+          <div class="chip-group" role="group" aria-labelledby="type-label">
+            <span class="chip-label" id="type-label">סוג ממצא</span>
+            <div class="chip-row" id="type-chips"></div>
+          </div>
+        </details>
+        <p class="result-line" id="stats" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="map-wrap arch-wrap">
+        <aside class="map-panel card">
+          <div id="find-info" aria-live="polite">
+            <h3>פרטי ממצא</h3>
+            <p style="color:var(--muted);margin:0">לחצו על נקודה במפה או על כרטיס ברשימה.</p>
+          </div>
+          <div>
+            <h3>מקרא</h3>
+            <p class="legend-note">צבע הנקודה לפי התקופה הקדומה ביותר בממצא</p>
+            <ul class="legend" id="legend"></ul>
+            <label class="layer-toggle"><input type="checkbox" data-layer="edge" checked><span class="swatch dot ring"></span>סמוך לגבול העיר (מסגרת כהה)</label>
+            <label class="layer-toggle"><input type="checkbox" data-layer="aqueduct" checked><span class="swatch dot" style="background:var(--metro)"></span>אמת המים לרמלה</label>
+            <label class="layer-toggle"><input type="checkbox" data-layer="boundary" checked><span class="swatch" style="background:var(--accent-soft);border:1px dashed var(--brown)"></span>תחום השיפוט</label>
+          </div>
+        </aside>
+        <div id="map" role="region" aria-label="מפת הממצאים הארכיאולוגיים ברמלה"></div>
+      </div>
+
+      <section class="arch-list-section">
+        <h2>רשימת הדוחות <span class="muted" id="count"></span></h2>
+        <div class="grid" id="list"></div>
+        <div class="empty card" id="empty" hidden>
+          <h3>לא נמצאו דוחות</h3>
+          <p>אין דוחות שמתאימים לסינון הנוכחי. נסו להסיר תקופה או סוג ממצא, או לחפש מילה אחרת.</p>
+          <button class="btn" id="reset2" type="button">נקו את כל הסינון</button>
+        </div>
+        <p class="note" id="unmapped-note" hidden></p>
+      </section>
+
+      <section id="about-data">
+        <h2>על הנתונים</h2>
+        <div class="prose">
+          <p>הקטלוג מבוסס על דוחות חפירה שפורסמו ב״חדשות ארכיאולוגיות״ ובמקורות נוספים של רשות העתיקות. הקואורדינטות הומרו מרשת ישראל החדשה (ITM) לקואורדינטות מפה.</p>
+          <p>נקודה מייצגת את חפירת המקור ולא כל חפץ או שבר בנפרד. לא כל החפירות פורסמו, ולכן אי אפשר לקבוע שהמפה מכסה את כל מה שנמצא בעיר. דוחות שלא פורסם להם נ״צ מופיעים ברשימה בלבד.</p>
+          <p>מקור: <a href="https://hadashot.iaa.org.il/map_heb.aspx?mapid=4">אינדקס המפה של רשות העתיקות</a> · <a href="https://discover.iaa.org.il/">המאגר הארכיאולוגי הלאומי</a>.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      פרויקט לימודי · המטרו ברמלה · <span class="todo">להחלפה: שם הסטודנט/ית, המוסד, המנחה ושנה</span>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/archaeology.js"></script>
+</body>
+</html>
