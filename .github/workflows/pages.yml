@@ -1,6 +1,10 @@
 # Publishes the site to GitHub Pages:
-#   main    -> https://moria2026.github.io/STUDIO/          (the live site)
-#   staging -> https://moria2026.github.io/STUDIO/staging/  (the test site)
+#   main          -> https://moria2026.github.io/STUDIO/                     (the live site)
+#   any branch X  -> https://moria2026.github.io/STUDIO/preview/X/           (a preview of that branch)
+#
+# Each branch preview is also recorded as a GitHub deployment named "preview/X",
+# so it shows under "Deployments" (and in pull requests) with a "View deployment" button.
+# Deleting a branch removes its preview on the next publish.
 #
 # Requires: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
 
@@ -8,7 +12,8 @@ name: Publish site
 
 on:
   push:
-    branches: [main, staging]
+    branches: ['**']
+  delete:
   workflow_dispatch:
 
 concurrency:
@@ -16,10 +21,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The github-pages environment only accepts deployments from main by default,
-  # so a push to staging asks main to republish both versions.
-  trigger-from-staging:
-    if: github.ref == 'refs/heads/staging'
+  # The github-pages environment only accepts deployments from main,
+  # so a push to any other branch asks main to republish everything.
+  trigger-from-branch:
+    if: github.event_name == 'push' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -35,6 +40,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
+      deployments: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -45,27 +51,25 @@ jobs:
           ref: main
           path: main
 
-      - name: Check out staging
-        id: staging
-        continue-on-error: true
-        uses: actions/checkout@v4
-        with:
-          ref: staging
-          path: staging
-
-      - name: Assemble the site
+      - name: Assemble the site and branch previews
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir _site
           cp -r main/. _site/ && rm -rf _site/.git _site/.github
-          if [ -d staging ] && [ "${{ steps.staging.outcome }}" = "success" ]; then
-            mkdir -p _site/staging
-            cp -r staging/. _site/staging/ && rm -rf _site/staging/.git _site/staging/.github
-            # Mark the test site: keep it out of search engines and show a label.
-            for f in _site/staging/*.html; do
+          gh api "repos/$GITHUB_REPOSITORY/branches" --paginate --jq '.[].name' | grep -vx main > branches.txt || true
+          while read -r b; do
+            [ -z "$b" ] && continue
+            dest="_site/preview/$b"
+            git clone -q --depth 1 --branch "$b" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "tmp-branch" || continue
+            mkdir -p "$dest" && cp -r tmp-branch/. "$dest/" && rm -rf "$dest/.git" "$dest/.github" tmp-branch
+            # Mark previews: keep them out of search engines and show a label.
+            find "$dest" -maxdepth 1 -name '*.html' | while read -r f; do
               sed -i 's|<head>|<head>\n  <meta name="robots" content="noindex">|' "$f"
-              sed -i 's|</body>|<div style="position:fixed;bottom:0;left:0;z-index:99999;background:#c0392b;color:#fff;font:bold 13px sans-serif;padding:4px 10px;border-top-right-radius:6px;pointer-events:none">גרסת בדיקה</div>\n</body>|' "$f"
+              sed -i "s|</body>|<div style=\"position:fixed;bottom:0;left:0;z-index:99999;background:#c0392b;color:#fff;font:bold 13px sans-serif;padding:4px 10px;border-top-right-radius:6px;pointer-events:none\">תצוגה מקדימה: ${b}</div>\n</body>|" "$f"
             done
-          fi
+            echo "$b" >> published.txt
+          done < branches.txt
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5
@@ -74,3 +78,28 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Record branch previews as GitHub deployments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          R="repos/$GITHUB_REPOSITORY"
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          touch published.txt
+          while read -r b; do
+            [ -z "$b" ] && continue
+            id=$(jq -n --arg ref "$b" --arg env "preview/$b" \
+              '{ref:$ref, environment:$env, auto_merge:false, required_contexts:[], transient_environment:true, description:"Branch preview"}' \
+              | gh api "$R/deployments" -X POST --input - --jq .id) || continue
+            jq -n --arg url "${PAGE_URL%/}/preview/$b/" --arg log "$RUN_URL" \
+              '{state:"success", environment_url:$url, log_url:$log, auto_inactive:true}' \
+              | gh api "$R/deployments/$id/statuses" -X POST --input - > /dev/null
+          done < published.txt
+          # Previews of deleted branches: mark their deployments inactive.
+          gh api "$R/deployments?per_page=100" --jq '.[] | select(.environment | startswith("preview/")) | "\(.id) \(.environment)"' |
+          while read -r id env; do
+            b="${env#preview/}"
+            grep -qxF "$b" published.txt && continue
+            echo '{"state":"inactive"}' | gh api "$R/deployments/$id/statuses" -X POST --input - > /dev/null || true
+          done
