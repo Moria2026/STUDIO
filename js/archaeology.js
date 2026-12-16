@@ -1,7 +1,21 @@
 // אטלס ממצאים ארכיאולוגיים: טוען data/archaeology.geojson ומציג מפה, סינון ורשימה
-const CLAY = "#B67B5B";   // אתרי חפירה
-const BROWN = "#543B2B";  // סמוך לגבול
+const BROWN = "#543B2B";  // מסגרת: סמוך לגבול
 const MAGENTA = "#F037B0"; // נבחר / אמת המים
+
+// קבוצות תקופות לפי סדר כרונולוגי; צבע הנקודה נקבע לפי התקופה הקדומה ביותר בממצא
+const GROUPS = [
+  { name: "פרהיסטוריה עד הלניסטית", color: "#543B2B", periods: ["פרהיסטורית", "ברונזה וברזל", "הלניסטית"] },
+  { name: "רומית וביזנטית", color: "#B67B5B", periods: ["רומית", "ביזנטית"] },
+  { name: "אסלאמית קדומה", color: "#D4A63A", periods: ["אומיית", "עבאסית", "אסלאמית קדומה", "פאטמית"] },
+  { name: "צלבנית וממלוכית", color: "#5E7C8A", periods: ["צלבנית / איובית", "ממלוכית"] },
+  { name: "עות׳מאנית ומנדטורית", color: "#7C8B4F", periods: ["עות׳מאנית", "מנדטורית"] },
+  { name: "ללא תקופה מזוהה", color: "#8C8B87", periods: [] },
+];
+const ORDER = GROUPS.flatMap((g) => g.periods);
+function groupOf(p) {
+  const first = [...p.periods].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0];
+  return GROUPS.find((g) => g.periods.includes(first)) || GROUPS[GROUPS.length - 1];
+}
 
 const map = L.map("map").setView([31.9275, 34.8700], 14);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -27,8 +41,9 @@ function markerStyle(p, active) {
   const edge = p.spatial === "סמוך לגבול";
   return {
     radius: active ? 11 : 8,
-    color: "#FFFFFF", weight: 2.5,
-    fillColor: active ? MAGENTA : edge ? BROWN : CLAY,
+    color: active ? "#FFFFFF" : edge ? BROWN : "#FFFFFF",
+    weight: edge && !active ? 3 : 2.5,
+    fillColor: active ? MAGENTA : groupOf(p).color,
     fillOpacity: 1,
   };
 }
@@ -68,21 +83,49 @@ function select(it, fly) {
   showInfo(it.p);
 }
 
-function fill(sel, values) {
-  [...values].sort((a, b) => String(a).localeCompare(String(b), "he")).forEach((v) => {
-    const o = document.createElement("option");
-    o.value = o.textContent = v;
-    sel.appendChild(o);
+const active = { period: new Set(), type: new Set() };
+
+function buildChips(container, key, values, counts, order) {
+  const list = order ? order.filter((v) => values.has(v)) : [...values].sort((a, b) => a.localeCompare(b, "he"));
+  list.forEach((v) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fchip";
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `${esc(v)} <small>${counts[v]}</small>`;
+    b.addEventListener("click", () => {
+      const on = !active[key].has(v);
+      on ? active[key].add(v) : active[key].delete(v);
+      b.setAttribute("aria-pressed", on);
+      render();
+    });
+    container.appendChild(b);
   });
+}
+
+function anyOf(set, arr) {
+  return !set.size || arr.some((x) => set.has(x));
 }
 
 function matches(p) {
   const q = $("q").value.trim().toLowerCase();
   if (q && !`${p.title} ${p.authors} ${p.desc} ${p.report}`.toLowerCase().includes(q)) return false;
-  if ($("period").value && !p.periods.includes($("period").value)) return false;
-  if ($("type").value && !p.types.includes($("type").value)) return false;
+  if (!anyOf(active.period, p.periods) || !anyOf(active.type, p.types)) return false;
   if ($("year").value && p.year !== $("year").value) return false;
   return true;
+}
+
+function hasFilters() {
+  return $("q").value.trim() || active.period.size || active.type.size || $("year").value;
+}
+
+function resetFilters() {
+  $("q").value = "";
+  $("year").value = "";
+  active.period.clear();
+  active.type.clear();
+  document.querySelectorAll(".fchip").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  render();
 }
 
 function render() {
@@ -100,10 +143,12 @@ function render() {
   const unmapped = shown.length - mapped;
   $("unmapped-note").hidden = !unmapped;
   $("unmapped-note").textContent = `${unmapped} מהדוחות ברשימה אינם מופיעים על המפה, כי לא פורסם להם נ״צ.`;
-  $("stats").innerHTML = `
-    <div class="stat"><b>${shown.length}</b><span>דוחות</span></div>
-    <div class="stat"><b>${mapped}</b><span>על המפה</span></div>
-    <div class="stat"><b>${new Set(shown.flatMap((it) => it.p.periods)).size}</b><span>תקופות</span></div>`;
+  $("stats").innerHTML = `מוצגים <b>${shown.length}</b> דוחות מתוך ${items.length} · <b>${mapped}</b> מהם על המפה`;
+  $("reset").hidden = !hasFilters();
+  const n = active.period.size + active.type.size;
+  $("fcount").hidden = !n;
+  $("fcount").textContent = n;
+  $("empty").hidden = shown.length > 0;
   if (selected && !shown.includes(selected)) {
     selected = null;
     $("find-info").innerHTML = `<h3>פרטי ממצא</h3><p style="color:var(--muted);margin:0">לחצו על נקודה במפה או על כרטיס ברשימה.</p>`;
@@ -162,8 +207,13 @@ Promise.all([
       return it;
     });
 
-  fill($("period"), periods);
-  fill($("type"), types);
+  const pc = {}, tc = {};
+  items.forEach((it) => {
+    it.p.periods.forEach((x) => (pc[x] = (pc[x] || 0) + 1));
+    it.p.types.forEach((x) => (tc[x] = (tc[x] || 0) + 1));
+  });
+  buildChips($("period-chips"), "period", periods, pc, ORDER);
+  buildChips($("type-chips"), "type", types, tc);
   [...years].sort().reverse().forEach((y) => { const o = document.createElement("option"); o.value = o.textContent = y; $("year").appendChild(o); });
   render();
   const pts = items.filter((it) => it.marker).map((it) => it.marker.getLatLng());
@@ -173,11 +223,12 @@ Promise.all([
   $("stats").textContent = "לא ניתן לטעון את נתוני הממצאים.";
 });
 
-["q", "period", "type", "year"].forEach((id) => $(id).addEventListener("input", render));
-$("reset").addEventListener("click", () => {
-  ["q", "period", "type", "year"].forEach((id) => ($(id).value = ""));
-  render();
-});
+["q", "year"].forEach((id) => $(id).addEventListener("input", render));
+$("reset").addEventListener("click", resetFilters);
+$("reset2").addEventListener("click", resetFilters);
+
+// מקרא צבעים
+$("legend").innerHTML = GROUPS.map((g) => `<li><span class="swatch dot" style="background:${g.color}"></span>${esc(g.name)}</li>`).join("");
 
 document.querySelectorAll("[data-layer]").forEach((box) => {
   box.addEventListener("change", () => {
