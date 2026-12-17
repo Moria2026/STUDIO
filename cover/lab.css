@@ -1,4 +1,120 @@
-#motion{padding:0;background:#151414}.mast,.choices,#hint,#motion details{padding:12px 5vw}.mast,.choices{display:flex;justify-content:space-between;align-items:center}.mast h1{font:700 clamp(30px,5vw,62px) Arial;letter-spacing:-.055em;margin:4px 0;color:#efece6}.mast span{font-size:15px;color:#ffa7c1}#motion button{border:1px solid #70665f;background:#242323;color:#fff;border-radius:24px;padding:9px 16px;font:inherit;min-height:42px;cursor:pointer}#motion #dig{background:#ffc0d1;color:#231820;border:0;min-width:165px}#world{position:relative;background:#161616}#cut{height:clamp(320px,59svh,610px);width:100%;touch-action:none;cursor:grab}#cut:active{cursor:grabbing}#place{position:absolute;top:12px;right:5%;background:#191719de;color:#fff;padding:5px 12px;border-inline-start:2px solid #fc90b1;pointer-events:none}#hint{line-height:1.45;margin:0;color:#ded9d4}.choices{justify-content:center;gap:12px;padding-top:0}#motion details{background:#201f20;color:#d3ccc7;line-height:1.55}summary{cursor:pointer}#motion details p{max-width:800px}
-.choices{flex-wrap:wrap}.breadth{display:flex;align-items:center;gap:8px;font-size:14px}.breadth input{width:86px;accent-color:#f5a9bd}#motion .choices #dig{min-width:135px}@media(max-width:540px){.breadth{order:4;justify-content:center;width:100%}.breadth input{width:130px}}
+/* ===== שער: האדמה נפערת ===== */
+/* הצבעים מתוך הדף המקורי: לילה, אבן, ורוד ואדמה */
+#motion{
+  --night:#151414;--panel:#201f20;--line:#47423f;--edge:#70665f;
+  --bone:#efece6;--text:#ded9d4;--mute:#a99f97;
+  --rose:#ffc0d1;--rose-hi:#ffd6e1;--rose-ink:#231820;--rose-line:#fc90b1;--rose-text:#ff9fbd;
+  padding:0;background:var(--night)
+}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:1.15em;height:1.15em;flex:none;fill:currentColor}
 
-#motion #sound{width:42px;height:42px;padding:9px;border-radius:50%}#sound svg{width:22px;height:22px}.silhouette{filter:saturate(.42) contrast(1.07)}
+/* --- כותרת --- */
+.mast,.dock,#motion details{padding:12px 5vw}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.mast span{font-size:15px;font-weight:500;color:#ffa7c1}
+.mast h1{font:800 clamp(30px,5vw,62px)/1.08 Heebo,Arial,sans-serif;letter-spacing:-.035em;margin:2px 0 4px;color:var(--bone)}
+.enter .ic{transition:transform .25s}
+.enter:hover .ic{transform:translateX(-3px)}
+
+/* --- כפתורים --- */
+#motion button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--edge);background:#242323;color:#fff;border-radius:24px;padding:9px 16px;font:inherit;font-weight:500;min-height:44px;cursor:pointer;transition:background-color .2s,border-color .2s}
+#motion button:hover{background:#2f2d2c;border-color:#8b8078}
+#motion #dig{background:var(--rose);color:var(--rose-ink);border:0;font-weight:700;min-width:196px;padding-inline:20px}
+#motion #dig:hover{background:var(--rose-hi)}
+#dig .ic{width:20px;height:20px}
+#motion #sound,#motion #prev,#motion #next{width:44px;padding:0;border-radius:50%}
+#sound .ic{width:22px;height:22px}
+#prev .ic,#next .ic{width:19px;height:19px}
+/* לחיצה: בלי Motion הכפתור פשוט מתכווץ מעט */
+html:not(.springs) #motion button:active,html:not(.springs) .enter:active{transform:scale(.96)}
+
+/* --- הפנורמה --- */
+#world{position:relative;background:#161616;overflow:hidden}
+#cut{height:clamp(320px,59svh,610px);width:100%;touch-action:none;cursor:grab}
+#cut:active{cursor:grabbing}
+.silhouette{filter:saturate(.42) contrast(1.07)}
+/* קו טעינה דק בראש הפנורמה, נעלם כשכל התצלומים הגיעו */
+#world::before{content:"";position:absolute;z-index:4;top:0;inset-inline:0;height:2px;background:var(--rose);transform-origin:right;transform:scaleX(var(--loaded,0));transition:transform .3s ease,opacity .5s .3s;pointer-events:none}
+#world.loaded::before{opacity:0}
+
+/* תוויות על הפנורמה: שם המקום מימין, מד העומק משמאל */
+#place,#gauge{position:absolute;z-index:2;top:12px;background:#191719e0;color:#fff;pointer-events:none}
+#place{right:5%;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 13px;border-inline-start:2px solid var(--rose-line);font-weight:500}
+#place .ic{width:15px;height:15px;color:var(--rose-line)}
+
+#gauge{left:5%;display:flex;align-items:stretch;gap:11px;padding:7px 13px 8px 9px;border-inline-start:2px solid var(--rose-line);opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#gauge.on{opacity:1;transform:none}
+#gauge .reading{display:flex;flex-direction:column;min-width:96px}
+#gauge small{font-size:12px;color:var(--mute);line-height:1.2}
+#gauge .reading>span:first-of-type{font-size:14px;line-height:1.15}
+#metres{display:inline-block;min-width:1.2em;font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#layer{font-size:13px;color:#d9cfc4;line-height:1.3}
+#gauge.metro #layer{color:var(--rose-text);font-weight:500}
+/* הקידוח: מילוי 0–3, חול וחרסית 3–12, ללא קידוח 12–18, כורכר 18–25 מ׳ */
+#gauge .core{position:relative;width:7px;border-radius:2px;overflow:hidden;background:linear-gradient(#7a6150 0 12%,#97795f 12% 48%,#4d443e 48% 72%,#8a827b 72%)}
+#gauge .core::after{content:"";position:absolute;inset-inline:0;bottom:0;top:var(--d,0%);background:#191719c8;border-top:2px solid var(--rose)}
+
+/* רמז לתנועה בקצוות: מופיע כשהסמן מתקרב לשוליים */
+.pan-edge{position:absolute;z-index:1;top:0;bottom:0;width:11%;display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(60px,17%,140px);color:#fff;pointer-events:none;opacity:var(--o,0);transition:opacity .25s}
+.pan-edge[data-side=left]{left:0;background:linear-gradient(to right,#0d0d0d99,#0d0d0d00)}
+.pan-edge[data-side=right]{right:0;background:linear-gradient(to left,#0d0d0d99,#0d0d0d00)}
+.pan-edge .ic{width:30px;height:30px;filter:drop-shadow(0 2px 6px #000a)}
+
+/* הזמנה ראשונה: איפה נוגעים כדי לפתוח את הקרקע. נעלמת אחרי הפתיחה הראשונה */
+#cue{position:absolute;z-index:2;left:50%;top:calc(44.2% + 16px);transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:7px 12px 7px 15px;border-radius:20px;background:var(--rose);color:var(--rose-ink);font-weight:700;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px #0008;transition:opacity .5s;animation:cue-in .6s .8s backwards cubic-bezier(.2,.8,.2,1)}
+#cue:empty{display:none}
+#cue .ic{width:16px;height:16px;animation:nudge 1.3s ease-in-out infinite}
+#cue.gone{opacity:0}
+@keyframes nudge{50%{transform:translateY(3px)}}
+@keyframes cue-in{from{opacity:0;transform:translate(-50%,-10px)}}
+
+/* --- סרגל השליטה --- */
+.dock{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding-block:14px}
+#hint{flex:1 1 340px;max-width:620px;margin:0;display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.5;color:var(--text)}
+#hint .ic{width:20px;height:20px;margin-top:2px;color:var(--rose-line)}
+.choices{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.breadth{display:flex;align-items:center;gap:8px;padding-inline:6px;font-size:14px;color:var(--text)}
+.breadth .ic{width:18px;height:18px;color:var(--mute)}
+#breadth{--fill:35%;-webkit-appearance:none;appearance:none;width:112px;height:28px;margin:0;background:none;cursor:pointer}
+#breadth::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to left,var(--rose) var(--fill),#4b4543 var(--fill))}
+#breadth::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--rose);border:3px solid var(--night);box-shadow:0 0 0 1px var(--rose);transition:transform .15s}
+#breadth:active::-webkit-slider-thumb{transform:scale(1.15)}
+#breadth::-moz-range-track{height:4px;border-radius:4px;background:#4b4543}
+#breadth::-moz-range-progress{height:4px;border-radius:4px;background:var(--rose)}
+#breadth::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--rose);border:3px solid var(--night);box-shadow:0 0 0 1px var(--rose)}
+
+/* --- מה מתועד בחתך --- */
+#motion details{background:var(--panel);color:#d3ccc7;line-height:1.65;padding-block:0}
+summary{display:flex;align-items:center;gap:8px;width:max-content;padding:13px 0;cursor:pointer;list-style:none;font-weight:500;color:#ebe5df}
+summary::-webkit-details-marker{display:none}
+summary .ic{width:18px;height:18px;color:var(--rose-line)}
+summary .caret{width:16px;height:16px;color:var(--mute);transition:transform .25s}
+details[open] .caret{transform:rotate(180deg)}
+summary:hover span{color:#fff}
+.notes{overflow:hidden}
+.notes p{max-width:760px;margin:0 0 12px;font-size:15px}
+.notes .sources{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding-bottom:18px}
+.sources a{display:inline-flex;align-items:center;gap:5px;color:var(--rose-text);text-decoration:none;border-bottom:1px solid #ff9fbd55}
+.sources a:hover{border-bottom-color:var(--rose-text)}
+.sources .ic{width:14px;height:14px}
+
+/* פוקוס גלוי למקלדת */
+#cut:focus-visible{outline:2px solid var(--rose);outline-offset:-3px}
+#motion button:focus-visible,#motion .enter:focus-visible,#motion summary:focus-visible,#breadth:focus-visible,.sources a:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+
+/* במסך רחב הפנורמה ממלאת את מה שהכותרת, סרגל השליטה ושורת ההערות משאירים (נמדד ב־lab.js) */
+@media(min-width:700px){#cut{height:clamp(320px,calc(100svh - var(--chrome,270px)),720px)}}
+@media(max-width:860px){.dock{justify-content:center}#hint{max-width:none}}
+@media(max-width:540px){
+  .breadth{order:4;justify-content:center;width:100%}
+  #breadth{width:150px}
+  #hint{font-size:14px}
+  #ruler text{font-size:10.5px}#ruler text[font-size="7.5"]{font-size:9px}
+  #gauge{padding:5px 10px 6px 7px}#gauge .reading{min-width:84px}#metres{font-size:22px}#layer{font-size:12px}
+  #place{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  #cue,#cue .ic{animation:none}
+  #cue,#gauge,.pan-edge,.caret,.enter .ic{transition:none}
+}
