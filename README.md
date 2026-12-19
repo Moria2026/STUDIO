@@ -16,7 +16,8 @@
 | `analysis.html` | ניתוח המצב הקיים |
 | `proposal.html` | ההצעה התכנונית |
 | `map.html` + `js/map.js` | מפה אינטראקטיבית |
-| `participate.html` | כלי תכנון ושיתוף ציבור (בבנייה) |
+| `participate.html` + `js/planner.js` + `css/planner.css` | כלי תכנון (מפת תוואים ותחנות עם עריכה וייצוא חלופה ל-QGIS) ושיתוף ציבור (בבנייה) |
+| `data/planning/*.geojson` | תוואים ותחנות מ-QGIS. נוצרים עם `tools/convert_shp.py` |
 | `css/style.css` | עיצוב משותף |
 
 ## צפייה מקומית

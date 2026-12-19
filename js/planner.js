@@ -1,0 +1,330 @@
+// כלי תכנון: תוואים ותחנות של רכבת ישראל, הרכבת הקלה, הקו החום והמטרו.
+// הנתונים נטענים מ-data/planning/*.geojson (מומרים מ-QGIS בלי שינוי גיאומטריה).
+// התוואי נגזר מהתחנות: קטע בין שתי תחנות שלא הוזזו נשאר זהה למקור,
+// וקטע שליד תחנה שהוזזה או נוספה הופך לקו ישר בין התחנות הסמוכות.
+(() => {
+  "use strict";
+
+  const SYSTEMS = [
+    { id: "israel-rail", name: "רכבת ישראל", color: "#543B2B", file: "data/planning/israel-rail.geojson" },
+    { id: "light-rail", name: "רכבת קלה (רמלה)", color: "#B67B5B", file: "data/planning/light-rail.geojson" },
+    { id: "brown-line", name: "הקו החום", color: "#8C5A2B", file: "data/planning/brown-line.geojson" },
+    { id: "metro", name: "מטרו", color: "#F037B0", file: "data/planning/metro.geojson" },
+  ];
+  const $ = (s) => document.querySelector(s);
+  const mapEl = $("#planner-map");
+  if (!mapEl || typeof L === "undefined") return;
+
+  const map = L.map(mapEl).setView([31.9275, 34.87], 13);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(map);
+
+  // ---------- גאומטריה (קירוב מישורי, מספיק בקנה מידה של עיר) ----------
+  const KX = Math.cos((31.93 * Math.PI) / 180);
+  const toXY = (p) => [p[1] * KX, p[0]]; // p = [lat, lng]
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+  // מיקום לאורך קו: אינדקס קטע + שבר (idx + t)
+  function project(path, pt) {
+    const P = toXY(pt);
+    let best = { d: Infinity, pos: 0, pt: path[0] };
+    for (let i = 0; i < path.length - 1; i++) {
+      const A = toXY(path[i]), B = toXY(path[i + 1]);
+      const dx = B[0] - A[0], dy = B[1] - A[1];
+      const len2 = dx * dx + dy * dy;
+      let t = len2 ? ((P[0] - A[0]) * dx + (P[1] - A[1]) * dy) / len2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      const d = Math.hypot(P[0] - (A[0] + dx * t), P[1] - (A[1] + dy * t));
+      if (d < best.d) best = { d, pos: i + t, pt: lerp(path[i], path[i + 1], t) };
+    }
+    return best;
+  }
+  function pointAt(path, pos) {
+    const i = Math.min(Math.floor(pos), path.length - 2);
+    return lerp(path[i], path[i + 1], pos - i);
+  }
+  function slice(path, a, b) {
+    if (a > b) return slice(path, b, a).reverse();
+    const out = [pointAt(path, a)];
+    for (let i = Math.floor(a) + 1; i <= Math.floor(b) && i < path.length; i++) {
+      if (i > a) out.push(path[i]);
+    }
+    out.push(pointAt(path, Math.min(b, path.length - 1)));
+    return out;
+  }
+
+  // ---------- מצב ----------
+  const lines = []; // { id, sys, name, orig, stations:[], layer, ... }
+  let selected = null;
+  let adding = false;
+  let seq = 0;
+  const closeEnough = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+
+  const groups = {};
+  SYSTEMS.forEach((s) => {
+    groups[s.id] = {
+      origLines: L.layerGroup().addTo(map),
+      lines: L.layerGroup().addTo(map),
+      stations: L.layerGroup().addTo(map),
+    };
+  });
+
+  function flattenLine(geom) {
+    const parts = geom.type === "MultiLineString" ? geom.coordinates : [geom.coordinates];
+    return parts.flat().map(([lng, lat]) => [lat, lng]);
+  }
+
+  function addLine(sys, name, path) {
+    const line = {
+      id: `${sys.id}-${lines.length}`, sys, name, orig: path, stations: [], visible: true,
+      layer: L.polyline(path, { color: sys.color, weight: 5, opacity: 0.9 }).addTo(groups[sys.id].lines),
+      ghost: L.polyline(path, { color: sys.color, weight: 3, opacity: 0.55, dashArray: "6 8", interactive: false }),
+    };
+    line.layer.on("click", () => selectLine(line));
+    lines.push(line);
+    return line;
+  }
+
+  function addStation(line, name, latlng, extra = {}) {
+    const pr = project(line.orig, latlng);
+    const st = {
+      id: ++seq, name, line, latlng: latlng.slice(), origLatlng: extra.added ? null : latlng.slice(),
+      pos: pr.pos, proj: pr.pt, added: !!extra.added, marker: null,
+    };
+    st.marker = L.marker(latlng, { draggable: false, icon: stationIcon(line.sys.color), zIndexOffset: 500 })
+      .bindTooltip(() => st.name, { direction: "top", offset: [0, -8] })
+      .on("click", (e) => { L.DomEvent.stopPropagation(e); if (!adding) openPopup(st); })
+      .on("dragend", () => { st.latlng = [st.marker.getLatLng().lat, st.marker.getLatLng().lng]; refresh(line); })
+      .addTo(groups[line.sys.id].stations);
+    line.stations.push(st);
+    return st;
+  }
+
+  function stationIcon(color) {
+    return L.divIcon({
+      className: "",
+      html: `<div style="width:16px;height:16px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 0 0 1px #0006"></div>`,
+      iconSize: [16, 16], iconAnchor: [8, 8],
+    });
+  }
+
+  const isMoved = (st) => st.added || !closeEnough(st.latlng, st.origLatlng);
+
+  // בניית התוואי מהתחנות
+  function buildRoute(line) {
+    const sts = line.stations.slice().sort((a, b) => a.pos - b.pos);
+    const end = line.orig.length - 1;
+    const anchors = [
+      { pos: 0, pt: line.orig[0], moved: false },
+      ...sts.map((s) => ({ pos: s.pos, pt: isMoved(s) ? s.latlng : s.proj, moved: isMoved(s) })),
+      { pos: end, pt: line.orig[end], moved: false },
+    ];
+    let out = [];
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i], b = anchors[i + 1];
+      const seg = a.moved || b.moved ? [a.pt, b.pt] : slice(line.orig, a.pos, b.pos);
+      out = out.concat(out.length ? seg.slice(1) : seg);
+    }
+    return out.filter((p, i) => i === 0 || !closeEnough(p, out[i - 1]));
+  }
+
+  function isDirty(line) {
+    return line.stations.some(isMoved) || line.removed.length > 0;
+  }
+
+  function refresh(line) {
+    line.layer.setLatLngs(buildRoute(line));
+    renderPanel();
+  }
+
+  // ---------- חלונית וחלון קופץ ----------
+  function openPopup(st) {
+    const div = document.createElement("div");
+    div.className = "pl-popup";
+    div.innerHTML = `<label>שם התחנה<br><input type="text"></label><br><button type="button" data-a="ok">שמירה</button><button type="button" data-a="del">מחיקה</button>`;
+    div.querySelector("input").value = st.name;
+    div.querySelector('[data-a="ok"]').onclick = () => { st.name = div.querySelector("input").value.trim() || st.name; map.closePopup(); };
+    div.querySelector('[data-a="del"]').onclick = () => {
+      map.closePopup();
+      st.marker.remove();
+      st.line.stations = st.line.stations.filter((x) => x !== st);
+      if (!st.added) st.line.removed.push(st);
+      refresh(st.line);
+    };
+    L.popup().setLatLng(st.marker.getLatLng()).setContent(div).openOn(map);
+  }
+
+  function selectLine(line) {
+    selected = line;
+    adding = false;
+    lines.forEach((l) => l.stations.forEach((s) => {
+      const on = l === line;
+      if (s.marker.dragging) on ? s.marker.dragging.enable() : s.marker.dragging.disable();
+      s.marker.setOpacity(!line || on ? 1 : 0.55);
+      if (on) s.marker.getElement()?.style.setProperty("cursor", "grab");
+    }));
+    lines.forEach((l) => l.layer.setStyle({ weight: l === line ? 8 : 5 }));
+    updateButtons();
+    renderPanel();
+  }
+
+  function updateButtons() {
+    $("#btn-add").disabled = !selected;
+    $("#btn-reset-line").disabled = !selected;
+    $("#btn-add").classList.toggle("on", adding);
+    mapEl.classList.toggle("adding", adding);
+    $("#planner-selected").textContent = selected ? `הקו הנבחר: ${selected.sys.name} · ${selected.name}` : "בחרו קו כדי לערוך אותו.";
+    $("#planner-hint").textContent = adding
+      ? "לחצו על המפה במקום התחנה החדשה. היא תיכנס לקו הנבחר במקום המתאים לפי הקרבה."
+      : "גררו תחנה כדי להזיז אותה. לחיצה על תחנה פותחת שינוי שם ומחיקה.";
+  }
+
+  function resetLine(line) {
+    line.stations.filter((s) => s.added).forEach((s) => s.marker.remove());
+    line.stations = line.stations.filter((s) => !s.added);
+    line.removed.forEach((s) => { s.marker.addTo(groups[line.sys.id].stations); line.stations.push(s); });
+    line.removed = [];
+    line.stations.forEach((s) => {
+      s.latlng = s.origLatlng.slice();
+      s.name = s.origName;
+      s.marker.setLatLng(s.latlng);
+    });
+    line.layer.setLatLngs(line.orig);
+    refresh(line);
+  }
+
+  function renderPanel() {
+    const host = $("#planner-layers");
+    host.innerHTML = "";
+    SYSTEMS.forEach((sys) => {
+      const sl = lines.filter((l) => l.sys === sys);
+      const box = document.createElement("div");
+      box.className = "pl-system";
+      const g = groups[sys.id];
+      box.innerHTML = `<div class="pl-system-head"><label><input type="checkbox" ${map.hasLayer(g.lines) ? "checked" : ""}><span class="swatch line" style="background:${sys.color}"></span>${sys.name}</label></div>`;
+      box.querySelector("input").onchange = (e) => {
+        [g.lines, g.stations, ...($("#show-original").checked ? [g.origLines] : [])].forEach((x) => (e.target.checked ? x.addTo(map) : map.removeLayer(x)));
+      };
+      if (!sl.length) {
+        const p = document.createElement("div");
+        p.className = "pl-empty";
+        p.textContent = sys.error || "אין נתונים";
+        box.appendChild(p);
+      }
+      sl.forEach((l) => {
+        const row = document.createElement("div");
+        row.className = "pl-line" + (l === selected ? " selected" : "") + (isDirty(l) ? " dirty" : "");
+        row.innerHTML = `<span class="pl-changed" title="שונה"></span><label><input type="radio" name="pl-line"${l === selected ? " checked" : ""}>${l.name}<span class="pl-count">${l.stations.length} תחנות</span></label><button type="button" ${isDirty(l) ? "" : "disabled"}>איפוס</button>`;
+        row.querySelector("input").onchange = () => selectLine(l);
+        row.querySelector("button").onclick = () => { if (confirm(`לאפס את הקו "${l.name}" למקור? כל השינויים בו יימחקו.`)) resetLine(l); };
+        box.appendChild(row);
+      });
+      host.appendChild(box);
+    });
+  }
+
+  // ---------- הוספת תחנה ----------
+  map.on("click", (e) => {
+    if (!adding || !selected) return;
+    const st = addStation(selected, `תחנה חדשה ${++newCount}`, [e.latlng.lat, e.latlng.lng], { added: true });
+    st.origName = st.name;
+    st.marker.dragging.enable();
+    adding = false;
+    updateButtons();
+    refresh(selected);
+    openPopup(st);
+  });
+  let newCount = 0;
+
+  $("#btn-add").onclick = () => { adding = !adding; updateButtons(); };
+  $("#btn-reset-line").onclick = () => {
+    if (selected && confirm(`לאפס את הקו "${selected.name}" למקור?`)) resetLine(selected);
+  };
+  $("#btn-reset-all").onclick = () => {
+    if (lines.some(isDirty) && confirm("לאפס את כל הקווים למקור? כל השינויים יימחקו.")) lines.forEach(resetLine);
+  };
+  $("#show-original").onchange = (e) => {
+    SYSTEMS.forEach((s) => { s.showOrig = e.target.checked; });
+    lines.forEach((l) => {
+      const g = groups[l.sys.id];
+      if (e.target.checked) l.ghost.addTo(g.origLines); else g.origLines.removeLayer(l.ghost);
+    });
+  };
+
+  // ---------- ייצוא ל-QGIS ----------
+  $("#btn-export").onclick = () => {
+    const alt = $("#alt-name").value.trim() || "חלופה";
+    const feats = [];
+    lines.forEach((l) => {
+      feats.push({
+        type: "Feature",
+        properties: { kind: "line", system: l.sys.name, line: l.name, alt, changed: isDirty(l) },
+        geometry: { type: "LineString", coordinates: l.layer.getLatLngs().map((p) => [p.lng, p.lat]) },
+      });
+      l.stations.forEach((s) => feats.push({
+        type: "Feature",
+        properties: { kind: "station", system: l.sys.name, line: l.name, name: s.name, alt, status: s.added ? "added" : isMoved(s) ? "moved" : "original" },
+        geometry: { type: "Point", coordinates: [s.latlng[1], s.latlng[0]] },
+      }));
+      l.removed.forEach((s) => feats.push({
+        type: "Feature",
+        properties: { kind: "station", system: l.sys.name, line: l.name, name: s.origName, alt, status: "removed" },
+        geometry: { type: "Point", coordinates: [s.origLatlng[1], s.origLatlng[0]] },
+      }));
+    });
+    const blob = new Blob([JSON.stringify({
+      type: "FeatureCollection",
+      crs: { type: "name", properties: { name: "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+      features: feats,
+    })], { type: "application/geo+json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${alt.replace(/[^\w\u0590-\u05FF-]+/g, "_")}.geojson`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  // ---------- טעינה ----------
+  const bounds = [];
+  Promise.all(SYSTEMS.map((sys) =>
+    fetch(sys.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((data) => {
+        const lf = data.features.filter((f) => /LineString/.test(f.geometry.type));
+        const pf = data.features.filter((f) => f.geometry.type === "Point");
+        const made = lf.map((f, i) => {
+          const l = addLine(sys, f.properties.name || `${sys.name} ${i + 1}`, flattenLine(f.geometry));
+          l.removed = [];
+          l.key = f.properties.line || l.name;
+          bounds.push(...l.orig);
+          return l;
+        });
+        pf.forEach((f) => {
+          const ll = [f.geometry.coordinates[1], f.geometry.coordinates[0]];
+          let line = made.find((l) => f.properties.line && l.key === f.properties.line);
+          if (!line) line = made.slice().sort((a, b) => project(a.orig, ll).d - project(b.orig, ll).d)[0];
+          if (!line) return;
+          const st = addStation(line, f.properties.name || "תחנה", ll);
+          st.origName = st.name;
+        });
+        sys.showOrig = true;
+        made.forEach((l) => l.ghost.addTo(groups[sys.id].origLines));
+      })
+      .catch(() => { sys.error = "הנתונים לא נטענו (הקובץ עדיין לא הועלה לאתר)"; })
+  )).then(() => {
+    const missing = SYSTEMS.filter((s) => s.error);
+    if (missing.length) {
+      const note = $("#planner-status");
+      note.hidden = false;
+      note.textContent = `חסרים נתונים עבור: ${missing.map((s) => s.name).join(", ")}.`;
+    }
+    if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+    renderPanel();
+    updateButtons();
+  });
+
+  window.__planner = { lines, map };
+})();
