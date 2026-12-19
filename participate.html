@@ -7,7 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/planner.css?v=5">
 </head>
 <body>
   <header class="site-header">
@@ -32,15 +34,49 @@
   <main>
     <div class="page-head container">
       <h1>השתתפות ותכנון</h1>
-      <p>החלק הזה של האתר נמצא בבנייה.</p>
+      <p>כלי תכנון לבחינת חלופות לתוואי הרכבות ולמיקום התחנות, ומקום לשיתוף ציבור.</p>
     </div>
 
-    <section>
-      <div class="container grid">
-        <div class="card">
-          <h3>כלי תכנון</h3>
-          <p>בקרוב תוכלו לבחור על המפה שימושי קרקע ומיקומי פיתוח סביב התחנות, ולראות את ההשפעה: שטחים, מרחקי הליכה וצפיפות.</p>
+    <section id="planner">
+      <div class="container">
+        <h2>כלי תכנון: תוואים ותחנות</h2>
+        <p class="planner-intro">התוואים והתחנות נטענים מקובצי ה-QGIS של הפרויקט, בלי שינוי. בוחרים קו, גוררים תחנות או מוסיפים תחנה, והתוואי מתעדכן לפי התחנות. כשמסיימים, לוחצים "ייצוא חלופה" ופותחים את הקובץ ב-QGIS.</p>
+        <div id="planner-status" class="note" hidden></div>
+        <p class="planner-hint" id="planner-version">גרסת הכלי: 5 · נפתח על רמלה</p>
+        <div class="planner-wrap">
+          <aside class="map-panel card" id="planner-panel">
+            <div>
+              <h3>שכבות וקווים</h3>
+              <div id="planner-layers"></div>
+            </div>
+            <div>
+              <h3>עריכה</h3>
+              <p id="planner-selected" class="planner-hint">בחרו קו כדי לערוך אותו.</p>
+              <div class="btn-row planner-btns">
+                <button type="button" class="btn secondary" id="btn-add" disabled>הוספת תחנה</button>
+                <button type="button" class="btn secondary" id="btn-edit-route" disabled>עריכת תוואי</button>
+                <button type="button" class="btn secondary" id="btn-reset-line" disabled>איפוס הקו</button>
+              </div>
+              <label class="layer-toggle"><input type="checkbox" id="follow-stations" checked disabled>התוואי עוקב אחרי התחנות (הזזת תחנה מזיזה גם את הקו)</label>
+              <p id="planner-hint" class="planner-hint">גררו תחנה כדי להזיז אותה. לחיצה על תחנה פותחת שינוי שם ומחיקה.</p>
+            </div>
+            <div>
+              <h3>חלופה</h3>
+              <label class="planner-field">שם החלופה <input type="text" id="alt-name" value="חלופה 1"></label>
+              <label class="layer-toggle"><input type="checkbox" id="show-original" checked>הצגת התוואי המקורי להשוואה</label>
+              <div class="btn-row planner-btns">
+                <button type="button" class="btn" id="btn-export">ייצוא חלופה</button>
+                <button type="button" class="btn secondary" id="btn-reset-all">איפוס הכול</button>
+              </div>
+            </div>
+          </aside>
+          <div id="planner-map" role="region" aria-label="מפת כלי התכנון"></div>
         </div>
+      </div>
+    </section>
+
+    <section id="public-participation">
+      <div class="container grid">
         <div class="card">
           <h3>שיתוף ציבור</h3>
           <p>בקרוב תוכלו לסמן מקומות על המפה, להשאיר הערות ולענות על סקר קצר על המטרו ברמלה.</p>
@@ -57,5 +93,7 @@
   </footer>
 
   <script src="js/site.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/planner.js?v=5"></script>
 </body>
 </html>
