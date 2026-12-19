@@ -77,6 +77,50 @@
     return parts.flat().map(([lng, lat]) => [lat, lng]);
   }
 
+  // איחוד קטעי מקור צמודים של אותו מסדרון לקו רציף אחד (חיבור קצה-לקצה, בלי לשנות קודקודים)
+  const TOL = 2e-5; // כ-2 מטר
+  const sameEnd = (a, b) => Math.abs(a[0] - b[0]) < TOL && Math.abs(a[1] - b[1]) < TOL;
+  function mergeChains(feats) {
+    const byGroup = new Map();
+    feats.forEach((f) => {
+      const g = f.properties.group || f.properties.name || "";
+      if (!byGroup.has(g)) byGroup.set(g, []);
+      byGroup.get(g).push({ f, path: flattenLine(f.geometry) });
+    });
+    const out = [];
+    byGroup.forEach((items, group) => {
+      const chains = [];
+      while (items.length) {
+        const first = items.shift();
+        const chain = { path: first.path.slice(), feats: [first.f] };
+        let grew = true;
+        while (grew) {
+          grew = false;
+          for (let i = 0; i < items.length; i++) {
+            const q = items[i].path, head = chain.path[0], tail = chain.path[chain.path.length - 1];
+            let np = null;
+            if (sameEnd(tail, q[0])) np = chain.path.concat(q.slice(1));
+            else if (sameEnd(tail, q[q.length - 1])) np = chain.path.concat(q.slice(0, -1).reverse());
+            else if (sameEnd(head, q[q.length - 1])) np = q.concat(chain.path.slice(1));
+            else if (sameEnd(head, q[0])) np = q.slice().reverse().concat(chain.path.slice(1));
+            if (np) { chain.path = np; chain.feats.push(items[i].f); items.splice(i, 1); grew = true; break; }
+          }
+        }
+        chains.push(chain);
+      }
+      chains.forEach((c, i) => {
+        const pr = Object.assign({}, c.feats[0].properties, { group });
+        ["ISACTIVE", "UPGRAD"].forEach((k) => {
+          const v = [...new Set(c.feats.map((f) => f.properties[k]).filter(Boolean))];
+          if (v.length) pr[k] = v.join(" / ");
+        });
+        pr.segments = c.feats.length;
+        out.push({ name: chains.length > 1 ? `${group} (${i + 1})` : group, path: c.path, props: pr });
+      });
+    });
+    return out;
+  }
+
   function addLine(sys, name, path, props = {}) {
     const line = {
       id: `${sys.id}-${lines.length}`, sys, name, props, group: props.group || name, orig: path, stations: [], visible: true,
@@ -227,7 +271,7 @@
       const collapse = sl.length > 8;
       byGroup.forEach((members, group) => {
         let target = box;
-        if (collapse) {
+        if (collapse && members.length > 1) {
           const d = document.createElement("details");
           d.className = "pl-grp";
           const key = sys.id + "|" + group;
@@ -325,8 +369,8 @@
       .then((data) => {
         const lf = data.features.filter((f) => /LineString/.test(f.geometry.type));
         const pf = data.features.filter((f) => f.geometry.type === "Point");
-        const made = lf.map((f, i) => {
-          const l = addLine(sys, f.properties.name || `${sys.name} ${i + 1}`, flattenLine(f.geometry), f.properties);
+        const made = mergeChains(lf).map((c, i) => {
+          const l = addLine(sys, c.name || `${sys.name} ${i + 1}`, c.path, c.props);
           l.removed = [];
           bounds.push(...l.orig);
           return l;
