@@ -94,10 +94,10 @@
     const pr = project(line.orig, latlng);
     const st = {
       id: ++seq, name, line, latlng: latlng.slice(), origLatlng: extra.added ? null : latlng.slice(),
-      pos: pr.pos, proj: pr.pt, added: !!extra.added, marker: null,
+      pos: pr.pos, proj: pr.pt, added: !!extra.added, marker: null, props: extra.props || {},
     };
-    st.marker = L.marker(latlng, { draggable: false, icon: stationIcon(line.sys.color), zIndexOffset: 500 })
-      .bindTooltip(() => st.name, { direction: "top", offset: [0, -8] })
+    st.marker = L.marker(latlng, { draggable: false, icon: stationIcon(line.sys.color, !extra.added && (st.props.origin === "strategic" || st.props.status === "בבניה")), zIndexOffset: 500 })
+      .bindTooltip(() => [st.name, st.props.status === "נוסעים" ? "קיימת" : st.props.status || (st.props.origin === "strategic" ? "מתוכננת" : "")].filter(Boolean).join(" · "), { direction: "top", offset: [0, -8] })
       .on("click", (e) => { L.DomEvent.stopPropagation(e); if (!adding) openPopup(st); })
       .on("dragend", () => { st.latlng = [st.marker.getLatLng().lat, st.marker.getLatLng().lng]; refresh(line); })
       .addTo(groups[line.sys.id].stations);
@@ -105,10 +105,10 @@
     return st;
   }
 
-  function stationIcon(color) {
+  function stationIcon(color, hollow) {
     return L.divIcon({
       className: "",
-      html: `<div style="width:16px;height:16px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 0 0 1px #0006"></div>`,
+      html: `<div style="width:16px;height:16px;border-radius:50%;background:${hollow ? "#fff" : color};border:3px solid ${hollow ? color : "#fff"};box-shadow:0 0 0 1px #0006"></div>`,
       iconSize: [16, 16], iconAnchor: [8, 8],
     });
   }
@@ -295,7 +295,7 @@
       });
       l.stations.forEach((s) => feats.push({
         type: "Feature",
-        properties: { kind: "station", system: l.sys.name, line: l.name, name: s.name, alt, status: s.added ? "added" : isMoved(s) ? "moved" : "original" },
+        properties: { kind: "station", system: l.sys.name, line: l.name, name: s.name, alt, status: s.added ? "added" : isMoved(s) ? "moved" : "original", source_status: s.props.status || "", source: s.props.origin || "" },
         geometry: { type: "Point", coordinates: [s.latlng[1], s.latlng[0]] },
       }));
       l.removed.forEach((s) => feats.push({
@@ -337,7 +337,7 @@
           const pool = cand.length ? cand : made;
           const line = pool.slice().sort((a, b) => project(a.orig, ll).d - project(b.orig, ll).d)[0];
           if (!line) return;
-          const st = addStation(line, f.properties.name || "תחנה", ll);
+          const st = addStation(line, f.properties.name || "תחנה", ll, { props: f.properties });
           st.origName = st.name;
         });
         sys.showOrig = true;

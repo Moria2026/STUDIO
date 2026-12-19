@@ -23,6 +23,12 @@ ap.add_argument("--group-field", help="שדה קיבוץ של קווים (למש
 ap.add_argument("--strip-suffix", action="store_true", help="קבוצה = שם הקו בלי הסיומת _N")
 ap.add_argument("--station-name-field")
 ap.add_argument("--station-line-field")
+ap.add_argument("--extra-stations", help="מקור תחנות נוסף (למשל RAIL_STAT.zip: תחנות קיימות)")
+ap.add_argument("--extra-layer")
+ap.add_argument("--extra-name-field")
+ap.add_argument("--extra-status-field")
+ap.add_argument("--origin", default="strategic", help="תווית מקור לתחנות הראשיות")
+ap.add_argument("--extra-origin", default="existing")
 ap.add_argument("--crs", default="2039")
 ap.add_argument("--center", default="34.8650,31.9280", help="lng,lat (רמלה)")
 ap.add_argument("--radius", type=float, default=10000, help="במטרים; 0 = בלי סינון")
@@ -90,18 +96,28 @@ for sr in r.iterShapeRecords():
     feats.append({"type": "Feature", "properties": p, "geometry": geom})
 n_lines = len(feats)
 
-r = open_shp(a.stations, a.station_layer)
-total_s = 0
-for sr in r.iterShapeRecords():
-    total_s += 1
-    if not near(sr.shape.points[:1], [0]):
-        continue
-    p = clean(sr.record)
-    name = str(p.get(a.station_name_field) or "") if a.station_name_field else ""
-    p.update(kind="station", name=name or "תחנה")
-    if a.station_line_field and p.get(a.station_line_field):
-        p["line"] = str(p[a.station_line_field])
-    feats.append({"type": "Feature", "properties": p, "geometry": {"type": "Point", "coordinates": conv(sr.shape.points[0])}})
+def add_stations(path, layer, name_field, line_field, status_field, origin):
+    r = open_shp(path, layer)
+    total = kept = 0
+    for sr in r.iterShapeRecords():
+        total += 1
+        if not near(sr.shape.points[:1], [0]):
+            continue
+        p = clean(sr.record)
+        name = str(p.get(name_field) or "") if name_field else ""
+        p.update(kind="station", name=name or "תחנה", origin=origin)
+        if status_field and p.get(status_field):
+            p["status"] = str(p[status_field])
+        if line_field and p.get(line_field):
+            p["line"] = str(p[line_field])
+        feats.append({"type": "Feature", "properties": p, "geometry": {"type": "Point", "coordinates": conv(sr.shape.points[0])}})
+        kept += 1
+    return kept, total
+
+counts = [add_stations(a.stations, a.station_layer, a.station_name_field, a.station_line_field, None, a.origin)]
+if a.extra_stations:
+    counts.append(add_stations(a.extra_stations, a.extra_layer, a.extra_name_field, None, a.extra_status_field, a.extra_origin))
+total_s = sum(t for _, t in counts)
 
 out = a.out or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "planning", f"{a.id}.geojson")
 os.makedirs(os.path.dirname(out), exist_ok=True)
