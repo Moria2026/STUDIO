@@ -6,10 +6,10 @@
   "use strict";
 
   const SYSTEMS = [
-    { id: "israel-rail", name: "רכבת ישראל", color: "#543B2B", file: "data/planning/israel-rail.geojson" },
-    { id: "light-rail", name: "רכבת קלה (רמלה)", color: "#B67B5B", file: "data/planning/light-rail.geojson" },
-    { id: "brown-line", name: "הקו החום", color: "#8C5A2B", file: "data/planning/brown-line.geojson" },
+    { id: "israel-rail", name: "רכבת ישראל", color: "#5E5D59", file: "data/planning/israel-rail.geojson" },
     { id: "metro", name: "מטרו", color: "#F037B0", file: "data/planning/metro.geojson" },
+    { id: "brown-line", name: "הקו החום", color: "#543B2B", file: "data/planning/brown-line.geojson",
+      note: "מקור: תת\"ל/72/ב, נספח תנוחה (מסמך רקע, לא מחייב)" },
   ];
   const $ = (s) => document.querySelector(s);
   const mapEl = $("#planner-map");
@@ -56,7 +56,8 @@
   }
 
   // ---------- מצב ----------
-  const lines = []; // { id, sys, name, orig, stations:[], layer, ... }
+  const lines = []; // { id, sys, name, group, orig, stations:[], layer, ... }
+  const openGroups = new Set();
   let selected = null;
   let adding = false;
   let seq = 0;
@@ -76,13 +77,15 @@
     return parts.flat().map(([lng, lat]) => [lat, lng]);
   }
 
-  function addLine(sys, name, path) {
+  function addLine(sys, name, path, props = {}) {
     const line = {
-      id: `${sys.id}-${lines.length}`, sys, name, orig: path, stations: [], visible: true,
+      id: `${sys.id}-${lines.length}`, sys, name, props, group: props.group || name, orig: path, stations: [], visible: true,
       layer: L.polyline(path, { color: sys.color, weight: 5, opacity: 0.9 }).addTo(groups[sys.id].lines),
       ghost: L.polyline(path, { color: sys.color, weight: 3, opacity: 0.55, dashArray: "6 8", interactive: false }),
     };
     line.layer.on("click", () => selectLine(line));
+    const info = [name, props.ISACTIVE, props.UPGRAD].filter(Boolean).join(" · ");
+    line.layer.bindTooltip(info, { sticky: true });
     lines.push(line);
     return line;
   }
@@ -199,7 +202,7 @@
     const host = $("#planner-layers");
     host.innerHTML = "";
     SYSTEMS.forEach((sys) => {
-      const sl = lines.filter((l) => l.sys === sys);
+      const sl = lines.filter((l) => l.sys === sys).sort((x, y) => x.group.localeCompare(y.group, "he"));
       const box = document.createElement("div");
       box.className = "pl-system";
       const g = groups[sys.id];
@@ -207,19 +210,46 @@
       box.querySelector("input").onchange = (e) => {
         [g.lines, g.stations, ...($("#show-original").checked ? [g.origLines] : [])].forEach((x) => (e.target.checked ? x.addTo(map) : map.removeLayer(x)));
       };
+      if (sys.note) {
+        const n = document.createElement("div");
+        n.className = "pl-empty";
+        n.textContent = sys.note;
+        box.appendChild(n);
+      }
       if (!sl.length) {
         const p = document.createElement("div");
         p.className = "pl-empty";
         p.textContent = sys.error || "אין נתונים";
         box.appendChild(p);
       }
-      sl.forEach((l) => {
-        const row = document.createElement("div");
-        row.className = "pl-line" + (l === selected ? " selected" : "") + (isDirty(l) ? " dirty" : "");
-        row.innerHTML = `<span class="pl-changed" title="שונה"></span><label><input type="radio" name="pl-line"${l === selected ? " checked" : ""}>${l.name}<span class="pl-count">${l.stations.length} תחנות</span></label><button type="button" ${isDirty(l) ? "" : "disabled"}>איפוס</button>`;
-        row.querySelector("input").onchange = () => selectLine(l);
-        row.querySelector("button").onclick = () => { if (confirm(`לאפס את הקו "${l.name}" למקור? כל השינויים בו יימחקו.`)) resetLine(l); };
-        box.appendChild(row);
+      const byGroup = new Map();
+      sl.forEach((l) => { if (!byGroup.has(l.group)) byGroup.set(l.group, []); byGroup.get(l.group).push(l); });
+      const collapse = sl.length > 8;
+      byGroup.forEach((members, group) => {
+        let target = box;
+        if (collapse) {
+          const d = document.createElement("details");
+          d.className = "pl-grp";
+          const key = sys.id + "|" + group;
+          d.open = openGroups.has(key) || members.includes(selected) || members.some(isDirty);
+          d.ontoggle = () => (d.open ? openGroups.add(key) : openGroups.delete(key));
+          d.innerHTML = `<summary>${group} <span class="pl-count">${members.length} קטעים</span></summary>`;
+          box.appendChild(d);
+          target = d;
+        } else if (members.length > 1) {
+          const h = document.createElement("div");
+          h.className = "pl-group";
+          h.textContent = group;
+          box.appendChild(h);
+        }
+        members.forEach((l) => {
+          const row = document.createElement("div");
+          row.className = "pl-line" + (l === selected ? " selected" : "") + (isDirty(l) ? " dirty" : "");
+          row.innerHTML = `<span class="pl-changed" title="שונה"></span><label><input type="radio" name="pl-line"${l === selected ? " checked" : ""}>${l.name}<span class="pl-count">${l.stations.length} תחנות</span></label><button type="button" ${isDirty(l) ? "" : "disabled"}>איפוס</button>`;
+          row.querySelector("input").onchange = () => selectLine(l);
+          row.querySelector("button").onclick = () => { if (confirm(`לאפס את הקו "${l.name}" למקור? כל השינויים בו יימחקו.`)) resetLine(l); };
+          target.appendChild(row);
+        });
       });
       host.appendChild(box);
     });
@@ -296,16 +326,16 @@
         const lf = data.features.filter((f) => /LineString/.test(f.geometry.type));
         const pf = data.features.filter((f) => f.geometry.type === "Point");
         const made = lf.map((f, i) => {
-          const l = addLine(sys, f.properties.name || `${sys.name} ${i + 1}`, flattenLine(f.geometry));
+          const l = addLine(sys, f.properties.name || `${sys.name} ${i + 1}`, flattenLine(f.geometry), f.properties);
           l.removed = [];
-          l.key = f.properties.line || l.name;
           bounds.push(...l.orig);
           return l;
         });
         pf.forEach((f) => {
           const ll = [f.geometry.coordinates[1], f.geometry.coordinates[0]];
-          let line = made.find((l) => f.properties.line && l.key === f.properties.line);
-          if (!line) line = made.slice().sort((a, b) => project(a.orig, ll).d - project(b.orig, ll).d)[0];
+          const cand = f.properties.line ? made.filter((l) => l.group === f.properties.line) : [];
+          const pool = cand.length ? cand : made;
+          const line = pool.slice().sort((a, b) => project(a.orig, ll).d - project(b.orig, ll).d)[0];
           if (!line) return;
           const st = addStation(line, f.properties.name || "תחנה", ll);
           st.origName = st.name;

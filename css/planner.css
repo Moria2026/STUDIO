@@ -28,3 +28,9 @@
   .planner-wrap { grid-template-columns: 1fr; }
   #planner-map { height: 70vh; }
 }
+.pl-group { margin: 6px 0 2px; margin-inline-start: 26px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+#planner-layers { max-height: 380px; overflow-y: auto; padding-inline-end: 4px; }
+.pl-grp { margin-inline-start: 22px; }
+.pl-grp summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--muted); padding: 3px 0; }
+.pl-grp .pl-line { margin-inline-start: 8px; }
+.pl-line label { font-size: .88rem; flex-wrap: wrap; }
