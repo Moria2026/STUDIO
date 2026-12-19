@@ -351,7 +351,13 @@
       note.hidden = false;
       note.textContent = `חסרים נתונים עבור: ${missing.map((s) => s.name).join(", ")}.`;
     }
-    if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+    // התחלה ממוקדת על רמלה (תחום השיפוט), לא על כל הנתונים
+    const RAMLA = [31.9275, 34.87];
+    map.setView(RAMLA, 13);
+    fetch("data/ramla-boundary.geojson").then((r) => r.json()).then((g) => {
+      const b = L.geoJSON(g, { style: { color: "#B67B5B", weight: 2, dashArray: "4 6", fill: false, interactive: false } }).addTo(map);
+      map.fitBounds(b.getBounds(), { padding: [20, 20] });
+    }).catch(() => {});
     renderPanel();
     updateButtons();
   });
