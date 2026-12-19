@@ -123,11 +123,13 @@
 
   function addLine(sys, name, path, props = {}) {
     const line = {
-      id: `${sys.id}-${lines.length}`, sys, name, props, group: props.group || name, orig: path, stations: [], visible: true,
+      id: `${sys.id}-${lines.length}`, sys, name, props, group: props.group || name, orig: path, custom: null, follow: true, stations: [], visible: true,
       layer: L.polyline(path, { color: sys.color, weight: 5, opacity: 0.9 }).addTo(groups[sys.id].lines),
       ghost: L.polyline(path, { color: sys.color, weight: 3, opacity: 0.55, dashArray: "6 8", interactive: false }),
     };
-    line.layer.on("click", () => selectLine(line));
+    line.layer.on("click", (e) => {
+      if (editRoute && selected === line) { L.DomEvent.stopPropagation(e); insertVertex(line, e.latlng); } else selectLine(line);
+    });
     const info = [name, props.ISACTIVE, props.UPGRAD].filter(Boolean).join(" · ");
     line.layer.bindTooltip(info, { sticky: true });
     lines.push(line);
@@ -135,9 +137,9 @@
   }
 
   function addStation(line, name, latlng, extra = {}) {
-    const pr = project(line.orig, latlng);
+    const pr = project(base(line), latlng);
     const st = {
-      id: ++seq, name, line, latlng: latlng.slice(), origLatlng: extra.added ? null : latlng.slice(),
+      id: ++seq, name, line, latlng: latlng.slice(), origLatlng: extra.added ? null : latlng.slice(), ref: extra.added ? null : latlng.slice(),
       pos: pr.pos, proj: pr.pt, added: !!extra.added, marker: null, props: extra.props || {},
     };
     st.marker = L.marker(latlng, { draggable: false, icon: stationIcon(line.sys.color, !extra.added && (st.props.origin === "strategic" || st.props.status === "בבניה")), zIndexOffset: 500 })
@@ -157,32 +159,69 @@
     });
   }
 
-  const isMoved = (st) => st.added || !closeEnough(st.latlng, st.origLatlng);
+  const base = (l) => l.custom || l.orig; // התוואי שעליו נשענים חיתוכי הקטעים (מקור או תוואי ערוך)
+  // תחנה "הוזזה" ביחס לתוואי הנוכחי: לא תחנה חדשה ולא תחנה שעמדה במקומה בעת העריכה האחרונה
+  const isMoved = (st) => !st.ref || !closeEnough(st.latlng, st.ref);
+  // שונתה ביחס למקור QGIS (לייצוא ולסימון "שונה")
+  const changedFromOrig = (st) => st.added || !closeEnough(st.latlng, st.origLatlng);
+
+  // קטע ליד תחנה שהוזזה: משמרים את צורת המסילה (קשתות) ומסיטים אותה בהדרגה אל התחנה.
+  // ההסטה דועכת לאורך עד BEND_M מטרים, ומתאפסת בתחנה השכנה שלא הוזזה.
+  const BEND_M = 800;
+  const M_LAT = 111320;
+  function bend(bs, a, b) {
+    const sl = slice(bs, a.pos, b.pos);
+    const m = (p, q) => Math.hypot((q[0] - p[0]) * M_LAT, (q[1] - p[1]) * M_LAT * KX);
+    const cum = [0];
+    for (let i = 1; i < sl.length; i++) cum.push(cum[i - 1] + m(sl[i - 1], sl[i]));
+    const total = cum[cum.length - 1];
+    if (!total) return [a.pt, b.pt];
+    const R = Math.min(BEND_M, total);
+    const w = (d) => { const u = Math.min(1, d / R); return 1 - 3 * u * u + 2 * u * u * u; };
+    return sl.map((pt, i) => {
+      const wa = w(cum[i]), wb = w(total - cum[i]);
+      return [pt[0] + a.d[0] * wa + b.d[0] * wb, pt[1] + a.d[1] * wa + b.d[1] * wb];
+    });
+  }
 
   // בניית התוואי מהתחנות
   function buildRoute(line) {
+    const bs = base(line);
     const sts = line.stations.slice().sort((a, b) => a.pos - b.pos);
-    const end = line.orig.length - 1;
+    const end = bs.length - 1;
     const anchors = [
-      { pos: 0, pt: line.orig[0], moved: false },
-      ...sts.map((s) => ({ pos: s.pos, pt: isMoved(s) ? s.latlng : s.proj, moved: isMoved(s) })),
-      { pos: end, pt: line.orig[end], moved: false },
+      { pos: 0, pt: bs[0], moved: false, d: [0, 0] },
+      ...sts.map((s) => ({ pos: s.pos, pt: isMoved(s) ? s.latlng : s.proj, moved: isMoved(s), d: isMoved(s) ? [s.latlng[0] - s.proj[0], s.latlng[1] - s.proj[1]] : [0, 0] })),
+      { pos: end, pt: bs[end], moved: false, d: [0, 0] },
     ];
     let out = [];
     for (let i = 0; i < anchors.length - 1; i++) {
       const a = anchors[i], b = anchors[i + 1];
-      const seg = a.moved || b.moved ? [a.pt, b.pt] : slice(line.orig, a.pos, b.pos);
+      const seg = a.moved || b.moved ? bend(bs, a, b) : slice(bs, a.pos, b.pos);
       out = out.concat(out.length ? seg.slice(1) : seg);
     }
     return out.filter((p, i) => i === 0 || !closeEnough(p, out[i - 1]));
   }
 
+  // אחרי עריכת תוואי: מחשבים מחדש את מיקום התחנות על התוואי החדש
+  function rebase(line, path) {
+    line.custom = path;
+    line.stations.forEach((s) => {
+      s.ref = s.latlng.slice();
+      const pr = project(path, s.latlng);
+      s.pos = pr.pos;
+      s.proj = pr.pt;
+    });
+  }
+
   function isDirty(line) {
-    return line.stations.some(isMoved) || line.removed.length > 0;
+    return line.stations.some(changedFromOrig) || line.removed.length > 0 || !!line.custom;
   }
 
   function refresh(line) {
-    line.layer.setLatLngs(buildRoute(line));
+    // כשהתוואי לא עוקב אחרי התחנות, הזזת תחנה לא משנה אותו
+    line.layer.setLatLngs(line.follow ? buildRoute(line) : base(line));
+    showHandles();
     renderPanel();
   }
 
@@ -220,12 +259,18 @@
   function updateButtons() {
     $("#btn-add").disabled = !selected;
     $("#btn-reset-line").disabled = !selected;
+    $("#btn-edit-route").disabled = !selected;
+    $("#btn-edit-route").classList.toggle("on", editRoute);
+    $("#follow-stations").disabled = !selected;
+    $("#follow-stations").checked = selected ? selected.follow : true;
     $("#btn-add").classList.toggle("on", adding);
     mapEl.classList.toggle("adding", adding);
     $("#planner-selected").textContent = selected ? `הקו הנבחר: ${selected.sys.name} · ${selected.name}` : "בחרו קו כדי לערוך אותו.";
     $("#planner-hint").textContent = adding
       ? "לחצו על המפה במקום התחנה החדשה. היא תיכנס לקו הנבחר במקום המתאים לפי הקרבה."
-      : "גררו תחנה כדי להזיז אותה. לחיצה על תחנה פותחת שינוי שם ומחיקה.";
+      : editRoute
+        ? "גררו נקודה בקו כדי לעוות אותו. לחיצה על הקו מוסיפה נקודה, ולחיצה כפולה על נקודה מוחקת אותה."
+        : "גררו תחנה כדי להזיז אותה. לחיצה על תחנה פותחת שינוי שם ומחיקה.";
   }
 
   function resetLine(line) {
@@ -233,14 +278,63 @@
     line.stations = line.stations.filter((s) => !s.added);
     line.removed.forEach((s) => { s.marker.addTo(groups[line.sys.id].stations); line.stations.push(s); });
     line.removed = [];
+    line.custom = null;
+    line.follow = true;
     line.stations.forEach((s) => {
       s.latlng = s.origLatlng.slice();
+      s.ref = s.origLatlng.slice();
       s.name = s.origName;
       s.marker.setLatLng(s.latlng);
     });
+    line.stations.forEach((s) => { const pr = project(line.orig, s.latlng); s.pos = pr.pos; s.proj = pr.pt; });
     line.layer.setLatLngs(line.orig);
     refresh(line);
+    updateButtons();
   }
+
+  // ---------- עריכת תוואי (קודקודים) ----------
+  let editRoute = false;
+  const vertexLayer = L.layerGroup().addTo(map);
+  const curPath = (line) => line.layer.getLatLngs().map((p) => [p.lat, p.lng]);
+
+  function commitRoute(line, path) {
+    rebase(line, path);
+    line.layer.setLatLngs(path);
+    showHandles();
+    renderPanel();
+  }
+
+  function insertVertex(line, ll) {
+    const path = curPath(line);
+    const pr = project(path, [ll.lat, ll.lng]);
+    path.splice(Math.floor(pr.pos) + 1, 0, pr.pt);
+    commitRoute(line, path);
+  }
+
+  function showHandles() {
+    vertexLayer.clearLayers();
+    if (!editRoute || !selected) return;
+    const path = curPath(selected);
+    const view = map.getBounds().pad(0.1);
+    let shown = 0;
+    path.forEach((pt, i) => {
+      if (shown > 500 || !view.contains(pt)) return;
+      shown++;
+      const m = L.marker(pt, {
+        draggable: true, zIndexOffset: 800,
+        icon: L.divIcon({ className: "", html: '<div class="pl-vertex"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }),
+      }).addTo(vertexLayer);
+      m.bindTooltip("גררו להזזה · לחיצה כפולה למחיקה", { direction: "top", offset: [0, -6] });
+      m.on("drag", () => { path[i] = [m.getLatLng().lat, m.getLatLng().lng]; selected.layer.setLatLngs(path); });
+      m.on("dragend", () => commitRoute(selected, path));
+      m.on("dblclick", (e) => {
+        L.DomEvent.stopPropagation(e);
+        if (path.length > 2) { path.splice(i, 1); commitRoute(selected, path); }
+      });
+    });
+  }
+  map.on("moveend", showHandles);
+  map.doubleClickZoom.disable();
 
   function renderPanel() {
     const host = $("#planner-layers");
@@ -312,6 +406,8 @@
   });
   let newCount = 0;
 
+  $("#btn-edit-route").onclick = () => { editRoute = !editRoute; updateButtons(); showHandles(); };
+  $("#follow-stations").onchange = (e) => { if (selected) { selected.follow = e.target.checked; refresh(selected); } };
   $("#btn-add").onclick = () => { adding = !adding; updateButtons(); };
   $("#btn-reset-line").onclick = () => {
     if (selected && confirm(`לאפס את הקו "${selected.name}" למקור?`)) resetLine(selected);
@@ -334,12 +430,12 @@
     lines.forEach((l) => {
       feats.push({
         type: "Feature",
-        properties: { kind: "line", system: l.sys.name, line: l.name, alt, changed: isDirty(l) },
+        properties: { kind: "line", system: l.sys.name, line: l.name, alt, changed: isDirty(l), follows_stations: l.follow, route_edited: !!l.custom },
         geometry: { type: "LineString", coordinates: l.layer.getLatLngs().map((p) => [p.lng, p.lat]) },
       });
       l.stations.forEach((s) => feats.push({
         type: "Feature",
-        properties: { kind: "station", system: l.sys.name, line: l.name, name: s.name, alt, status: s.added ? "added" : isMoved(s) ? "moved" : "original", source_status: s.props.status || "", source: s.props.origin || "" },
+        properties: { kind: "station", system: l.sys.name, line: l.name, name: s.name, alt, status: s.added ? "added" : changedFromOrig(s) ? "moved" : "original", source_status: s.props.status || "", source: s.props.origin || "" },
         geometry: { type: "Point", coordinates: [s.latlng[1], s.latlng[0]] },
       }));
       l.removed.forEach((s) => feats.push({
