@@ -5,11 +5,19 @@ Content is rendered exactly as in the PDF. The only things removed are the
 turquoise editing-note boxes (and the text inside them) that the author drew
 on top of some pages; pages marked with a big turquoise X are skipped.
 
-Usage:  pip install pymupdf pillow && python3 tools/build_slides.py
+Optional --originals DIR: the PDF only embeds low-resolution copies of the
+pictures. tools/source-map.json says which original file (looked up by name
+under DIR, which stays outside the repo) each embedded picture came from and
+how it is framed. Each one is re-cut from the original at higher resolution,
+in exactly the same frame, so the slide content does not change.
+
+Usage:  pip install pymupdf pillow numpy opencv-python-headless
+        python3 tools/build_slides.py [--originals DIR]
 Needs `pdftotext` (poppler) for the alt text.
 """
-import io, json, re, subprocess, sys, tempfile
+import argparse, io, json, re, subprocess, sys, tempfile
 from pathlib import Path
+import numpy as np
 import pymupdf
 from PIL import Image
 
@@ -45,6 +53,81 @@ def strip_notes(doc, page):
     return n
 
 
+def load_original(files, entry):
+    """Original as a BGR array, in the same coordinates the map was made in."""
+    import cv2
+    path = files[entry["file"]]
+    if "pdf_page" not in entry:
+        return cv2.imread(str(path), cv2.IMREAD_COLOR)
+    page = pymupdf.open(path)[entry["pdf_page"]]
+    z = entry["zoom"]
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(z, z), colorspace=pymupdf.csRGB, alpha=False)
+    rgb = np.frombuffer(pix.samples, np.uint8).reshape(pix.h, pix.w, 3)
+    return cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+
+
+def apply_originals(doc, originals):
+    """Swap the low-res embedded pictures for re-cuts of the original files."""
+    import cv2
+    files = {}
+    for f in Path(originals).rglob("*"):
+        if f.is_file():
+            files.setdefault(f.name, f)
+    entries = json.loads((ROOT / "tools" / "source-map.json").read_text(encoding="utf-8"))
+    done = 0
+    for e in entries:
+        if e["file"] not in files:
+            print("missing original:", e["file"], "(page", e["page"], ")")
+            continue
+        x, page = e["xref"], doc[e["page"] - 1]
+        info = next(i for i in page.get_image_info(xrefs=True) if i["xref"] == x)
+        pix = pymupdf.Pixmap(doc, x)
+        if pix.colorspace is None or pix.colorspace.n != 3:
+            pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+        w, h = pix.w, pix.h
+        emb = cv2.cvtColor(np.frombuffer(pix.samples, np.uint8).reshape(h, w, pix.n)[:, :, :3], cv2.COLOR_RGB2BGR)
+        H = np.array(e["H"])  # embedded pixels -> original pixels
+        sc = float(np.sqrt(abs(np.linalg.det(H[:2, :2]))))
+        # 2 px per PDF point on the slide, plus a margin, never above the original's detail
+        k = min(sc, (info["bbox"][2] - info["bbox"][0]) * 2 * 1.25 / w, 4096 / max(w, h))
+        if k < 1.25:
+            continue
+        orig = load_original(files, e)
+        r = k / sc
+        if r < 0.67:  # pre-shrink so the warp samples near 1:1
+            orig = cv2.resize(orig, None, fx=r, fy=r, interpolation=cv2.INTER_AREA)
+            H = np.diag([r, r, 1]) @ H
+        else:
+            r = 1.0
+        wo, ho = round(w * k), round(h * k)
+        M = H @ np.diag([1 / k, 1 / k, 1])
+        flags = cv2.WARP_INVERSE_MAP | cv2.INTER_CUBIC
+        warped = cv2.warpPerspective(orig, M, (wo, ho), flags=flags, borderMode=cv2.BORDER_REPLICATE)
+        ones = np.full(orig.shape[:2], 255, np.uint8)
+        valid = cv2.warpPerspective(ones, M, (wo, ho), flags=cv2.WARP_INVERSE_MAP | cv2.INTER_LINEAR) > 250
+        valid = cv2.erode(valid.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+        base = cv2.resize(emb, (wo, ho), interpolation=cv2.INTER_CUBIC)
+        # sanity: the re-cut must look like the embedded picture (same colours, same place)
+        a = cv2.GaussianBlur(cv2.resize(warped, (w, h), interpolation=cv2.INTER_AREA), (0, 0), 2).astype(float)
+        b = cv2.GaussianBlur(emb, (0, 0), 2).astype(float)
+        diff = float(np.abs(a - b)[cv2.resize(valid.astype(np.uint8), (w, h)).astype(bool)].mean())
+        if diff > 30:
+            print(f"skip page {e['page']} xref {x}: differs from the embedded picture ({diff:.0f})")
+            continue
+        out = np.where(valid[:, :, None], warped, base)
+        rgb = np.ascontiguousarray(cv2.cvtColor(out, cv2.COLOR_BGR2RGB))
+        newpix = pymupdf.Pixmap(pymupdf.csRGB, wo, ho, rgb.tobytes(), False)
+        smask = doc.xref_get_key(x, "SMask")
+        if smask[0] == "xref":
+            m = pymupdf.Pixmap(doc, int(smask[1].split()[0]))
+            alpha = cv2.resize(np.frombuffer(m.samples, np.uint8).reshape(m.h, m.w), (wo, ho), interpolation=cv2.INTER_CUBIC)
+            rgba = np.dstack([rgb, alpha])
+            newpix = pymupdf.Pixmap(pymupdf.csRGB, wo, ho, np.ascontiguousarray(rgba).tobytes(), True)
+        page.replace_image(x, pixmap=newpix)
+        done += 1
+    print(f"replaced {done} of {len(entries)} embedded pictures with the originals")
+
+
 def edge_color(img):
     """Background for letterboxing: the corner colour if all 4 corners agree, else white."""
     w, h = img.size
@@ -62,7 +145,12 @@ def to_webp(pix):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--originals", help="local folder with the original image/PDF files (kept outside the repo)")
+    args = ap.parse_args()
     doc = pymupdf.open(PDF)
+    if args.originals:
+        apply_originals(doc, args.originals)
     removed = {}
     for page in doc:
         n = strip_notes(doc, page)
