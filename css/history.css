@@ -52,7 +52,7 @@
 .crossroads .r2 { stroke: var(--clay); animation-delay: 1s; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .crossroads .city { fill: var(--brown); }
-.crossroads .lbl { font: 600 15px "Heebo", sans-serif; fill: var(--brown); }
+.crossroads .lbl { font: 600 15px "SouthWest", sans-serif; fill: var(--brown); }
 .crossroads .lbl.dir { font-size: 13px; fill: var(--ink-soft); }
 .crossroads .lbl.big { font-size: 20px; font-weight: 800; fill: var(--metro); }
 .crossroads .ramla circle { fill: var(--metro); }
@@ -157,7 +157,7 @@
 .pv { display: none; position: relative; }
 .pv.is-on { display: block; animation: cardIn .4s; }
 .pv img { width: 100%; }
-.hs { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: var(--brown); color: #fff; font: 700 .85rem "Heebo", sans-serif; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); animation: hsPulse 2.4s infinite; }
+.hs { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: var(--brown); color: #fff; font: 700 .85rem "SouthWest", sans-serif; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); animation: hsPulse 2.4s infinite; }
 .hs.metro { background: var(--metro); }
 .hs.active { background: var(--clay); transform: translate(-50%, -50%) scale(1.25); animation: none; }
 @keyframes hsPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(84,59,43,.45); } 50% { box-shadow: 0 0 0 10px rgba(84,59,43,0); } }
@@ -181,7 +181,7 @@
 .geo .lay { opacity: .45; transition: opacity .4s, filter .4s; }
 .geo .lay.on { opacity: 1; filter: drop-shadow(0 0 8px rgba(255,220,160,.5)); }
 .geo .ruler line { stroke: #d9cec2; stroke-width: 1.5; }
-.geo .rlbl text { fill: #d9cec2; font: 12px "Heebo", sans-serif; text-anchor: end; }
+.geo .rlbl text { fill: #d9cec2; font: 12px "SouthWest", sans-serif; text-anchor: end; }
 .geo .houses rect { fill: #d6d5d1; }
 .geo .arches path { fill: none; stroke: #2a1d14; stroke-width: 2.5; }
 .geo .arches rect { fill: none; stroke: #2a1d14; stroke-width: 2.5; }

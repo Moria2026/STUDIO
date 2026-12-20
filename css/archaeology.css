@@ -35,7 +35,7 @@
 .arch-card .meta { color: var(--muted); font-size: .88rem; }
 .arch-card .unmapped { font-size: .8rem; color: var(--gray); }
 
-.leaflet-popup-content { font-family: "Heebo", system-ui, sans-serif; direction: rtl; text-align: right; }
+.leaflet-popup-content { font-family: "SouthWest", system-ui, sans-serif; direction: rtl; text-align: right; }
 
 @media (max-width: 820px) {
   .arch-wrap { grid-template-columns: 1fr; }
