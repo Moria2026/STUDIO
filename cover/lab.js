@@ -70,7 +70,7 @@ const tunnel=rect(0,337,circuit,68,'#17191d')+many(100,i=>rect(i*39,343,1,53,'#2
  '<path id="strip" d="M0 345h'+circuit+'" stroke="#e57d9b" stroke-width="1.4" opacity="0"/>'+'<g id="lamps" opacity=".25">'+many(50,i=>rect(i*78+30,343.6,7,1.8,'#f6dccb'))+'</g>';
 // Depth marks on the right wall of the cut (Hebrew reads from the right), placed every frame.
 const marks=[[3,'3 מ׳',1],[12,'12 מ׳',1],[18,'18 מ׳',1],[25,'25 מ׳',1],[1.5,'שכבת מילוי',0],[7.5,'חול וחרסית',0],[15,'מתחת לקידוחים',0],[21.5,'כורכר · המטרו',2]];
-const ruler='<g id="ruler" font-family="Heebo,Arial,sans-serif" paint-order="stroke" stroke="#141212" stroke-width="2.6" stroke-linejoin="round">'+
+const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order="stroke" stroke="#141212" stroke-width="2.6" stroke-linejoin="round">'+
  marks.map(([m,text,kind])=>'<g data-y="'+metre(m)+'" opacity="0">'+(kind===1?'<path d="M0 0h-9" stroke="#d9cfc4" stroke-width="1"/>':'')+
  '<text x="'+(kind===1?-13:-4)+'" y="3" direction="rtl" text-anchor="start" font-size="'+(kind===1?8.5:7.5)+'" fill="'+['#b9ab9d','#efe6dc','#ff9fbd'][kind]+'">'+text+'</text></g>').join('')+'</g>';
 const surfaceRail='<g id="passing">'+railcars+'<text x="74" y="10" text-anchor="middle" font-size="4" fill="#203956">רכבת ישראל</text></g>';

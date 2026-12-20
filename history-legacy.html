@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <link rel="stylesheet" href="css/fonts.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>היסטוריה | המטרו ברמלה</title>
+  <meta name="description" content="רמלה בשכבות: ההיסטוריה של רמלה מ־715 ועד המטרו, דרך מפות, תת-הקרקע ורחוב הרצל.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/history.css">
+</head>
+<body class="history-page">
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="home.html"><span class="logo-mark">M</span>המטרו ברמלה</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">תפריט</button>
+      <nav class="site-nav" id="site-nav" aria-label="ניווט ראשי">
+        <ul>
+        <li><a href="index.html">שער</a></li>
+        <li><a href="home.html">בית</a></li>
+        <li><a href="metro.html">המטרו</a></li>
+        <li><a href="settling.html">התמקמות</a></li>
+        <li><a href="history.html" aria-current="page">היסטוריה</a></li>
+        <li><a href="archaeology.html">ממצאים</a></li>
+        <li><a href="participate.html">השתתפות</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ניווט פרקים -->
+  <nav class="ch-dots" aria-label="פרקים">
+    <a href="#ch-origin" data-ch="origin"><span>למה רמלה?</span></a>
+    <a href="#ch-time" data-ch="time"><span>מכונת הזמן</span></a>
+    <a href="#ch-plan" data-ch="plan"><span>העיר המתוכננת</span></a>
+    <a href="#ch-dig" data-ch="dig"><span>מתחת לאדמה</span></a>
+    <a href="#ch-craft" data-ch="craft"><span>עיר של מלאכה</span></a>
+    <a href="#ch-herzl" data-ch="herzl"><span>סיפור של רחוב</span></a>
+    <a href="#ch-today" data-ch="today"><span>העיר היום</span></a>
+    <a href="#ch-metro" data-ch="metro"><span>מטרו בעיר היסטורית</span></a>
+    <a href="#ch-next" data-ch="next"><span>מהמחקר להצעה</span></a>
+  </nav>
+
+  <!-- עדשות -->
+  <div class="lens-bar" role="group" aria-label="עדשות קריאה">
+    <span class="lens-label">עדשה:</span>
+    <button class="lens" data-lens="road" aria-pressed="false">דרך</button>
+    <button class="lens" data-lens="move" aria-pressed="false">תנועה</button>
+    <button class="lens" data-lens="under" aria-pressed="false">תת-קרקע</button>
+  </div>
+
+  <main id="hist">
+
+    <!-- 0. פתיחה -->
+    <section class="ch ch-origin" id="ch-origin" data-ch="origin" data-lens="road move">
+      <div class="container origin-grid">
+        <div class="origin-text">
+          <span class="eyebrow">רמלה בשכבות · 715–2055</span>
+          <h1>עיר שנולדה בצומת</h1>
+          <p class="lead">לא הייתה רמלה לפני סולימאן. ב־715 הוקמה עיר חדשה על שטח חולי, בנקודה שבה נפגשות הדרך ממצרים לסוריה והדרך מיפו לירושלים.</p>
+          <ol class="quotes" aria-label="עדויות על המקום">
+            <li><b>700</b> ״לא הייתה עיר רמלה לפני סולימאן, והמקום שבו הוקמה היה שטח חולי.״</li>
+            <li><b>900</b> ״היא שוכנת במישור, ובכל זאת קרובה הן להרים הן לים.״</li>
+            <li><b>1878</b> ״סביב העיר היו חורשות זיתים נאות ועצי ברוש רבים; מעבר להם השתרע מישור יפה.״</li>
+          </ol>
+          <p class="src">תיק התיעוד, עמ׳ 26–27</p>
+        </div>
+        <figure class="crossroads" aria-label="מפה סכמטית: צומת הדרכים של רמלה">
+          <svg viewBox="0 0 400 420" role="img" aria-labelledby="xr-title">
+            <title id="xr-title">הדרך ממצרים לסוריה והדרך מיפו לירושלים נפגשות ברמלה</title>
+            <path class="coast" d="M120,0 C105,90 92,170 74,250 C58,320 40,370 20,420"/>
+            <text class="sea" x="30" y="150">הים התיכון</text>
+            <path class="route r1" d="M40,410 L200,215 L380,20"/>
+            <path class="route r2" d="M95,200 L200,215 L360,240"/>
+            <circle class="city" cx="95" cy="200" r="5"/><text x="88" y="190" class="lbl">יפו</text>
+            <circle class="city" cx="360" cy="240" r="5"/><text x="365" y="265" class="lbl">ירושלים</text>
+            <text x="52" y="402" class="lbl dir">← מצרים</text>
+            <text x="300" y="30" class="lbl dir">סוריה →</text>
+            <g class="ramla">
+              <circle class="pulse" cx="200" cy="215" r="16"/>
+              <circle cx="200" cy="215" r="8"/>
+              <text x="214" y="205" class="lbl big">רמלה 715</text>
+            </g>
+          </svg>
+        </figure>
+      </div>
+
+      <div class="container">
+        <div class="rq">
+          <p class="rq-label">שאלת המחקר</p>
+          <p class="rq-text">כיצד ניתן לתכנן את מתחם המטרו וסביבתו כך <b>שהדרך</b>, <b>התנועה</b> <b>והתת-קרקע</b> של רמלה יהיו מקור לזהותה של העיר, ויהוו בסיס לפיתוח ולצמיחה שלה על בסיס ההיסטוריה המקומית?</p>
+          <p class="rq-hint">שלוש המילים האלה הן גם שלוש עדשות. בחרו עדשה בסרגל כדי להדגיש את הפרקים שקשורים אליה.</p>
+          <div class="rq-lenses">
+            <button class="lens big" data-lens="road" aria-pressed="false">דרך</button>
+            <button class="lens big" data-lens="move" aria-pressed="false">תנועה</button>
+            <button class="lens big" data-lens="under" aria-pressed="false">תת-קרקע</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. מכונת הזמן -->
+    <section class="ch ch-time" id="ch-time" data-ch="time" data-lens="move road">
+      <div class="container">
+        <div class="ch-head">
+          <span class="ch-num">01</span>
+          <h2>מכונת הזמן</h2>
+          <p>אותה מסגרת, 1,300 שנה. בכל המפות שבתיק מסומנים אותו <span class="key-blue">תחום פרויקט</span> ואותו <span class="key-pink">קו מטרו</span>. כאן הן מיושרות זו לזו. גררו את הציר וראו איך העיר זזה סביב המקום שבו תעמוד התחנה.</p>
+        </div>
+
+        <div class="tm" id="tm">
+          <div class="tm-stage">
+            <div class="tm-view" id="tm-view" aria-live="polite">
+              <div class="tm-layer tm-a" id="tm-a"></div>
+              <div class="tm-layer tm-b" id="tm-b" hidden></div>
+              <div class="tm-handle" id="tm-handle" hidden><span></span></div>
+              <div class="tm-caption" id="tm-caption"></div>
+              <div class="tm-year" id="tm-year">715</div>
+            </div>
+            <div class="tm-tools">
+              <button class="tm-btn" id="tm-prev" aria-label="המפה הקודמת">→</button>
+              <button class="tm-btn" id="tm-play" aria-label="הפעלה אוטומטית">▶</button>
+              <button class="tm-btn" id="tm-next" aria-label="המפה הבאה">←</button>
+              <label class="tm-compare"><input type="checkbox" id="tm-cmp"> השוואה עם</label>
+              <select id="tm-cmp-sel" aria-label="מפה להשוואה" disabled></select>
+            </div>
+          </div>
+
+          <aside class="tm-card" id="tm-card" aria-live="polite">
+            <div class="tm-card-top">
+              <span class="tm-dates" id="pc-dates"></span>
+              <h3 id="pc-title"></h3>
+              <p class="tm-rule" id="pc-rule"></p>
+            </div>
+            <div class="counters">
+              <div class="counter"><span class="c-num" id="c-area">—</span><span class="c-lbl">דונם, שטח העיר</span><span class="c-note" id="c-area-note"></span></div>
+              <div class="counter"><span class="c-num" id="c-pop">—</span><span class="c-lbl">תושבים</span><span class="c-note" id="c-pop-note"></span></div>
+            </div>
+            <p class="tm-summary" id="pc-summary"></p>
+            <button class="pc-img zoom" id="pc-img"><img alt="" id="pc-img-el"><span id="pc-img-cap"></span></button>
+            <details class="pc-more">
+              <summary>עוד על התקופה</summary>
+              <dl id="pc-dl"></dl>
+            </details>
+          </aside>
+        </div>
+
+        <div class="axis" id="axis">
+          <div class="axis-bands" id="axis-bands"></div>
+          <div class="axis-events" id="axis-events"></div>
+          <div class="axis-stops" id="axis-stops"></div>
+          <input type="range" id="tm-range" min="0" max="1000" step="1" value="0" aria-label="שנה על ציר הזמן">
+          <div class="axis-ticks" id="axis-ticks"></div>
+          <p class="axis-note">קנה המידה של הציר משתנה ב־1900: המאה ה־20 מקבלת יותר מקום כי יש בה יותר מפות. <span class="q-key">⚡</span> = רעידת אדמה</p>
+        </div>
+
+        <div class="strip" id="strip" aria-label="אותה מסגרת לאורך הזמן"></div>
+      </div>
+    </section>
+
+    <!-- 2. העיר המתוכננת -->
+    <section class="ch ch-plan" id="ch-plan" data-ch="plan" data-lens="road under">
+      <div class="container">
+        <div class="ch-head">
+          <span class="ch-num">02</span>
+          <h2>העיר המתוכננת הראשונה</h2>
+          <p>רמלה האומאית תוכננה מראש: שני רחובות ראשיים חוצים, שווקים לאורכם ושער בכל קצה. געו בנקודות כדי לגלות מה היה בכל מקום, והחליפו את התצוגה כדי לראות את התוכנית על גבי העיר של היום.</p>
+        </div>
+        <div class="plan-grid">
+          <div class="plan-stage">
+            <div class="seg" role="tablist" aria-label="תצוגה">
+              <button role="tab" aria-selected="true" data-plan="plan">התוכנית (שחזור)</button>
+              <button role="tab" aria-selected="false" data-plan="today">על גבי היום</button>
+              <button role="tab" aria-selected="false" data-plan="dig">אתרי חפירה</button>
+            </div>
+            <div class="plan-view" id="plan-view">
+              <div class="pv pv-plan is-on">
+                <img src="images/history/whitcomb-plan.webp" alt="שחזור התוכנית האומאית של רמלה: שני רחובות ראשיים, שווקים ושערים" loading="lazy">
+                <button class="hs" style="--x:55%;--y:4%" data-t="שער לוד" data-d="השער הצפוני, בקצה הרחוב הראשי. השמות של השערים בשחזור מסומנים בסימן שאלה.">1</button>
+                <button class="hs" style="--x:4%;--y:47%" data-t="שער יפו" data-d="הרחוב החוצה מוביל מערבה, אל יפו והים.">2</button>
+                <button class="hs" style="--x:96%;--y:46%" data-t="שער ירושלים" data-d="מזרחה, אל הדרך לירושלים. זה הציר שבמאה ה־19 יהפוך לרחוב הרצל.">3</button>
+                <button class="hs" style="--x:49%;--y:96%" data-t="שער מצרים (אשקלון)" data-d="דרומה, אל הדרך לאשקלון ולמצרים.">4</button>
+                <button class="hs" style="--x:42%;--y:30%" data-t="השווקים" data-d="לאורך הרחובות שוק עצים, שוק עורות, שוק ירקות, שוק חיטה ושוק בצל; ממזרח שוק בשמים, שוק אורגי פשתן ושוק כותנה. דרומה שוק אוכפים ושוק מחדדים.">5</button>
+                <button class="hs metro" style="--x:76%;--y:55%" data-t="המסגד הלבן" data-d="המסגד המרכזי של העיר האומאית. ממנו נשאר המגדל הלבן, שנבנה מחדש ב־1318.">6</button>
+                <button class="hs" style="--x:76%;--y:69%" data-t="דאר אל-אמארה" data-d="ארמון המושל, מרכז השלטון של העיר.">7</button>
+                <button class="hs" style="--x:46%;--y:58%" data-t="דאר אל-צבאע׳ין" data-d="בית הצובעים, אחד המבנים המרכזיים שנזכרים במקורות.">8</button>
+              </div>
+              <div class="pv pv-today">
+                <img src="images/history/map-whitcomb-overlay.webp" alt="התוכנית האומאית על גבי תצלום אוויר של היום, עם תחום הפרויקט וקו המטרו" loading="lazy">
+              </div>
+              <div class="pv pv-dig">
+                <img src="images/history/excavations-map.webp" alt="מפת אתרי החפירה הממוספרים ברמלה, עם תחום הפרויקט" loading="lazy">
+              </div>
+            </div>
+            <p class="src" id="plan-src">Donald Whitcomb, “The Misr of Ayla”, 1995 · תיק התיעוד, עמ׳ 32</p>
+          </div>
+          <div class="plan-side">
+            <div class="hs-card" id="hs-card">
+              <h3>געו בנקודה</h3>
+              <p>המספרים על השחזור מסמנים שערים, שווקים ומבני ציבור.</p>
+            </div>
+            <div class="fact-row">
+              <div class="fact"><b>2,000</b><span>דונם, שטח העיר</span></div>
+              <div class="fact"><b>50,000</b><span>תושבים בשיא</span></div>
+            </div>
+            <button class="zoom thumb" data-full="map-avni" data-cap="גבולות העיר האסלאמית הקדומה: המסגד הלבן, המסגד הגדול, בריכת הקשתות ואתרי חפירה" data-page="34" data-credit="גורזלני 2014, לפי אבני">
+              <img src="images/history/map-avni.webp" alt="" loading="lazy"><span>גבולות העיר האסלאמית הקדומה ←</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. מתחת לאדמה -->
+    <section class="ch ch-dig" id="ch-dig" data-ch="dig" data-lens="under">
+      <div class="container">
+        <div class="ch-head light">
+          <span class="ch-num">03</span>
+          <h2>מתחת לאדמה</h2>
+          <p>גללו למטה כדי לחפור. כל שכבה חושפת עוד חלק מהעיר שמתחת לעיר, עד העומק שבו ייחפר המטרו.</p>
+        </div>
+        <div class="dig-grid">
+          <div class="dig-section" aria-hidden="true">
+            <div class="dig-sticky">
+              <div class="depth" id="depth"><span id="depth-val">0 מ׳</span><small id="depth-name">פני הקרקע</small></div>
+              <svg viewBox="0 0 300 560" class="geo" id="geo">
+                <g class="ruler">
+                  <line x1="34" y1="20" x2="34" y2="540"/>
+                </g>
+                <g class="houses"><rect x="60" y="6" width="34" height="14"/><rect x="110" y="0" width="22" height="20"/><rect x="150" y="8" width="40" height="12"/><rect x="215" y="2" width="30" height="18"/></g>
+                <rect class="lay" data-l="0" x="50" y="20" width="240" height="52" fill="#b9b2a7"/>
+                <rect class="lay" data-l="1" x="50" y="72" width="240" height="70" fill="#d8a46c"/>
+                <rect class="lay" data-l="2" x="50" y="142" width="240" height="68" fill="#c78b52"/>
+                <rect class="lay" data-l="3" x="50" y="210" width="240" height="104" fill="#ece0c4"/>
+                <rect class="lay" data-l="4" x="50" y="314" width="240" height="122" fill="#e6cf95"/>
+                <rect class="lay" data-l="5" x="50" y="436" width="240" height="104" fill="#e7e3da"/>
+                <g class="arches"><path d="M70,90 v-18 a14,14 0 0 1 28,0 v18 M98,90 v-18 a14,14 0 0 1 28,0 v18 M126,90 v-18 a14,14 0 0 1 28,0 v18"/><rect x="66" y="56" width="92" height="38"/></g>
+                <path class="aq" d="M290,120 C240,124 200,130 160,118"/>
+                <rect class="metro-box" x="190" y="20" width="84" height="416"/>
+                <circle class="tunnel" cx="210" cy="378" r="18"/><circle class="tunnel" cx="254" cy="378" r="18"/>
+                <g class="rlbl"><text x="30" y="24">0</text><text x="30" y="76">3</text><text x="30" y="214">12</text><text x="30" y="318">18</text><text x="30" y="440">25</text><text x="30" y="545">מ׳</text></g>
+              </svg>
+              <p class="src light">החתך משורטט מחדש לפי תיק התיעוד, עמ׳ 105</p>
+            </div>
+          </div>
+
+          <div class="dig-layers">
+            <article class="layer" data-l="0" data-depth="0 מ׳" data-name="פני הקרקע">
+              <h3>האדמה עצמה</h3>
+              <p>ברמלה אדמה אלוביאלית מהפליסטוקן המאוחר, ״גבעות החמרה״, עם כיסים של חול נקי. מהחול הזה נגזר השם: <b>רמל</b>. לאדמה כושר ספיגה נמוך, והיא מכסה סלעי גיר עמוקים. לכן העיר רגישה במיוחד לרעידות אדמה.</p>
+              <div class="pair">
+                <button class="zoom" data-full="geology-soil" data-cap="מפת חבורות הקרקע: חמרה במרכז העיר, קרקעות אלוביות בשוליים" data-page="104"><img src="images/history/geology-soil.webp" alt="מפת קרקעות" loading="lazy"></button>
+                <button class="zoom" data-full="geology-topo" data-cap="מפה גיאולוגית של רמלה, עם תחום הפרויקט" data-page="104"><img src="images/history/geology-topo.webp" alt="מפה גיאולוגית" loading="lazy"></button>
+              </div>
+            </article>
+
+            <article class="layer" data-l="0" data-depth="עד 3 מ׳" data-name="שכבת המילוי">
+              <h3>בורות, בריכות ומתקנים מטויחים</h3>
+              <p>בחלק העליון יש שכבת מילוי של כ־3 מ׳. מתחת לרחובות פזורים בורות ספיגה, בריכות ומתקנים מטויחים לאגירת מים, וחלק גדול מהם נמצא בתוך תחום הפרויקט.</p>
+              <button class="zoom wide" data-full="cisterns-map" data-cap="מיקום בורות ספיגה, בריכות ומתקנים מטויחים לאגירת מים" data-page="37" data-credit="עיבוד לפי גורזלני 2014"><img src="images/history/cisterns-map.webp" alt="מפת בורות ובריכות" loading="lazy"></button>
+              <div class="pair">
+                <button class="zoom" data-full="plastered-pool" data-cap="בריכה מטויחת ובתוכה גומחה לאיסוף נוזלים" data-page="38" data-credit="גורזלני 2014"><img src="images/history/plastered-pool.webp" alt="בריכה מטויחת" loading="lazy"></button>
+                <button class="zoom" data-full="pool-vessel" data-cap="בריכה מטויחת ובתוכה גומחה לאיסוף נוזלים" data-page="38" data-credit="גורזלני 2014"><img src="images/history/pool-vessel.webp" alt="בריכה מטויחת" loading="lazy"></button>
+              </div>
+            </article>
+
+            <article class="layer" data-l="1" data-depth="שכבות החול" data-name="אמת המים">
+              <h3>אמת המים מתל גזר</h3>
+              <p>העיר קיבלה מים בתעלה תת-קרקעית מאזור תל גזר. כל כמה מטרים נחפר בור שאדם יכול לרדת בו אל התעלה. בארות האנטיליה נשארו זקופות בזכות דיפון האבן שלהן. האמה נהרסה ברעידת האדמה של המאה ה־11.</p>
+              <button class="zoom wide" data-full="aqueduct-route" data-cap="תוואי אמת המים מאזור תל גזר לרמלה" data-page="36" data-credit="גורזלני 2014"><img src="images/history/aqueduct-route.webp" alt="תוואי אמת המים" loading="lazy"></button>
+              <div class="trio">
+                <button class="zoom" data-full="aqueduct-trench" data-cap="תוואי האמה בשטח: בכל כמה מטרים נחפר בור" data-page="39"><img src="images/history/aqueduct-trench.webp" alt="" loading="lazy"></button>
+                <button class="zoom" data-full="aqueduct-shaft" data-cap="תעלת האמה" data-page="38" data-credit="צילום: רון פלד"><img src="images/history/aqueduct-shaft.webp" alt="" loading="lazy"></button>
+                <button class="zoom" data-full="antilia-well" data-cap="באר אנטיליה שנשארה זקופה בזכות דיפון האבן" data-page="39"><img src="images/history/antilia-well.webp" alt="" loading="lazy"></button>
+              </div>
+            </article>
+
+            <article class="layer" data-l="1" data-depth="שכבות החול" data-name="בריכת הקשתות">
+              <h3>בריכת הקשתות, 789</h3>
+              <p>מאגר מים עבאסי מקורה בקמרונות, עם צוהר בתקרה שדרכו שאבו מים ונכנס אור. היום אפשר לשוט בו בסירה.</p>
+              <div class="arches-viewer">
+                <button class="zoom big" data-full="arches-photo" data-cap="בריכת הקשתות" data-page="41"><img src="images/history/arches-photo.webp" alt="בריכת הקשתות מבפנים" loading="lazy"></button>
+                <div class="arches-side">
+                  <button class="zoom" data-full="arches-plan" data-cap="תוכנית בריכת הקשתות" data-page="40" data-credit="Toueg et al. 2025, ‘Atiqot 119"><img src="images/history/arches-plan.webp" alt="תוכנית" loading="lazy"><span>תוכנית</span></button>
+                  <button class="zoom" data-full="arches-sections" data-cap="חתכים בבריכת הקשתות" data-page="40" data-credit="Toueg et al. 2025, ‘Atiqot 119"><img src="images/history/arches-sections.webp" alt="חתכים" loading="lazy"><span>חתכים</span></button>
+                  <button class="zoom" data-full="arches-light" data-cap="צוהר בתקרת הבריכה" data-page="41"><img src="images/history/arches-light.webp" alt="צוהר" loading="lazy"><span>הצוהר</span></button>
+                  <button class="zoom" data-full="arches-wall" data-cap="חומריות הקשתות" data-page="41"><img src="images/history/arches-wall.webp" alt="חומר" loading="lazy"><span>החומר</span></button>
+                </div>
+              </div>
+            </article>
+
+            <article class="layer" data-l="2" data-depth="~12 מ׳" data-name="חול וחרסית">
+              <h3>חול, חרסית ושוב חול</h3>
+              <p>מתחת לשכבת המילוי מתחלפים חול דק, חול חרסיתי ושכבות של חרסית שמנה, עד לתחתית הקידוחים בעומק של כ־12 מ׳.</p>
+            </article>
+
+            <article class="layer" data-l="4" data-depth="18–25 מ׳" data-name="כורכר: המטרו">
+              <h3>כאן ייחפר המטרו</h3>
+              <p>בעומק 18–25 מ׳, באזור שבו מתוכננת מנהרת המטרו, החתך הגאולוגי בנוי בעיקר מסלעי כורכר. זו אותה אבן שממנה נבנתה העיר האומאית.</p>
+              <div class="parallel">
+                <div><b>אז</b><span>מאגרים, אמות ובריכות נחפרו כדי שהעיר תוכל לחיות</span></div>
+                <div class="pm"><b>מחר</b><span>מנהרה ותחנה ייחפרו כדי שהעיר תוכל לנוע</span></div>
+              </div>
+              <p class="note-sm">פרק 5 בתיק התיעוד: ההקבלה בין מאגרי המים התת-קרקעיים לבין המטרו.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. עיר של מלאכה -->
+    <section class="ch ch-craft" id="ch-craft" data-ch="craft" data-lens="under road">
+      <div class="container">
+        <div class="ch-head">
+          <span class="ch-num">04</span>
+          <h2>עיר של מלאכה</h2>
+          <p>החפירות מגלות עיר תעשייה: קדרות, זכוכית, מתכת וטקסטיל. בחרו ענף כדי לקרוא עליו, והחליפו לתצוגת הרוחות כדי לגלות למה התעשייה נדחקה צפונה.</p>
+        </div>
+        <div class="craft-grid">
+          <div>
+            <div class="seg" role="tablist" aria-label="תצוגה">
+              <button role="tab" aria-selected="true" data-craft="map">מפת הממצאים</button>
+              <button role="tab" aria-selected="false" data-craft="wind">הרוחות והעשן</button>
+            </div>
+            <div class="craft-view">
+              <img class="cv is-on" data-craft="map" src="images/history/industry-map.webp" alt="מפת מיקום וסוגי התעשיות ברמלה הקדומה" loading="lazy">
+              <img class="cv" data-craft="wind" src="images/history/industry-wind.webp" alt="הרחקת תעשיות מזהמות לצפון העיר לפי כיווני הרוחות" loading="lazy">
+            </div>
+            <p class="src">מקור: גורזלני 2014 · תיק התיעוד, עמ׳ 42–43</p>
+          </div>
+          <div class="craft-side">
+            <div class="chips" id="chips">
+              <button class="chip" data-i="0" aria-pressed="true">קדרות</button>
+              <button class="chip" data-i="1">זכוכית</button>
+              <button class="chip" data-i="2">מתכת</button>
+              <button class="chip" data-i="3">סיד ואחסון</button>
+              <button class="chip" data-i="4">טקסטיל ושמן</button>
+              <button class="chip" data-i="5">משקולות</button>
+              <button class="chip wind" data-i="6">הרוחות</button>
+            </div>
+            <div class="chip-card" id="chip-card"></div>
+            <h3 class="drawer-h">מגירת ממצאים</h3>
+            <div class="drawer">
+              <button class="flip" aria-label="משקולות, הפכו את הכרטיס"><span class="f-front"><img src="images/history/weights.webp" alt="משקולות" loading="lazy"></span><span class="f-back"><b>משקולות</b>עשרות משקולות מתכת בגדלים שונים: עדות לשווקים ולמסחר שנמדד ונשקל. <small>עמ׳ 44</small></span></button>
+              <button class="flip" aria-label="שרטוט ממצא, הפכו את הכרטיס"><span class="f-front"><img src="images/history/weight-drawing.webp" alt="שרטוט ממצא" loading="lazy"></span><span class="f-back"><b>שרטוט ממצא</b>ממצאים ארכיאולוגיים של סוגי תעשיות שונות, לפי גורזלני. <small>עמ׳ 45</small></span></button>
+              <button class="flip" aria-label="מטבע אומאי, הפכו את הכרטיס"><span class="f-front"><img src="images/history/tl-715.webp" alt="מטבע" loading="lazy"></span><span class="f-back"><b>מטבע</b>מטבע מהתקופה האומאית, כשרמלה הייתה בירת המחוז. <small>עמ׳ 30</small></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. רחוב הרצל -->
+    <section class="ch ch-herzl" id="ch-herzl" data-ch="herzl" data-lens="road move">
+      <div class="container">
+        <div class="ch-head">
+          <span class="ch-num">05</span>
+          <h2>סיפור של רחוב: הרצל</h2>
+          <p>דרך שנסללה ב־1869 כדי לעקוף את סמטאות העיר הפכה לציר שסביבו התפתחה רמלה המודרנית. גררו או גללו לאורך הרחוב.</p>
+        </div>
+      </div>
+      <div class="street-wrap">
+        <div class="street" id="street" tabindex="0" aria-label="ציר הזמן של רחוב הרצל, ניתן לגלילה אופקית">
+          <div class="st"><span class="st-y">1869</span><button class="zoom" data-full="herzl-carriage" data-cap="סלילת רחוב הרצל" data-page="54" data-credit="כותר"><img src="images/history/herzl-carriage.webp" alt="" loading="lazy"></button><p><b>הדרך החדשה.</b> סלילת דרך יפו–ירושלים, שעקפה את סמטאות העיר, הפכה לציר הפיתוח והמסחר המרכזי של רמלה.</p></div>
+          <div class="st"><span class="st-y">1892</span><button class="zoom" data-full="station-ottoman" data-cap="תחנת רכבת רמלה בתקופה העות׳מאנית" data-page="54" data-credit="״ישראל נגלית לעין״, יד בן צבי"><img src="images/history/station-ottoman.webp" alt="" loading="lazy"></button><p><b>הרכבת מגיעה.</b> מסילת יפו–ירושלים נפתחה עם תחנה בחלקה המזרחי של העיר.</p></div>
+          <div class="st"><span class="st-y">1914</span><button class="zoom" data-full="train-1914" data-cap="תחנת הרכבת העות׳מאנית, 1914" data-page="54" data-credit="״ישראל נגלית לעין״, יד בן צבי"><img src="images/history/train-1914.webp" alt="" loading="lazy"></button><p><b>צליינים ותיירים.</b> בסוף המאה ה־19 הרכבת, עולי הרגל והמוסדות הנוצריים החזירו חיים לעיר.</p></div>
+          <div class="st"><span class="st-y">1910–1920</span><button class="zoom" data-full="postcard-1920" data-cap="מסילת הרכבת ברמלה, 1910–1920" data-page="55"><img src="images/history/postcard-1920.webp" alt="" loading="lazy"></button><p><b>העיר מהמסילה.</b> גלויה: המסילה בחזית, המגדל הלבן ברקע.</p></div>
+          <div class="st"><span class="st-y">1922 · 1941</span><button class="zoom" data-full="mandate-buildings" data-cap="מבנה העירייה הבריטי (1922) ותחנת המשטרה הבריטית, מצודת טגארט (1941)" data-page="80" data-credit="אתר התיירות של רמלה"><img src="images/history/mandate-buildings.webp" alt="" loading="lazy"></button><p><b>מבני השלטון הבריטי.</b> בית העירייה שילב בטון מזוין עם קשתות מחודדות; מצודת טגארט ביססה את השליטה בצומת.</p></div>
+          <div class="st"><span class="st-y">1940</span><button class="zoom" data-full="ramla-1940" data-cap="רמלה, 1940 (משוער)" data-page="81" data-credit="ספריית המפות ע״ש מיכה גרנית; מתוך פרידמן 2025"><img src="images/history/ramla-1940.webp" alt="" loading="lazy"></button><p><b>העיר הצפופה.</b> הגרעין ההיסטורי, והבנייה המודרנית שמתחילה לצאת ממנו לאורך הרחוב.</p></div>
+          <div class="st dark"><span class="st-y">1948</span><button class="zoom" data-full="tl-1950" data-cap="תושבים פלסטינים ומיטלטליהם ברמלה, יולי 1948" data-page="86"><img src="images/history/tl-1950.webp" alt="" loading="lazy"></button><p><b>מבצע דני.</b> כ־20,000 תושבים ערבים חיו בעיר לפני הכניעה; כ־960 נשארו.</p></div>
+          <div class="st"><span class="st-y">1950</span><button class="zoom" data-full="children-1950" data-cap="ילדים ברמלה, 1950" data-page="99" data-credit="הספרייה הלאומית"><img src="images/history/children-1950.webp" alt="" loading="lazy"></button><p><b>עולים חדשים.</b> העיר מתמלאת במעברות, ואחר כך בשכונות.</p></div>
+          <div class="st"><span class="st-y">1963</span><button class="zoom" data-full="market-1963" data-cap="השוק העירוני ברמלה, 1963" data-page="99"><img src="images/history/market-1963.webp" alt="" loading="lazy"></button><p><b>השוק.</b> השוק העירוני, ליד הרחוב, הופך ללב המסחרי.</p></div>
+          <div class="st"><span class="st-y">שנות ה־60–70</span><button class="zoom" data-full="station-60s" data-cap="תחנת הרכבת הישנה, שנות ה־60–70" data-page="97" data-credit="קבוצת הפייסבוק ״זכרונות ילדות רמלה״"><img src="images/history/station-60s.webp" alt="" loading="lazy"></button><p><b>התחנה.</b> תחנת הרכבת היא מקום מפגש.</p></div>
+          <div class="st"><span class="st-y">שנות ה־60</span><button class="zoom" data-full="herzl-60s" data-cap="רחוב הרצל, שנות ה־60" data-page="97" data-credit="קבוצת הפייסבוק ״זכרונות ילדות רמלה״"><img src="images/history/herzl-60s.webp" alt="" loading="lazy"></button><p><b>שדרה.</b> אופניים, עצים והמגדל הלבן בקצה.</p></div>
+          <div class="st night"><span class="st-y">שנות ה־70</span><button class="zoom" data-full="disco-krish" data-cap="דיסקוטק ״כריש״, שנות ה־70" data-page="98" data-credit="קבוצת הפייסבוק ״זכרונות ילדות רמלה״"><img src="images/history/disco-krish.webp" alt="" loading="lazy"></button><p><b>חיי לילה.</b> רחוב הרצל הופך למוקד של מועדונים: ״כריש״, ״קליפסו״, ״אולמי דולפין״.</p></div>
+          <div class="st night"><span class="st-y">שנות ה־70</span><button class="zoom" data-full="band-70s" data-cap="להקה במועדון ״כריש״, שנות ה־70" data-page="98" data-credit="קבוצת הפייסבוק ״זכרונות ילדות רמלה״"><img src="images/history/band-70s.webp" alt="" loading="lazy"></button><p><b>מוזיקה.</b> להקות מנגנות במועדונים שלאורך הרחוב.</p></div>
+          <div class="st"><span class="st-y">2012</span><button class="zoom" data-full="tl-2001" data-cap="הכניסה למוזיאון רמלה וליד לבנים ברחוב הרצל, 2012" data-page="87"><img src="images/history/tl-2001.webp" alt="" loading="lazy"></button><p><b>שימור.</b> בית העירייה המנדטורי הוא היום מוזיאון רמלה.</p></div>
+          <div class="st"><span class="st-y">היום</span><button class="zoom" data-full="why-ramla" data-cap="רמלה היום" data-page="11"><img src="images/history/why-ramla.webp" alt="" loading="lazy"></button><p><b>ומה הלאה?</b> מבנים היסטוריים, שימור ובנייה נמוכה, ותחנת מטרו בדרך.</p></div>
+          <div class="st metro"><span class="st-y">2050</span><button class="zoom" data-full="tl-2050" data-cap="מתחם הרכבת והכניסות המוצעות למטרו, 2050" data-page="87"><img src="images/history/tl-2050.webp" alt="" loading="lazy"></button><p><b>המטרו.</b> רובע מעורב שמחבר את תחנת הרכבת, תחנת המטרו, השוק והעיר העתיקה.</p></div>
+        </div>
+        <div class="street-nav">
+          <button class="tm-btn" id="st-prev" aria-label="אחורה בזמן">→</button>
+          <div class="street-bar"><span id="street-bar"></span></div>
+          <button class="tm-btn" id="st-next" aria-label="קדימה בזמן">←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. העיר היום -->
+    <section class="ch ch-today" id="ch-today" data-ch="today" data-lens="road">
+      <div class="container">
+        <div class="ch-head">
+          <span class="ch-num">06</span>
+          <h2>העיר היום, בשכבות</h2>
+          <p>כל לחיצה מחליפה שכבת מידע על העיר של היום.</p>
+        </div>
+        <div class="layers-grid">
+          <div class="layer-btns" id="layer-btns" role="tablist" aria-label="שכבות">
+            <button role="tab" aria-selected="true" data-img="map-2026" data-page="100" data-t="תחום הפרויקט, תוואי המטרו ותחנת רמלה מרכז, על תצלום אוויר של היום.">העיר והפרויקט</button>
+            <button role="tab" aria-selected="false" data-img="map-2026-roads" data-page="101" data-t="הדרכים הראשיות והמסילה חוצות את העיר וחוצצות בין חלקיה.">דרכים</button>
+            <button role="tab" aria-selected="false" data-img="layer-periods" data-page="108" data-t="תקופות הבנייה: הגרעין העתיק, שכונות המנדט, שיכוני שנות ה־50–60 והבנייה החדשה.">תקופות בנייה</button>
+            <button role="tab" aria-selected="false" data-img="layer-population" data-page="108" data-t="הרכב האוכלוסייה לפי שכונות.">הרכב אוכלוסייה</button>
+            <button role="tab" aria-selected="false" data-img="layer-socio" data-page="108" data-t="מצב סוציו-אקונומי לפי אשכולות.">מצב סוציו-אקונומי</button>
+            <button role="tab" aria-selected="false" data-img="layer-typologies" data-page="108" data-t="טיפולוגיות הבנייה בעיר, עם תמונה לכל סוג.">טיפולוגיות בנייה</button>
+            <button role="tab" aria-selected="false" data-img="preservation-plan" data-page="109" data-t="תכנית שימור המרכז ההיסטורי: מבנים ומתחמים לשימור, ותחום הפרויקט שנוגע בהם.">תכנית שימור</button>
+          </div>
+          <div class="layer-view">
+            <img id="layer-img" src="images/history/map-2026.webp" alt="" loading="lazy">
+          </div>
+          <p class="layer-text" id="layer-text">תחום הפרויקט, תוואי המטרו ותחנת רמלה מרכז, על תצלום אוויר של היום.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. מטרו בעיר היסטורית -->
+    <section class="ch ch-metro" id="ch-metro" data-ch="metro" data-lens="move under">
+      <div class="container">
+        <div class="ch-head light">
+          <span class="ch-num">07</span>
+          <h2>מטרו בעיר היסטורית</h2>
+          <p>תמ״א 70 מביאה את המטרו לרמלה, ואיתו ציפוף ובנייה לגובה. מה קורה כשתחנה נפגשת בעיר עתיקה?</p>
+        </div>
+
+        <div class="metro-top">
+          <figure class="ring-fig">
+            <button class="zoom" data-full="tod-rings" data-cap="טבעות ההשפעה סביב תחנה: 300 ו־800 מ׳" data-page="6"><img src="images/history/tod-rings.webp" alt="טבעות 300 ו־800 מטר סביב תחנת מטרו" loading="lazy"></button>
+            <figcaption>טבעת של <b>300 מ׳</b> (ליבה) וטבעת של <b>800 מ׳</b> (השפעה) סביב כל תחנה</figcaption>
+          </figure>
+          <div class="econ">
+            <div class="econ-item"><b data-count="150">0</b><span>מיליארד ₪: עלות המטרו</span></div>
+            <div class="econ-item"><b>50% / 50%</b><span>מימון: מדינה / מקורות ייעודיים</span></div>
+            <div class="econ-item"><b data-count="75" data-suffix="%">0</b><span>היטל השבחה סביב התחנות</span></div>
+            <div class="econ-item"><b>4.5–9</b><span>רח״ק עד 300 מ׳ מהתחנה</span></div>
+            <div class="econ-item"><b>3–6</b><span>רח״ק עד 800 מ׳</span></div>
+            <p class="src light">תיק התיעוד, עמ׳ 6–9</p>
+          </div>
+        </div>
+
+        <div class="massing">
+          <h3>אותו רחוב, שני עתידים</h3>
+          <div class="ba" id="ba" style="--p:50%">
+            <img src="images/history/massing-existing.webp" alt="נפחי הבינוי הקיימים" loading="lazy">
+            <img class="ba-top" src="images/history/massing-proposed.webp" alt="נפחי הבינוי המוצעים לפי התוכניות, בצבע מגנטה" loading="lazy">
+            <input type="range" min="0" max="100" value="50" aria-label="השוואה בין מצב קיים למצב מוצע">
+            <span class="ba-l">מצב קיים</span><span class="ba-r">לפי התוכניות</span>
+          </div>
+          <p class="src light">נפחי בינוי בתחום ההשפעה: מצב קיים מול מצב מוצע · עמ׳ 21</p>
+        </div>
+
+        <h3 class="an-h">חמש תחנות, חמש תשובות</h3>
+        <p class="an-sub">איך ערים אחרות פגשו את העבר שלהן כשחפרו מטרו? סננו לפי סוג המפגש:</p>
+        <div class="seg an-filter" role="group" aria-label="סינון">
+          <button aria-pressed="true" data-f="all">הכול</button>
+          <button aria-pressed="false" data-f="insitu">ממצאים באתרם</button>
+          <button aria-pressed="false" data-f="moved">ממצאי החפירה בתחנה</button>
+          <button aria-pressed="false" data-f="copy">העתקים</button>
+        </div>
+        <div class="analogies">
+          <article class="an" data-k="insitu">
+            <img src="images/history/an-thessaloniki.webp" alt="אולם העתיקות בתחנת Venizelou בסלוניקי" loading="lazy">
+            <div class="an-body"><span class="an-tag">ממצאים באתרם</span><h4>סלוניקי · Venizelou</h4>
+            <p>הרחוב הרומי הראשי, עם חנויות ובתים, נשמר במקומו המקורי. העתיקות הוסרו זמנית והוחזרו, ונבנה מפלס שמאפשר ללכת מעליהן. גגות הכניסות עשויים זכוכית, כדי לא להסתיר את המונומנטים.</p>
+            <small>עמ׳ 111 · Elymperis, CC BY 4.0</small></div>
+          </article>
+          <article class="an" data-k="moved">
+            <img src="images/history/an-athens.webp" alt="העתקי פסלי הפרתנון ברציף תחנת Acropoli" loading="lazy">
+            <div class="an-body"><span class="an-tag">ממצאי החפירה בתחנה</span><h4>אתונה · Acropoli</h4>
+            <p>נפתחה ב־2000 ליד האקרופוליס. החפירה חשפה כ־2,500 מ״ר ששימשו מהאלף השלישי לפנה״ס ועד התקופה הביזנטית. ברציפים מוצגים העתקי פסלי הפרתנון, כלי חרס מהחפירה וחתך ארכיאולוגי.</p>
+            <small>עמ׳ 113 · Yukatan, CC BY-SA 3.0</small></div>
+          </article>
+          <article class="an" data-k="moved">
+            <img src="images/history/an-rome.webp" alt="קיר הרציף בתחנת Colosseo עם תוכנית של מבנה עתיק" loading="lazy">
+            <div class="an-body"><span class="an-tag">ממצאי החפירה בתחנה</span><h4>רומא · Colosseo–Fori Imperiali</h4>
+            <p>תחנת מוזיאון שנפתחה בדצמבר 2025, בעומק 32 מ׳. החפירה הארכיאולוגית נעשתה תוך כדי הבנייה, מלמעלה למטה. נמצאו 28 בארות ושרידי בית מגורים עם אמבט; הממצאים מוצגים בתחנה, אבל לא במקום שבו נמצאו.</p>
+            <small>עמ׳ 115 · Jilligate, CC BY-SA 4.0</small></div>
+          </article>
+          <article class="an" data-k="copy">
+            <img src="images/history/an-paris.webp" alt="הכניסה לתחנת Palais Royal–Musée du Louvre" loading="lazy">
+            <div class="an-body"><span class="an-tag">העתקים</span><h4>פריז · Louvre–Rivoli</h4>
+            <p>ב־1968, ביוזמת אנדרה מלרו, קושטה התחנה בהעתקים של יצירות מהלובר, כדי שתשמש חדר כניסה למוזיאון. ההעתקים הוסרו ב־2011 והוחזרו ב־2016.</p>
+            <small>עמ׳ 117 · Chabe01, CC BY-SA 4.0</small></div>
+          </article>
+          <article class="an" data-k="copy">
+            <img src="images/history/an-cairo.webp" alt="רציף תחנת Sadat בקהיר" loading="lazy">
+            <div class="an-body"><span class="an-tag">העתקים</span><h4>קהיר · Sadat</h4>
+            <p>תחנת המפגש של שני קווים מתחת לכיכר תחריר. לפי דיווחים הוצגו בה העתקים של פסלי פרעונים, בין היתר בגלל הקרבה למוזיאון המצרי.</p>
+            <small>עמ׳ 119 · Francesco Gasparetti, CC BY 2.0</small></div>
+          </article>
+        </div>
+        <div class="ramla-q">
+          <b>ומה ברמלה?</b> מתחת לתחום הפרויקט יש מאגרי מים, בורות ובריכות, באדמה שבה ייחפר המטרו. אילו מהתשובות האלה מתאימה לה?
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. סיום -->
+    <section class="ch ch-next" id="ch-next" data-ch="next" data-lens="road move under">
+      <div class="container">
+        <div class="ch-head">
+          <span class="ch-num">08</span>
+          <h2>מהמחקר להצעה</h2>
+        </div>
+        <div class="insights">
+          <div class="ins" data-lens="road"><h3>דרך</h3><p>רמלה נולדה בצומת, וכל שכבה שלה נבנתה לאורך דרך: הרחובות האומאיים, דרך הדואר הממלוכית, רחוב הרצל והמסילה. המטרו הוא הדרך הבאה.</p></div>
+          <div class="ins" data-lens="move"><h3>תנועה</h3><p>התנועה הזיזה את מרכז העיר: מערבה בתקופה הצלבנית, אל רחוב הרצל והתחנה במאה ה־19 ובמנדט, ועכשיו אל תחנת המטרו.</p></div>
+          <div class="ins" data-lens="under"><h3>תת-קרקע</h3><p>מתחת לתחום הפרויקט יש מאגרים, אמות ובריכות. המטרו ייחפר באותה אדמה, והשאלה היא אם הוא יסתיר אותם או יחשוף אותם.</p></div>
+        </div>
+        <div class="btn-row center">
+          <a class="btn" href="participate.html">לכלי התכנון</a>
+          <a class="btn secondary" href="#ch-time">חזרה למכונת הזמן</a>
+        </div>
+        <details class="biblio">
+          <summary>מקורות עיקריים</summary>
+          <ul>
+            <li>גורזלני, א. (2014). תעשייה ותכנון עירוני בעיר רמלה וסביבתה: כלכלה וטכנולוגיה בארץ ישראל בתקופה האסלאמית הקדומה. עבודת דוקטורט, אוניברסיטת תל אביב.</li>
+            <li>אבני, ג. (2015). התעצמות ודעיכה: תהליכי שינוי בערי ארץ ישראל בתקופה המוסלמית הקדומה.</li>
+            <li>לוז, נ. (1996). רמלה האמיית – חידוש עירוני בארץ ישראל. קתדרה 79.</li>
+            <li>מירון, א. (עורך) (2019). רמלה וכל נתיבותיה. יד יצחק בן־צבי.</li>
+            <li>פרידמן, מ. (2025). רכוש נטוש ועיצוב מרחב מגורים עירוני: רמלה, 1948–1963. עיונים 42.</li>
+            <li>Luz, N. (1997). The construction of an Islamic city in Palestine: The case of Umayyad al-Ramla. JRAS 7(1).</li>
+            <li>Petersen, A. D. (1995). Preliminary report on an architectural survey of historic buildings in Ramla. Levant 27.</li>
+            <li>Toueg, R., et al. (2025). The water-supply system to Ramla in the Early Islamic period. ‘Atiqot 119.</li>
+            <li>Whitcomb, D. (1995). The Misr of Ayla: New Evidence for the Early Islamic City.</li>
+            <li>Survey of Palestine; אוסף המפות ע״ש ערן לאור, הספרייה הלאומית; ארכיון המפות, האוניברסיטה העברית; Palestine Open Maps.</li>
+            <li>תמ״א 70: מערכת המטרו במטרופולין תל אביב (2022); תמל 2055 א, נספח שימור (2021).</li>
+          </ul>
+          <p>הרשימה המלאה: תיק התיעוד, עמ׳ 120–121.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="lightbox" id="lightbox" aria-label="תמונה מוגדלת">
+    <button class="lb-close" id="lb-close" aria-label="סגירה">✕</button>
+    <img id="lb-img" alt="">
+    <p id="lb-cap"></p>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      פרויקט לימודי · המטרו ברמלה · התוכן, המפות והתמונות מתוך תיק התיעוד של הפרויקט; הקרדיטים לפי המקורות שבתיק. <span class="todo">להחלפה: שם הסטודנט/ית, המוסד, המנחה ושנה</span>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/history.js"></script>
+</body>
+</html>
