@@ -86,7 +86,7 @@ function curve(p,start){let d=(start?'M':'L')+xy(p[0][0],p[0][1]);
  for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
   d+='C'+xy(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6)+' '+xy(c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6)+' '+xy(c[0],c[1]);}
  return d;}
-let center=2840,focus=2840,depth=0,span=660,timer=0,drag=null,audio=null,gain=null,enabled=true,stamp=0;
+let center=2840,focus=2840,depth=0,span=660,timer=0,drag=null,stamp=0;
 const aperture=document.querySelector('#hole'), objs=[...document.querySelector('#finds').children], train=document.querySelector('#train');
 function resize(){span=world.clientWidth/Math.max(1,svg.clientHeight)*430;svg.setAttribute('viewBox',[center-span/2,0,span,430].join(' '));svg.setAttribute('preserveAspectRatio','none');wake();}
 const breadth=document.querySelector('#breadth'), lip=document.querySelector('#lip'), beds=[...document.querySelector('#beds').children];
@@ -96,14 +96,14 @@ breadth.oninput=()=>setSpread(breadth.value/100);
 const flights=Array(10).fill(null);let nextBirth=0,birth=0;
 const grit=[...document.querySelector('#grit').children],passing=document.querySelector('#passing');
 const quake=document.querySelector('#quake'),strip=document.querySelector('#strip'),lamps=document.querySelector('#lamps'),markEls=[...document.querySelector('#ruler').children],cue=document.querySelector('#cue');
-let edge=0,broken=false,kick=0,gritShown=true,rumble=null,lastCrack=-9,shownLit='';
+let edge=0,broken=false,kick=0,gritShown=true,lastCrack=-9,shownLit='';
 const placeText=document.querySelector('#place span'),digButton=document.querySelector('#dig'),edges=[...document.querySelectorAll('.pan-edge')];
 const gauge=document.querySelector('#gauge'),metresText=document.querySelector('#metres'),layerText=document.querySelector('#layer'),core=gauge.querySelector('.core');
 const layers=['שכבת מילוי','חול וחרסית','מתחת לקידוחים','כורכר · המטרו'];
 let gaugeOn=false,shownMetres=-1,shownLayer=-1,shownCore='',shownPlace='',digState=-1;
 if(still)svg.pauseAnimations();
 // The moment the ground gives way: a jolt, a thud and, on phones, a short buzz.
-function crack(){kick=1;cue?.classList.add('gone');const now=performance.now()/1000;if(now-lastCrack<1.2)return;lastCrack=now;thud();if(!fine&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(18);}
+function crack(){kick=1;cue?.classList.add('gone');const now=performance.now()/1000;if(now-lastCrack<1.2)return;lastCrack=now;if(!fine&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(18);}
 function draw(ms){
  timer=0;const t=ms/1000,dt=clamp(t-stamp,.001,.05);stamp=t;
  if(edge&&(!drag||drag.mode==='dig')){center=wrap(center+edge*span*.68*dt);focus=center+Math.sign(edge)*span*.45;svg.setAttribute("viewBox",[center-span/2,0,span,430].join(" "));label();}
@@ -184,8 +184,6 @@ function draw(ms){
  passing.setAttribute('visibility',rail<=1?'visible':'hidden');
  passing.setAttribute('transform','translate('+(center-span/2-164+rail*(span+180))+' 172)');
  const pass=(t*.14)%1;train.setAttribute('transform','translate('+(focus-580+pass*1020)+' 0)');
- if(gain&&enabled)gain.gain.setTargetAtTime((.023+(rail<1?.08*Math.sin(rail*Math.PI)**2:0)+(depth>.72?.12*Math.max(0,Math.sin(pass*Math.PI))**3:0)),audio.currentTime,.15);
- if(rumble&&enabled)rumble.gain.setTargetAtTime(Math.min(.5,Math.abs(speed)*.07+kick*.22),audio.currentTime,.06);
  if(!document.hidden)timer=requestAnimationFrame(draw);
 }
 function wake(){if(!timer)timer=requestAnimationFrame(draw);}
@@ -212,20 +210,7 @@ document.querySelector('#prev').onclick=()=>move(-span*.46);document.querySelect
 document.querySelector('#dig').onclick=()=>deepen(depth<.45?.58:depth<.85?1:0);
 svg.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft'||e.key==='ArrowRight')move(e.key==='ArrowLeft'?-75:75);else deepen(depth+(e.key==='ArrowDown'?.16:-.16));};
 svg.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;move(delta*(e.deltaMode===1?16:e.deltaMode===2?span:1)*span/world.clientWidth);},{passive:false});
-const sound=document.querySelector('#sound');
-async function unlock(){if(!enabled)return;try{if(!audio){audio=new AudioContext();gain=audio.createGain();gain.gain.value=0;gain.connect(audio.destination);
- const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),samples=buffer.getChannelData(0);let last=0;for(let i=0;i<samples.length;i++){last=.95*last+.05*(Math.random()*2-1);samples[i]=last*3+(Math.sin(i/audio.sampleRate*Math.PI*96)*.12);}const loop=audio.createBufferSource();loop.buffer=buffer;loop.loop=true;loop.connect(gain);loop.start();
- // A low rumble that follows how fast the ground opens or closes.
- const deep=audio.createBufferSource(),low=audio.createBiquadFilter();deep.buffer=buffer;deep.loop=true;low.type='lowpass';low.frequency.value=150;rumble=audio.createGain();rumble.gain.value=0;deep.connect(low).connect(rumble).connect(audio.destination);deep.start(0,.9);}
- await audio.resume();wake();}catch{}}
-function thud(){if(!audio||!enabled||audio.state!=='running')return;const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.setValueAtTime(72,t);o.frequency.exponentialRampToValueAtTime(32,t+.55);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.8);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.85);}
-function hush(){if(!audio)return;for(const g of [gain,rumble])if(g){g.gain.cancelScheduledValues(audio.currentTime);g.gain.value=0;}}
-function soundIcon(){sound.setAttribute('aria-label',enabled?'השתקת הצליל':'הפעלת הצליל');sound.title=sound.getAttribute('aria-label');sound.setAttribute('aria-pressed',String(enabled));sound.innerHTML=ic(enabled?'speaker-on':'speaker-off');}
-sound.onclick=()=>{enabled=!enabled;soundIcon();if(enabled)unlock();else hush();};
-function firstGesture(e){if(!sound.contains(e.target)&&enabled&&audio?.state!=='running')unlock();}
-for(const type of ['pointerdown','pointerup','keydown'])document.addEventListener(type,firstGesture);
-soundIcon();unlock();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();wake();});
+document.addEventListener('visibilitychange',()=>{wake();});
 // Show only the instructions for the device in hand.
 document.querySelector('#hint').innerHTML=ic(fine?'mouse':'swipe')+'<span>'+(fine?'קרבי את הסמן לקצה כדי לנוע ברחוב. הורידי אותו אל הקרקע כדי לפתוח אותה: ככל שתרדי נמוך יותר הבקע יעמיק, ותנועה הצידה תרחיב אותו.':'החליקי לצדדים כדי לנוע ברחוב. משכי מהקרקע מטה כדי להעמיק, ואז הצידה כדי למתוח את הפתח. תנועה חזרה מצרה אותו.')+'</span>';
 if(cue)cue.innerHTML='<span>'+(fine?'הורידי את הסמן אל הקרקע':'משכי מהקרקע מטה')+'</span>'+ic('arrow-down');
