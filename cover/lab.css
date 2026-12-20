@@ -23,8 +23,7 @@
 #motion #dig{background:var(--rose);color:var(--rose-ink);border:0;font-weight:700;min-width:196px;padding-inline:20px}
 #motion #dig:hover{background:var(--rose-hi)}
 #dig .ic{width:20px;height:20px}
-#motion #sound,#motion #prev,#motion #next{width:44px;padding:0;border-radius:50%}
-#sound .ic{width:22px;height:22px}
+#motion #prev,#motion #next{width:44px;padding:0;border-radius:50%}
 #prev .ic,#next .ic{width:19px;height:19px}
 /* לחיצה: בלי Motion הכפתור פשוט מתכווץ מעט */
 html:not(.springs) #motion button:active,html:not(.springs) .enter:active{transform:scale(.96)}
