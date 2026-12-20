@@ -13,7 +13,7 @@
 .mast,.dock,#motion details{padding:12px 5vw}
 .mast{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .mast span{font-size:15px;font-weight:500;color:#ffa7c1}
-.mast h1{font:800 clamp(30px,5vw,62px)/1.08 Heebo,Arial,sans-serif;letter-spacing:-.035em;margin:2px 0 4px;color:var(--bone)}
+.mast h1{font:800 clamp(30px,5vw,62px)/1.08 SouthWest,Arial,sans-serif;letter-spacing:-.035em;margin:2px 0 4px;color:var(--bone)}
 .enter .ic{transition:transform .25s}
 .enter:hover .ic{transform:translateX(-3px)}
 

@@ -1,0 +1,36 @@
+/* פונט SouthWest לכל האתר */
+@font-face {
+  font-family: "SouthWest";
+  src: url("../fonts/SouthWest-Thin.woff2") format("woff2"), url("../fonts/SouthWest-Thin.otf") format("opentype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SouthWest";
+  src: url("../fonts/SouthWest-Regular.woff2") format("woff2"), url("../fonts/SouthWest-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SouthWest";
+  src: url("../fonts/SouthWest-Medium.woff2") format("woff2"), url("../fonts/SouthWest-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SouthWest";
+  src: url("../fonts/SouthWest-Bold.woff2") format("woff2"), url("../fonts/SouthWest-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SouthWest";
+  src: url("../fonts/SouthWest-Black.woff2") format("woff2"), url("../fonts/SouthWest-Black.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
