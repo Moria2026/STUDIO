@@ -1,0 +1,38 @@
+/* עיצוב מסמך התיעוד: עמוד אחד לכל שלב (A4 לרוחב) */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "SouthWest", system-ui, sans-serif; background: #D6D5D1; color: #000; line-height: 1.5; }
+.page { width: 297mm; height: 210mm; margin: 24px auto; padding: 12mm 14mm; background: #fff; display: flex; flex-direction: column; gap: 4mm; overflow: hidden; }
+header { display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid #F037B0; padding-bottom: 2mm; }
+time { color: #B67B5B; font-weight: 700; }
+h2 { margin: 0; font-size: 26px; color: #543B2B; }
+p, ol { margin: 0; }
+.shots { flex: 1; min-height: 0; display: grid; gap: 4mm; align-content: center; justify-content: center; grid-template-columns: 1fr; }
+.shots.main:has(figure:nth-child(2)) { grid-template-columns: 172mm 85mm; }
+.shots.main figure:first-child:not(:only-child) { grid-row: span 2; align-self: center; }
+.shots.pair { grid-template-columns: 1fr 1fr; align-items: center; }
+figure { margin: 0; width: 100%; }
+.shots figure:only-child { width: 190mm; justify-self: center; }
+.shot { position: relative; border: 1px solid #D6D5D1; direction: ltr; }
+.shot img { display: block; width: 100%; height: auto; }
+.mark { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: #F037B0; color: #fff; border: 2px solid #fff; box-shadow: 0 0 0 4px #F037B055; font: 700 14px/22px sans-serif; text-align: center; }
+figcaption { font-size: 12px; color: #8C8B87; }
+.legend { padding-inline-start: 20px; font-size: 14px; }
+.legend li::marker { color: #F037B0; font-weight: 700; }
+.insight { background: #CFB59B40; border-inline-start: 4px solid #B67B5B; padding: 2mm 4mm; font-size: 14px; }
+.insight em { font-style: normal; font-size: 11px; background: #F037B024; padding: 1px 8px; border-radius: 9px; margin-inline-start: 8px; }
+.cover { justify-content: center; background: #543B2B; color: #fff; }
+.cover h1 { margin: 0; font-size: 60px; line-height: 1.15; }
+.kicker { color: #F037B0; font-weight: 700; }
+.note { opacity: .7; font-size: 13px; }
+@media screen and (max-width: 1140px) {
+  .page { width: auto; height: auto; margin: 12px; padding: 18px; }
+  .shots.main:has(figure:nth-child(2)), .shots.pair { grid-template-columns: 1fr; }
+  .shots.main figure:first-child:not(:only-child) { grid-row: auto; }
+  .shots figure:only-child { width: 100%; }
+  .mark { width: 20px; height: 20px; font-size: 11px; line-height: 16px; }
+}
+@page { size: A4 landscape; margin: 0; }
+@media print {
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { margin: 0; break-after: page; }
+}
