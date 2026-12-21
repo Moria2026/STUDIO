@@ -21,6 +21,9 @@
 | `about.html` | רקע |
 | `participate.html` + `js/planner.js` + `css/planner.css` | כלי תכנון (מפת תוואים ותחנות עם עריכה וייצוא חלופה ל-QGIS) ושיתוף ציבור (בבנייה) |
 | `data/planning/*.geojson` | תוואים ותחנות מ-QGIS. נוצרים עם `tools/convert_shp.py` |
+| `cut.html` + `cover/lab.js` + `cover/lab.css` | החתך האינטראקטיבי ("האדמה נפערת") |
+| `cover/section.js` | רצף שרטוטי החתך, נוצר מ-`tools/section/`. לא עורכים ידנית |
+| `tools/section/` | סקריפטי Python שמשרטטים את הרצף: `APP=1 python3 strip.py && python3 embed.py` |
 | `css/style.css` | עיצוב משותף |
 
 ## צפייה מקומית

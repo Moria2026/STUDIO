@@ -32,7 +32,8 @@ html:not(.springs) #motion button:active,html:not(.springs) .enter:active{transf
 #world{position:relative;background:#161616;overflow:hidden}
 #cut{height:clamp(320px,59svh,610px);width:100%;touch-action:none;cursor:grab}
 #cut:active{cursor:grabbing}
-.silhouette{filter:saturate(.42) contrast(1.07)}
+/* שרטוטי הרצף: עובי הקו נשאר קבוע על המסך בכל זום, דרך המשתנה --k (cover/section.js, applyView) */
+#ramla path,#ramla rect{stroke-linejoin:miter;stroke-miterlimit:10;stroke-linecap:butt}
 /* קו טעינה דק בראש הפנורמה, נעלם כשכל התצלומים הגיעו */
 #world::before{content:"";position:absolute;z-index:4;top:0;inset-inline:0;height:2px;background:var(--rose);transform-origin:right;transform:scaleX(var(--loaded,0));transition:transform .3s ease,opacity .5s .3s;pointer-events:none}
 #world.loaded::before{opacity:0}
