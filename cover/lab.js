@@ -25,7 +25,7 @@ const textures='<pattern id="rubble" width="50" height="25" patternUnits="userSp
  '<pattern id="sand" width="20" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".8" fill="#543B2B"/><circle cx="12" cy="9" r=".7" fill="#543B2B"/><circle cx="16" cy="2" r=".5" fill="#543B2B"/></pattern>'+
  '<pattern id="kurkar" width="39" height="22" patternUnits="userSpaceOnUse"><ellipse cx="10" cy="7" rx="6" ry="3.4" fill="none" stroke="#543B2B"/><ellipse cx="29" cy="16" rx="5" ry="3" fill="none" stroke="#543B2B"/></pattern>'+
  '<linearGradient id="beam"><stop stop-color="#fff1d2" stop-opacity=".5"/><stop offset="1" stop-color="#fff1d2" stop-opacity="0"/></linearGradient>';
-const layered=rect(0,0,circuit,metre(50),'#CFB59B')+[3,12,18,25].map(m=>wave(metre(m),2.2,'#543B2B',1.3)).join('');
+const layered=rect(0,0,circuit,metre(50),'#CFB59B')+[3,12,18,25].map(m=>path('M0 '+metre(m)+'h'+circuit,'none','#543B2B',1.3)).join('');
 // The metro tunnel: segment rings, a lit strip and ceiling lamps that come up as the cut reaches it.
 const tunnel=rect(0,337,circuit,68,'#000')+many(Math.ceil(circuit/39),i=>rect(i*39,343,1,53,'#2a2a2a42a'))+path('M0 342h'+circuit+'M0 397h'+circuit,'none','#918b85',2)+
  '<path id="strip" d="M0 345h'+circuit+'" stroke="#F037B0" stroke-width="1.4" opacity="0"/>'+'<g id="lamps" opacity=".25">'+many(Math.ceil(circuit/78),i=>rect(i*78+30,343.6,7,1.8,'#fff'))+'</g>';
@@ -35,7 +35,7 @@ const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order=
  marks.map(([m,text,kind])=>'<g data-y="'+metre(m)+'" opacity="0">'+(kind===1?'<path d="M0 0h-9" stroke="#543B2B" stroke-width="1"/>':'')+
  '<text x="'+(kind===1?-13:-4)+'" y="3" direction="rtl" text-anchor="start" font-size="'+(kind===1?8.5:7.5)+'" fill="'+['#543B2B','#000','#F037B0'][kind]+'">'+text+'</text></g>').join('')+'</g>';
 const surfaceRail='<g id="passing">'+railcars+'<text x="74" y="10" text-anchor="middle" font-size="4" fill="#203956">רכבת ישראל</text></g>';
-svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="0" y="-600" width="'+circuit+'" height="1200"/></clipPath><pattern id="earth" width="110" height="38" patternUnits="userSpaceOnUse"><rect width="110" height="38" fill="#543B2B"/><path d="M-4 42L42-4M36 42L82-4M76 42L122-4M116 42L162-4" stroke="#C69C6A" stroke-opacity=".4" stroke-width="1" fill="none"/>'+'</pattern>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g id="quake">'+
+svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="0" y="-600" width="'+circuit+'" height="1200"/></clipPath><pattern id="earth" width="110" height="38" patternUnits="userSpaceOnUse"><rect width="110" height="38" fill="#543B2B"/>'+'</pattern>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g id="quake">'+
 '<defs><g id="surface">'+rect(-1,-400,circuit+2,590,'#FFFFFF')+'<use href="#ramla" clip-path="url(#world-width)"/>'+rect(-1,191,circuit+2,BELOW,'url(#earth)')+rect(-1,189.6,circuit+2,1.6,'#000')+'</g></defs>'+tiles('surface')+surfaceRail+
 '<g clip-path="url(#opening)"><defs><g id="below">'+layered+'<use href="#ramla"/>'+'<g transform="translate(0 102)">'+tunnel+'</g></g></defs>'+tiles('below')+'<g id="train">'+path('M302 368l78 -10v30l-78 -8z','url(#beam)')+many(4,i=>rect(i*76,362,72,25,'#FFFFFF')+rect(i*76,380,72,4,'#F037B0')+many(7,j=>rect(i*76+4+j*9,366,6,8,'#f2dcb2'))+'<circle cx="'+(i*76+11)+'" cy="391" r="4" fill="#9a9690"/><circle cx="'+(i*76+59)+'" cy="391" r="4" fill="#9a9690"/>')+'</g>'+'<g id="shade" fill="none" stroke="#543B2B" stroke-linejoin="round">'+[34,20,9].map(w=>'<use href="#hole" stroke-width="'+w+'" stroke-opacity=".16"/>').join('')+'</g>'+ruler+'</g>'+'<path id="lip" fill="#543B2B" stroke="#000" stroke-width="1"/><g id="beds">'+many(3,i=>'<path fill="none" stroke="'+['#C69C6A','#B67B5B','#8C8B87'][i]+'" stroke-width="'+(2+i)+'"/>')+'</g>'+'<g id="grit">'+many(52,i=>path('M-3 -2l4 -1 3 3 -2 3 -5 -1Z',['#b48962','#d5ba93','#715544','#c29879'][i%4]))+'</g><g id="finds">'+many(10,i=>'<g opacity="0">'+photo(exhibits[i%exhibits.length],-24,-24,48,48)+'</g>')+'</g></g>';
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
@@ -92,11 +92,11 @@ function draw(ms){
   const x=head+u*(width-side*lag*.65);
   const envelope=(1-Math.pow(Math.abs(u),3))**2;
   // A broad swell shapes the floor and the bands under it; the spoil heap on top keeps a finer rubble.
-  const swell=Math.sin(x*.053)+.52*Math.sin(x*.139),rubble=swell+.25*Math.cos(x*.34);
+  const swell=0,rubble=0; // smooth walls and floor
   const pull=envelope*shownDepth;
   const top=190; // the opening starts at the street line: the ground never rises above it
   // The floor settles just under the tunnel instead of running out of the frame.
-  const floor=smin(190+pull*(DEEP+swell*6+8*Math.sin(u*6+(still?0:t*1.3))),540,10);
+  const floor=smin(190+pull*(DEEP),540,10);
   upper.push([x,top]);underside.push([x,190+pull*(5+rubble*1.7)]);
   lower.push([x,floor]);fx.push(x);fy.push(floor);
   // The bands under the floor stay parallel and never cross.
