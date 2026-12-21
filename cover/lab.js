@@ -36,12 +36,9 @@ const marks=[[3,'3 מ׳',1],[12,'12 מ׳',1],[18,'18 מ׳',1],[25,'25 מ׳',1],[
 const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order="stroke" stroke="#141212" stroke-width="2.6" stroke-linejoin="round">'+
  marks.map(([m,text,kind])=>'<g data-y="'+metre(m)+'" opacity="0">'+(kind===1?'<path d="M0 0h-9" stroke="#d9cfc4" stroke-width="1"/>':'')+
  '<text x="'+(kind===1?-13:-4)+'" y="3" direction="rtl" text-anchor="start" font-size="'+(kind===1?8.5:7.5)+'" fill="'+['#b9ab9d','#efe6dc','#ff9fbd'][kind]+'">'+text+'</text></g>').join('')+'</g>';
-// The Brown Line is elevated: a viaduct with piers every 180 units (world-fixed) and a train that crosses the view.
-const brownCars=many(3,i=>'<g transform="translate('+i*51+' 0)">'+path('M0 0Q1-5 6-6H46L50-2V11H0Z','#f3eee6','#3a2e26',.8)+rect(0,6,50,2,'#8a5a3b')+many(6,j=>rect(4+j*7,-3,5,4,'#6b5d52'))+many(6,j=>rect(4+j*7,2,5,3,'#8c7e72'))+'<circle cx="8" cy="12" r="2" fill="#3a2e26"/><circle cx="42" cy="12" r="2" fill="#3a2e26"/></g>');
-const brownLine='<g id="viaduct">'+rect(0,118,2700,4,'#f3eee6')+path('M0 118H2700M0 122H2700','none','#3a2e26',.8)+many(15,i=>rect(i*180+40,122,5,68,'#f3eee6')+path('M'+(i*180+40)+' 122v68M'+(i*180+45)+' 122v68','none','#3a2e26',.8))+'</g><g id="brownTrain" visibility="hidden">'+brownCars+'<text x="74" y="10" text-anchor="middle" font-size="4" fill="#6b4a33">הקו החום</text></g>';
 const surfaceRail='<g id="passing">'+railcars+'<text x="74" y="10" text-anchor="middle" font-size="4" fill="#203956">רכבת ישראל</text></g>';
 svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="0" y="-600" width="'+circuit+'" height="1200"/></clipPath><pattern id="earth" width="110" height="38" patternUnits="userSpaceOnUse"><rect width="110" height="38" fill="#493930"/>'+path('M-4 8q22 6 47 1t72 2M0 21q42-8 75 0t40-2M-4 33q48-6 80-2t40-1','none','#745b49',1.5)+'</pattern>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g id="quake">'+
-'<defs><g id="surface">'+rect(-1,-400,circuit+2,590,'#f3eee6')+'<use href="#ramla" clip-path="url(#world-width)"/>'+rect(-1,191,circuit+2,BELOW,'url(#earth)')+'</g></defs>'+tiles('surface')+brownLine+surfaceRail+
+'<defs><g id="surface">'+rect(-1,-400,circuit+2,590,'#f3eee6')+'<use href="#ramla" clip-path="url(#world-width)"/>'+rect(-1,191,circuit+2,BELOW,'url(#earth)')+'</g></defs>'+tiles('surface')+surfaceRail+
 '<g clip-path="url(#opening)"><defs><g id="below">'+layered+'<use href="#ramla"/>'+path('M0 320Q380 297 704 317T'+circuit+' 320','none','#765b50',8)+'<g transform="translate(0 102)">'+tunnel+'</g></g></defs>'+tiles('below')+'<g id="train">'+path('M302 368l78 -10v30l-78 -8z','url(#beam)')+many(4,i=>rect(i*76,362,72,25,'#ecddd5')+rect(i*76,380,72,4,'#e57d9b')+many(7,j=>rect(i*76+4+j*9,366,6,8,'#f2dcb2'))+'<circle cx="'+(i*76+11)+'" cy="391" r="4" fill="#9a9690"/><circle cx="'+(i*76+59)+'" cy="391" r="4" fill="#9a9690"/>')+'</g>'+'<g id="shade" fill="none" stroke="#0b0908" stroke-linejoin="round">'+[34,20,9].map(w=>'<use href="#hole" stroke-width="'+w+'" stroke-opacity=".16"/>').join('')+'</g>'+ruler+'</g>'+'<path id="lip" fill="#6c5143" stroke="#cda99b" stroke-width="1"/><g id="beds">'+many(3,i=>'<path fill="none" stroke="'+['#aa8571','#8d6d5d','#735446'][i]+'" stroke-width="'+(2+i)+'"/>')+'</g>'+'<g id="grit">'+many(52,i=>path('M-3 -2l4 -1 3 3 -2 3 -5 -1Z',['#b48962','#d5ba93','#715544','#c29879'][i%4]))+'</g><g id="finds">'+many(10,i=>'<g opacity="0">'+photo(exhibits[i%exhibits.length],-24,-24,48,48)+'</g>')+'</g></g>';
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 // A smooth minimum: the floor eases onto a level instead of stopping at a hard corner.
@@ -67,7 +64,7 @@ let spread=.35, shownDepth=0, shownSpread=.35, head=focus, tail=focus, hoverAnch
 function setSpread(v){spread=clamp(v,0,1);breadth.value=Math.round(spread*100);breadth.style.setProperty('--fill',breadth.value+'%');wake();}
 breadth.oninput=()=>setSpread(breadth.value/100);
 const flights=Array(10).fill(null);let nextBirth=0,birth=0;
-const grit=[...document.querySelector('#grit').children],passing=document.querySelector('#passing'),viaduct=document.querySelector('#viaduct'),brownTrain=document.querySelector('#brownTrain');
+const grit=[...document.querySelector('#grit').children],passing=document.querySelector('#passing');
 const quake=document.querySelector('#quake'),strip=document.querySelector('#strip'),lamps=document.querySelector('#lamps'),markEls=[...document.querySelector('#ruler').children],cue=document.querySelector('#cue');
 let edge=0,broken=false,kick=0,gritShown=true,lastCrack=-9,shownLit='';
 const placeText=document.querySelector('#place span'),digButton=document.querySelector('#dig'),edges=[...document.querySelectorAll('.pan-edge')];
@@ -157,10 +154,6 @@ function draw(ms){
  const rail=(t%8)/4;
  passing.setAttribute('visibility',rail<=1?'visible':'hidden');
  passing.setAttribute('transform','translate('+(center-span/2-164+rail*(span+180))+' 172)');
- const brown=((t+3.7)%11)/5.5;
- viaduct.setAttribute('transform','translate('+(Math.floor((center-span/2)/180)*180-180)+' 0)');
- brownTrain.setAttribute('visibility',brown<=1?'visible':'hidden');
- brownTrain.setAttribute('transform','translate('+(center+span/2+10-brown*(span+190))+' 107)');
  const pass=(t*.14)%1;train.setAttribute('transform','translate('+(focus-580+pass*1020)+' 102)');
  if(!document.hidden)timer=requestAnimationFrame(draw);
 }
