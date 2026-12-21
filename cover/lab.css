@@ -52,7 +52,7 @@ html:not(.springs) #motion button:active,html:not(.springs) .enter:active{transf
 #layer{font-size:13px;color:#543B2B;line-height:1.3}
 #gauge.metro #layer{color:#F037B0;font-weight:500}
 /* הקידוח (עד 42 מ׳): מילוי 0–3, חול וחרסית 3–12, ללא קידוח 12–18, כורכר 18–25, לא ידוע 25–33, המטרו 33–42 */
-#gauge .core{position:relative;width:7px;border-radius:2px;overflow:hidden;background:linear-gradient(#C69C6A 0 7%,#CFB59B 7% 29%,#8C8B87 29% 43%,#B67B5B 43% 60%,#D6D5D1 60% 79%,#F037B0 79%)}
+#gauge .core{position:relative;width:7px;border-radius:2px;overflow:hidden;background:linear-gradient(#CFB59B 0 79%,#F037B0 79%)}
 #gauge .core::after{content:"";position:absolute;inset-inline:0;bottom:0;top:var(--d,0%);background:#FFFFFFd0;border-top:2px solid #000}
 
 /* רמז לתנועה בקצוות: מופיע כשהסמן מתקרב לשוליים */
