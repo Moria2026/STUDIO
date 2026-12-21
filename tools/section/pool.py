@@ -7,11 +7,11 @@ bays, span, pier, spring, wall = 5, 4.0, 1.1, 4.0, 0.9
 width = bays*span + (bays+1)*pier
 arch_h = max(b for a, b in pointed(0, span, 0, 0.58))
 v_spring = spring + arch_h + 0.6
-vaults = [pointed(pier/2 + i*(span+pier), pier/2 + i*(span+pier) + span + pier, v_spring, 0.54) for i in range(bays)]
+vaults = [pointed(pier/2 + i*(span+pier), pier/2 + i*(span+pier) + span + pier, v_spring, 0.5) for i in range(bays)]
 v_top = max(b for a, b in vaults[0])
-valley = v_spring + 0.9          # where two neighbouring vault backs meet
-roof = v_top + 0.5                # crown of each hump
-street = roof + 0.12              # the grates sit at ground level
+roof = v_top + 0.45               # crown of each hump (shallow, as in the published section 2-2)
+valley = roof - 0.6               # where two neighbouring vault backs meet
+street = valley + 0.05            # ground level: the vault backs rise about 0.55 m above it, as in the photographs
 def hump(i, n=24):
     a = pier/2 + i*(span+pier); c = span + pier; h = roof - valley; R = (c*c/4 + h*h)/(2*h); xm = a + c/2
     return [(a + c*k/n, valley + (math.sqrt(R*R - (a + c*k/n - xm)**2) - (R - h))) for k in range(n+1)]
@@ -27,6 +27,7 @@ for V in vaults: void += V[1:]
 void += [(width, v_spring), (width, 0)]
 # 1 earth (soft tint, no outline) around the cistern
 S.path(S.pts([(-3, street), (width+3, street), (width+3, -0.7), (-3, -0.7)], True), 0, EARTH)
+S.path(f'M{X(-3)} {Y(street)} H{X(width/2 + 30)}', W_CUT*1.3)   # ground line first: the vault backs are drawn over it
 # 2 cut masonry: one evenodd shape (outer block minus the void), so every edge is continuous
 S.path(S.pts(outer, True) + ' ' + S.pts(void, True),
        W_CUT, POCHE, extra='fill-rule="evenodd"')
@@ -57,14 +58,14 @@ S.path(f'M{X(0)} {Y(v_spring)} H{X(width)}', W_SEC)
 # 4 lunettes in the vault ends, closed
 for i in range(bays):
     x = pier/2 + i*(span+pier) + 1.1
-    L = pointed(x, x + span + pier - 2.2, v_spring + 0.15, 0.75)
+    L = pointed(x, x + span + pier - 2.2, v_spring + 0.15, 0.5)
     S.path(S.pts(L, True), W_SEC)
 # 5 a grated hatch at the crown of every vault (ventilation and draw openings, seen in the photographs)
 for i in range(bays):
     cx = pier/2 + i*(span+pier) + (span+pier)/2
     S.path(S.pts([(cx-0.3, v_top-0.02), (cx-0.3, roof), (cx+0.3, roof), (cx+0.3, v_top-0.02)], True), W_SEC, PAPER)
-    S.path(S.pts([(cx-0.42, roof), (cx-0.42, street), (cx+0.42, street), (cx+0.42, roof)], True), W_SEC, POCHE)
-    for g in (-0.2, 0, 0.2): S.path(f'M{X(cx+g)} {Y(roof)} V{Y(street)}', W_TEX, ink=PAPER)
+    S.path(S.pts([(cx-0.42, roof), (cx-0.42, roof+0.14), (cx+0.42, roof+0.14), (cx+0.42, roof)], True), W_SEC, POCHE)
+    for g in (-0.2, 0, 0.2): S.path(f'M{X(cx+g)} {Y(roof)} V{Y(roof+0.14)}', W_TEX, ink=PAPER)
 # 6 rowing boats on the water, with seated passengers
 def boat(cx, riders, facing=1):
     f = lambda P: [(cx + a*facing, WL + b) for a, b in P]
@@ -87,8 +88,8 @@ x0 = pc + 23; S.path(S.pts([(x0, street - 0.6), (x0 + 4, street - 0.6), (x0 + 4,
 S.rect(x0 + 1.4, street - 2.6, x0 + 2.6, street - 1.9, W_SEC, POCHE)   # a channel, schematic
 S.label(x0 + 2, street - 3.2, 'ממצאי מים וניקוז 2002', 10)
 S.label(width/2, -1.6, 'בריכת הקשתות')
-S.path(f'M{X(-3)} {Y(street)} H{X(x0 + 7)}', W_CUT*1.3)
+
 S.gx = (X(-3), X(x0 + 7))
 S.scalebar(0, -1.6)
 S.save(HERE + '/build/pool-of-arches_section.svg', street + 1.2, -2.4, x0 + 7.5)
-print('ok', round(street, 1))
+print('ok', round(street, 1), 'hump above ground', round(roof - street + 0.14, 2))

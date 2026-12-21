@@ -60,3 +60,6 @@ These notes used to sit under the panorama in the page ("מה מתועד בחת�
 
 - [תכנית המסגד והמאגרים](https://deadseaquake.info/pdfs/temp/ByzIsTrans.pdf#page=181)
 - [דוח חפירת בריכת הקשתות](https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=1575)
+
+### Ramla Central station in the cut
+`tools/section/future.py` draws the station under the planned district, in longitudinal section: roof about 15.5 m, concourse about 23.5 m, intermediate floor about 30.5 m, rails 37.5 m, base about 40.5 m, diaphragm walls to about 48 m (levels from section 1-1 of תת״ל 101/א). The station length (120 m), its place along the street and the escalator slope are schematic.

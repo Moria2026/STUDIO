@@ -63,7 +63,39 @@ S.label((cx0 + cx1)/2, 5.7, 'כניסה למטרו', 10, ink=PINK)
 # the street: trees
 for tx in (2, 28, 34, 84, 86, 110, 112):
     tree(tx, 4.0 + (tx % 3)*0.5)
+# --- below the ground: Ramla Central station in longitudinal section (levels from section 1-1 of TAMA 101/A; length and layout schematic)
+PF = PINK_FILL
+SX0, SX1 = 6.0, 126.0
+roof_d, conc_d, mezz_d, rail_d, base_d, wall_d = 15.5, 23.5, 30.5, 37.5, 40.5, 48.0
+P([(SX0, -roof_d), (SX1, -roof_d), (SX1, -base_d), (SX0, -base_d)], W_OUT)                 # the box, empty inside
+P([(SX0 - 2.0, -roof_d), (SX1 + 2.0, -roof_d), (SX1 + 2.0, -roof_d - 0.9), (SX0 - 2.0, -roof_d - 0.9)], W_SEC, PF)   # roof slab
+P([(SX0 - 2.0, -base_d), (SX1 + 2.0, -base_d), (SX1 + 2.0, -base_d - 1.0), (SX0 - 2.0, -base_d - 1.0)], W_SEC, PF)   # base slab
+for x0, x1 in ((SX0 - 2.0, SX0), (SX1, SX1 + 2.0)):                                       # diaphragm walls, deeper than the box
+    P([(x0, -roof_d), (x1, -roof_d), (x1, -wall_d), (x0, -wall_d)], W_SEC, PF)
+P([(SX0, -conc_d), (SX1, -conc_d), (SX1, -conc_d - 0.8), (SX0, -conc_d - 0.8)], W_SEC, PF)   # concourse floor
+P([(30, -mezz_d), (102, -mezz_d), (102, -mezz_d - 0.7), (30, -mezz_d - 0.7)], W_SEC, PF)     # intermediate floor
+P([(18, -rail_d + 0.5), (114, -rail_d + 0.5), (114, -base_d), (18, -base_d)], W_SEC, PF)    # platform block, a little above the rails
+L(f'M{X(SX0)} {Y(-rail_d)} H{X(SX1)}', W_OUT)                                                 # the track: same depth as the tunnel
+L(f'M{X(SX0)} {Y(-rail_d + 0.25)} H{X(SX1)}', W_TEX)
+# the descent: an inclined escalator hall from the entrance canopy to the concourse, and two lift shafts down to the platform
+import math as _m
+slope = _m.radians(35); run = conc_d/_m.tan(slope)
+ax, bx = 58.4, 61.6
+P([(ax, 0), (bx, 0), (bx - run, -conc_d), (ax - run, -conc_d)], W_OUT)
+n = int(conc_d/_m.sin(slope)/1.3)
+for i in range(1, n):
+    t = i*1.3*_m.sin(slope)
+    xa, xb = ax - t/_m.tan(slope), bx - t/_m.tan(slope)
+    L(f'M{X(xa)} {Y(-t)} L{X(xb)} {Y(-t)}', W_TEX)
+for lx in (44.0, 88.0):
+    P([(lx, -conc_d - 0.8), (lx + 2.6, -conc_d - 0.8), (lx + 2.6, -rail_d + 0.5), (lx, -rail_d + 0.5)], W_OUT)
+    P([(lx + 0.5, -mezz_d - 0.9), (lx + 2.1, -mezz_d - 0.9), (lx + 2.1, -mezz_d - 2.9), (lx + 0.5, -mezz_d - 2.9)], W_TEX)
+S.label(66, -roof_d + 1.5, 'תחנת רמלה מרכז · חתך אורך סכמטי', 10, ink=PINK)
+S.label(112, -conc_d + 0.9, 'אולם כרטוס 23.5 מ׳', 9, ink=PINK)
+S.label(112, -mezz_d + 0.9, 'קומת ביניים 30.5 מ׳', 9, ink=PINK)
+S.label(122.0, -rail_d - 1.6, 'פסים 37.5 מ׳', 9, ink=PINK)
+S.label(16, -roof_d + 1.5, 'גג 15.5 מ׳', 9, ink=PINK)
 S.ground(-1.5, W + 1.5)
 S.label(W/2, -2.8, 'בינוי עתידי: העיר סביב המטרו (המחשה)', 11, ink=PINK)
-S.save(HERE + '/build/future-district_elevation.svg', GF + 15*FL + 5, -3.6, W + 2)
+S.save(HERE + '/build/future-district_elevation.svg', GF + 15*FL + 5, -50.0, W + 2)
 print('ok')
