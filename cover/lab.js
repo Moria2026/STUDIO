@@ -57,15 +57,14 @@ function applyView(){span=world.clientWidth/Math.max(1,svg.clientHeight)*VH;svg.
  const want=(center-span/2<0?'1':'0')+(center+span/2>circuit?'1':'0');
  if(want!==tilesOn){tilesOn=want;svg.querySelectorAll('.tile0').forEach(u=>u.style.display=want[0]==='1'?'':'none');svg.querySelectorAll('.tile2').forEach(u=>u.style.display=want[1]==='1'?'':'none');}}
 function resize(){applyView();svg.setAttribute('preserveAspectRatio','none');wake();}
-const breadth=document.querySelector('#breadth'), lip=document.querySelector('#lip'), beds=[...document.querySelector('#beds').children];
-let spread=.35, shownDepth=0, shownSpread=.35, head=focus, tail=focus, hoverAnchor=null;
-function setSpread(v){spread=clamp(v,0,1);breadth.value=Math.round(spread*100);breadth.style.setProperty('--fill',breadth.value+'%');wake();}
-breadth.oninput=()=>setSpread(breadth.value/100);
+const lip=document.querySelector('#lip'), beds=[...document.querySelector('#beds').children];
+const spread=.3; // one fixed width for the opening: only the depth follows the pointer
+let shownDepth=0, shownSpread=.3, head=focus, tail=focus, hoverAnchor=null;
 const flights=Array(10).fill(null);let nextBirth=0,birth=0;
 const grit=[...document.querySelector('#grit').children],passing=document.querySelector('#passing');
 const quake=document.querySelector('#quake'),strip=document.querySelector('#strip'),lamps=document.querySelector('#lamps'),markEls=[...document.querySelector('#ruler').children],cue=document.querySelector('#cue');
 let edge=0,broken=false,kick=0,gritShown=true,lastCrack=-9,shownLit='';
-const placeText=document.querySelector('#place span'),digButton=document.querySelector('#dig'),edges=[...document.querySelectorAll('.pan-edge')];
+const placeText=document.querySelector('#place span'),edges=[...document.querySelectorAll('.pan-edge')];
 const gauge=document.querySelector('#gauge'),metresText=document.querySelector('#metres'),layerText=document.querySelector('#layer'),core=gauge.querySelector('.core');
 const layers=['שכבת מילוי','חול וחרסית','מתחת לקידוחים','כורכר','לא ידוע','המטרו · 37.5 מ׳'];
 let gaugeOn=false,shownMetres=-1,shownLayer=-1,shownCore='',shownPlace='',digState=-1;
@@ -157,9 +156,7 @@ function draw(ms){
 function wake(){if(!timer)timer=requestAnimationFrame(draw);}
 function label(){const x=wrap(focus),name=nearest(x);
  if(name!==shownPlace){const first=!shownPlace;shownPlace=name;placeText.textContent=name;if(!first)play(placeText,{opacity:[0,1],y:[-5,0]});}
- // The dig button names the next step, with an icon for it: open, go down to the metro, close.
- const state=depth<.45?0:depth<.85?1:2;
- if(state!==digState){const first=digState<0;digState=state;digButton.innerHTML=ic(['shovel','line-down','line-up'][state])+'<span>'+['פתיחת הקרקע','להעמיק עד המטרו','סגירת החתך'][state]+'</span>';if(!first)play(digButton.firstChild,{scale:[.3,1],rotate:[-35,0]},springy);}}
+}
 // On a mouse, the edges darken and show a caret as the pointer nears them, before the street starts to slide.
 function edgeHint(x){const side=x==null?0:Math.sign(x-.5),near=x==null?0:clamp((Math.abs(x-.5)-.25)/.08,0,1);
  edges.forEach(el=>el.style.setProperty('--o',side&&(el.dataset.side==='right')===(side>0)?(near*.45+Math.abs(edge)*.55).toFixed(2):'0'));}
@@ -167,20 +164,16 @@ function move(dx){center=wrap(center+dx);focus=center;resize();label();}
 function deepen(value){depth=clamp(value,0,1);label();wake();}
 function coords(e){const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};}
 svg.onpointerdown=e=>{edge=0;edgeHint(null);const p=coords(e);drag={...p,c:center,d:depth,w:spread,mode:null};focus=center+(p.x-.5)*span;svg.setPointerCapture(e.pointerId);label();wake();};
-svg.onpointermove=e=>{const p=coords(e);if(!drag){if(e.pointerType==='mouse'){edge=Math.sign(p.x-.5)*clamp((Math.abs(p.x-.5)-.33)/.17,0,1)**1.7;edgeHint(p.x);if(edge){hoverAnchor=null;deepen(Math.max(depth,dugAt(p.y)));return;}focus=center+(p.x-.5)*span;const d=dugAt(p.y);if(d<=.015)hoverAnchor=null;else if(!hoverAnchor)hoverAnchor={x:p.x,w:spread};else setSpread(hoverAnchor.w+Math.abs(p.x-hoverAnchor.x)*1.5);deepen(d);}return;}
+svg.onpointermove=e=>{const p=coords(e);if(!drag){if(e.pointerType==='mouse'){edge=Math.sign(p.x-.5)*clamp((Math.abs(p.x-.5)-.33)/.17,0,1)**1.7;edgeHint(p.x);if(edge){hoverAnchor=null;deepen(Math.max(depth,dugAt(p.y)));return;}focus=center+(p.x-.5)*span;const d=dugAt(p.y);if(d<=.015)hoverAnchor=null;deepen(d);}return;}
  const dx=p.x-drag.x,dy=p.y-drag.y;if(!drag.mode&&Math.max(Math.abs(dx),Math.abs(dy))>.014)drag.mode=Math.abs(dx)>Math.abs(dy)&&drag.y<(190-VT)/VH-.002?'pan':'dig';
  if(drag.mode==='pan'){center=wrap(drag.c-dx*span);focus=center;resize();label();}
- if(drag.mode==='dig'){if(e.pointerType==='mouse'){edge=Math.sign(p.x-.5)*clamp((Math.abs(p.x-.5)-.33)/.17,0,1)**1.7;edgeHint(p.x);}focus=center+(drag.x+dx*.54-.5)*span;setSpread(drag.w+Math.abs(dx)*1.7);deepen(drag.d+dy*VH/220);}};
+ if(drag.mode==='dig'){if(e.pointerType==='mouse'){edge=Math.sign(p.x-.5)*clamp((Math.abs(p.x-.5)-.33)/.17,0,1)**1.7;edgeHint(p.x);}focus=center+(drag.x+dx*.54-.5)*span;deepen(drag.d+dy*VH/220);}};
 function release(){edge=0;edgeHint(null);if(drag?.mode==='dig')deepen(0);drag=null;hoverAnchor=null;}
 svg.onpointerup=svg.onpointercancel=release;
 svg.onpointerleave=e=>{edge=0;edgeHint(null);if(!drag&&e.pointerType==='mouse'){hoverAnchor=null;deepen(0);}};
-document.querySelector('#prev').onclick=()=>move(-span*.46);document.querySelector('#next').onclick=()=>move(span*.46);
-document.querySelector('#dig').onclick=()=>deepen(depth<.45?.5:depth<.85?1:0);
 svg.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft'||e.key==='ArrowRight')move(e.key==='ArrowLeft'?-75:75);else deepen(depth+(e.key==='ArrowDown'?.16:-.16));};
 svg.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;move(delta*(e.deltaMode===1?16:e.deltaMode===2?span:1)*span/world.clientWidth);},{passive:false});
 document.addEventListener('visibilitychange',()=>{wake();});
-// Show only the instructions for the device in hand.
-document.querySelector('#hint').innerHTML=ic(fine?'mouse':'swipe')+'<span>'+(fine?'קרבי את הסמן לקצה כדי לנוע ברחוב. הורידי אותו אל הקרקע כדי לפתוח אותה: ככל שתרדי נמוך יותר הבקע יעמיק, ותנועה הצידה תרחיב אותו.':'החליקי לצדדים כדי לנוע ברחוב. משכי מהקרקע מטה כדי להעמיק, ואז הצידה כדי למתוח את הפתח. תנועה חזרה מצרה אותו.')+'</span>';
 if(cue)cue.innerHTML='<span>'+(fine?'הורידי את הסמן אל הקרקע':'משכי מהקרקע מטה')+'</span>'+ic('arrow-down');
 // A thin line across the top of the panorama fills as the photos arrive.
 {const urls=[...new Set([...svg.querySelectorAll('image')].map(im=>im.getAttribute('href')).concat(exhibits.map(id=>'cover/photos/'+id+'.webp')))];let arrived=0;
@@ -192,14 +185,10 @@ const springy={type:'spring',stiffness:520,damping:22};
 function play(el,frames,options){const M=window.Motion;if(still||!M||!el)return;M.animate(el,frames,{duration:.32,ease:[.2,.8,.2,1],...options});}
 function springs(){const M=window.Motion;if(still||!M||document.documentElement.classList.contains('springs'))return;document.documentElement.classList.add('springs');
  M.press('#motion button, #motion .enter',el=>{M.animate(el,{scale:.94},{type:'spring',stiffness:700,damping:32});return()=>M.animate(el,{scale:1},{type:'spring',stiffness:520,damping:14});});
- const notes=document.querySelector('#motion details'),body=notes.querySelector('.notes');let busy=false;
- notes.querySelector('summary').addEventListener('click',async e=>{e.preventDefault();if(busy)return;busy=true;
-  try{if(!notes.open){notes.open=true;await M.animate(body,{height:[0,body.scrollHeight+'px'],opacity:[0,1]},{duration:.4,ease:[.2,.8,.2,1]});notes.scrollIntoView({block:'nearest',behavior:'smooth'});}
-  else{await M.animate(body,{height:[body.offsetHeight+'px','0px'],opacity:[1,0]},{duration:.24,ease:[.4,0,.7,1]});notes.open=false;}}
-  finally{body.style.height=body.style.opacity='';busy=false;}});}
+}
 if(window.Motion)springs();else document.querySelector('#motion-lib')?.addEventListener('load',springs);
 // On wide screens the panorama takes the height that the header, the controls and the notes line leave free.
-const others=['.mast','.dock','#motion summary'].map(q=>document.querySelector(q));
-const fit=()=>document.querySelector('#motion').style.setProperty('--chrome',others.reduce((sum,el)=>sum+el.offsetHeight,1)+'px');
-new ResizeObserver(fit).observe(others[0]);new ResizeObserver(fit).observe(others[1]);
+const mast=document.querySelector('.mast');
+const fit=()=>document.querySelector('#motion').style.setProperty('--chrome',(mast.offsetHeight+1)+'px');
+new ResizeObserver(fit).observe(mast);
 new ResizeObserver(resize).observe(world);label();resize();
