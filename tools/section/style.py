@@ -4,8 +4,8 @@
 import math, os
 STRIP = os.environ.get('STRIP') == '1'
 M = 40
-INK, POCHE, EARTH, PAPER = '#3a2e26', '#8a7563', '#e3d9cc', '#f3eee6'
-PINK, PINK_FILL = '#e57d9b', '#f8e1e8'   # metro pink, from the app (cover/lab.js)
+INK, POCHE, EARTH, PAPER = '#3a2e26', '#8a7563', '#e3d9cc', '#FFFFFF'
+PINK, PINK_FILL = '#F037B0', '#FBD3EE'   # metro pink, from the app (cover/lab.js)
 W_CUT, W_OUT, W_SEC, W_TEX = 2.2, 1.1, 0.6, 0.3
 class Sheet:
     def __init__(self, x0=60, g=520):
