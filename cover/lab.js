@@ -100,7 +100,7 @@ function draw(ms){
   // A broad swell shapes the floor and the bands under it; the spoil heap on top keeps a finer rubble.
   const swell=Math.sin(x*.053)+.52*Math.sin(x*.139),rubble=swell+.25*Math.cos(x*.34);
   const pull=envelope*shownDepth;
-  const top=190-pull*(10+rubble*2.6);
+  const top=190; // the opening starts at the street line: the ground never rises above it
   // The floor settles just under the tunnel instead of running out of the frame.
   const floor=smin(190+pull*(DEEP+swell*6+8*Math.sin(u*6+(still?0:t*1.3))),540,10);
   upper.push([x,top]);underside.push([x,190+pull*(5+rubble*1.7)]);
