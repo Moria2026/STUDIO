@@ -6,7 +6,7 @@ const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 // Icons come from the Phosphor sprite at the top of index.html.
 const ic=name=>'<svg class="ic" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 const DEEP=345, BELOW=370; // the cut reaches 42 m (345 units) and the view shows 370 units (45 m) of ground below the street. 8.18 units a metre
-const VT=-260, VH=190-VT+BELOW; // one scale along the whole street: 55 m of sky (the tallest building is 54.5 m), 45 m of ground
+const VT=0, VH=190+BELOW; // one scale along the whole street, framed for the low buildings: 23 m of sky. Taller buildings (White Tower, the planned district) are cut by the top edge
 const dugAt=y=>Math.max(0,Math.min(1,(VT+y*VH-190)/DEEP)); // pointer height -> how far the ground is opened
 const segDist=(x,a,b)=>Math.min(...[-circuit,0,circuit].map(o=>x<a+o?a+o-x:x>b+o?x-b-o:0));
 const nearest=x=>SECTION.segs.reduce((best,seg)=>{const d=segDist(x,seg[1],seg[2]);return d<best[0]?[d,seg[0]]:best;},[1e9,''])[1];
