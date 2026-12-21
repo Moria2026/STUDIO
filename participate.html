@@ -7,7 +7,7 @@
   <title>השתתפות | המטרו ברמלה</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/planner.css?v=5">
+  <link rel="stylesheet" href="css/planner.css?v=6">
 </head>
 <body>
   <header class="site-header">
@@ -37,14 +37,16 @@
     <section id="planner">
       <div class="container">
         <h2>כלי תכנון: תוואים ותחנות</h2>
-        <p class="planner-intro">התוואים והתחנות נטענים מקובצי ה-QGIS של הפרויקט, בלי שינוי. בוחרים קו, גוררים תחנות או מוסיפים תחנה, והתוואי מתעדכן לפי התחנות. כשמסיימים, לוחצים "ייצוא חלופה" ופותחים את הקובץ ב-QGIS.</p>
+        <p class="planner-intro">התוואים והתחנות נטענים מקובצי ה-QGIS של הפרויקט, בלי שינוי. בוחרים קו, גוררים תחנות או מוסיפים תחנה, והתוואי מתעדכן לפי התחנות. ב"עיפרון" משרטטים קטע של התוואי בצורה חופשית. נקודות הממצאים הארכיאולוגיים נפתחות בלחיצה. כשמסיימים, לוחצים "ייצוא חלופה" ופותחים את הקובץ ב-QGIS.</p>
         <div id="planner-status" class="note" hidden></div>
-        <p class="planner-hint" id="planner-version">גרסת הכלי: 5 · נפתח על רמלה</p>
+        <p class="planner-hint" id="planner-version">גרסת הכלי: 6 · נפתח על רמלה</p>
         <div class="planner-wrap">
           <aside class="map-panel card" id="planner-panel">
             <div>
               <h3>שכבות וקווים</h3>
               <div id="planner-layers"></div>
+              <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-finds" checked>ממצאים ארכיאולוגיים</label>
+              <ul class="pl-legend" id="finds-legend"></ul>
             </div>
             <div>
               <h3>עריכה</h3>
@@ -52,6 +54,8 @@
               <div class="btn-row planner-btns">
                 <button type="button" class="btn secondary" id="btn-add" disabled>הוספת תחנה</button>
                 <button type="button" class="btn secondary" id="btn-edit-route" disabled>עריכת תוואי</button>
+                <button type="button" class="btn secondary" id="btn-pencil" aria-pressed="false" disabled>✏️ עיפרון</button>
+                <button type="button" class="btn secondary" id="btn-undo" disabled>ביטול פעולה אחרונה</button>
                 <button type="button" class="btn secondary" id="btn-reset-line" disabled>איפוס הקו</button>
               </div>
               <label class="layer-toggle"><input type="checkbox" id="follow-stations" checked disabled>התוואי עוקב אחרי התחנות (הזזת תחנה מזיזה גם את הקו)</label>
@@ -91,6 +95,7 @@
 
   <script src="js/site.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="js/planner.js?v=5"></script>
+  <script src="js/arch-common.js"></script>
+  <script src="js/planner.js?v=6"></script>
 </body>
 </html>

@@ -36,3 +36,20 @@
 .pl-grp .pl-line { margin-inline-start: 8px; }
 .pl-line label { font-size: .88rem; flex-wrap: wrap; }
 .pl-vertex { width: 12px; height: 12px; border-radius: 3px; background: #fff; border: 2px solid var(--magenta); box-shadow: 0 0 0 1px #0006; cursor: grab; }
+
+/* עיפרון */
+#planner-map.pencil { cursor: crosshair; touch-action: none; user-select: none; }
+#planner-map.pencil .leaflet-interactive, #planner-map.pencil .leaflet-marker-icon { cursor: crosshair !important; }
+#planner-map.pencil .leaflet-finds-pane path, #planner-map.adding .leaflet-finds-pane path,
+#planner-map.pencil .leaflet-marker-pane .leaflet-marker-icon { pointer-events: none !important; }
+/* שכבת ממצאים */
+.pl-finds-toggle { border-top: 1px solid var(--line); padding-top: 8px; font-weight: 700; }
+.pl-legend { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: .8rem; }
+.pl-legend[hidden] { display: none; }
+.pl-legend li { display: flex; align-items: center; gap: 6px; }
+.pl-find { direction: rtl; text-align: right; }
+.pl-find h4 { margin: 0 0 4px; font-size: 1rem; }
+.pl-find p { margin: 0 0 6px; }
+.pl-find-periods { color: var(--brown); font-weight: 700; font-size: .85rem; }
+.pl-find-meta { color: var(--muted); font-size: .85rem; }
+.leaflet-popup-content { font-family: "SouthWest", system-ui, sans-serif; }
