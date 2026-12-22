@@ -7,7 +7,7 @@
   <title>השתתפות | המטרו ברמלה</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/planner.css?v=13">
+  <link rel="stylesheet" href="css/planner.css?v=14">
 </head>
 <body>
   <header class="site-header">
@@ -37,9 +37,9 @@
     <section id="planner">
       <div class="container">
         <h2>כלי תכנון: תוואים ותחנות</h2>
-        <p class="planner-intro">התוואים והתחנות נטענים מקובצי ה-QGIS של הפרויקט, בלי שינוי. בוחרים קו, גוררים תחנות או מוסיפים תחנה, והתוואי מתעדכן לפי התחנות. ב"סרגל" מודדים מרחק בקו ישר ובהליכה. ב"עיפרון" משרטטים קטע של התוואי בצורה חופשית. נקודות הממצאים הארכיאולוגיים והמבנים המונומנטליים נפתחות בלחיצה. כשמסיימים, לוחצים "ייצוא חלופה" ופותחים את הקובץ ב-QGIS.</p>
+        <p class="planner-intro">התוואים והתחנות נטענים מקובצי ה-QGIS של הפרויקט, בלי שינוי. בוחרים קו, גוררים תחנות או מוסיפים תחנה, והתוואי מתעדכן לפי התחנות. ב"סרגל" מודדים מרחק בקו ישר ובהליכה. ב"עיפרון" משרטטים קטע של התוואי בצורה חופשית. הממצאים הארכיאולוגיים, המבנים המונומנטליים ומתחמי ההתחדשות העירונית נפתחים בלחיצה. כשמסיימים, לוחצים "ייצוא חלופה" ופותחים את הקובץ ב-QGIS.</p>
         <div id="planner-status" class="note" hidden></div>
-        <p class="planner-hint" id="planner-version">גרסת הכלי: 13 · נפתח על רמלה</p>
+        <p class="planner-hint" id="planner-version">גרסת הכלי: 14 · נפתח על רמלה</p>
         <div class="planner-wrap">
           <aside class="map-panel card" id="planner-panel">
             <div>
@@ -62,6 +62,9 @@
               <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-monuments" disabled>מבנים מונומנטליים</label>
               <ul class="pl-legend" id="monuments-legend" hidden></ul>
               <p class="planner-hint" id="monuments-note" hidden></p>
+              <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-renewal" disabled>התחדשות עירונית</label>
+              <ul class="pl-legend" id="renewal-legend" hidden></ul>
+              <p class="planner-hint" id="renewal-note" hidden>לחיצה על מתחם פותחת את פרטי התכנית. השמות מופיעים כשמתקרבים במפה.</p>
               <label class="planner-field pl-finds-toggle">אוכלוסייה (למ״ס)
                 <select id="census-layer" disabled>
                   <option value="">ללא</option>
@@ -128,5 +131,6 @@
   <script src="js/census.js?v=11"></script>
   <script src="js/neighborhoods.js?v=12"></script>
   <script src="js/monuments.js?v=13"></script>
+  <script src="js/renewal.js?v=14"></script>
 </body>
 </html>

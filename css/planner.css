@@ -43,7 +43,8 @@
 #planner-map.pencil .leaflet-finds-pane path, #planner-map.adding .leaflet-finds-pane path,
 #planner-map.pencil .leaflet-marker-pane .leaflet-marker-icon,
 #planner-map.pencil .leaflet-monuments-pane .leaflet-marker-icon,
-#planner-map.adding .leaflet-monuments-pane .leaflet-marker-icon { pointer-events: none !important; }
+#planner-map.adding .leaflet-monuments-pane .leaflet-marker-icon,
+#planner-map.pencil .leaflet-renewal-pane path, #planner-map.adding .leaflet-renewal-pane path { pointer-events: none !important; }
 /* שכבת ממצאים */
 .pl-finds-toggle { border-top: 1px solid var(--line); padding-top: 8px; font-weight: 700; }
 .pl-view { display: flex; align-items: center; gap: 10px; font-size: .85rem; margin: 4px 0; }
@@ -51,9 +52,17 @@
 .pl-legend { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: .8rem; }
 .pl-legend[hidden] { display: none; }
 .pl-legend li { display: flex; align-items: center; gap: 6px; }
+/* בלי left, בעמוד מימין לשמאל התוויות של Leaflet זזות שמאלה מהמקום שלהן */
+#planner-map .leaflet-tooltip { left: 0; }
 .pl-neighborhood { background: none; border: 0; box-shadow: none; padding: 0; color: #1d1d1b; font-size: 12px; font-weight: 700; text-align: center; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
 .pl-neighborhood::before { display: none; }
-.no-neighborhood-labels .pl-neighborhood { display: none; }
+/* visibility ולא display, כי Leaflet צריך את רוחב התווית כדי למרכז אותה */
+.no-neighborhood-labels .pl-neighborhood:not(.pl-renewal-label),
+.no-renewal-labels .pl-renewal-label { visibility: hidden; }
+/* התחדשות עירונית */
+.pl-renewal-label { color: #00602c; }
+.pl-renewal-swatch { width: 20px; height: 12px; flex: none; box-sizing: border-box; border: 2px solid #00843d; background: #00843d1f; }
+.pl-renewal-status { color: #00602c; font-weight: 700; }
 /* מבנים מונומנטליים */
 .pl-monument-icon span, .pl-diamond { display: block; box-sizing: border-box; transform: rotate(45deg); border: 2px solid #fff; box-shadow: 0 0 3px #0008; }
 .pl-monument-icon span { width: 14px; height: 14px; margin: 3px; }
@@ -74,6 +83,7 @@
 #planner-map.measuring, #planner-map.measuring .leaflet-interactive { cursor: crosshair; }
 #planner-map.measuring .leaflet-overlay-pane path,
 #planner-map.measuring .leaflet-finds-pane path,
+#planner-map.measuring .leaflet-renewal-pane path,
 #planner-map.measuring .leaflet-marker-pane .leaflet-marker-icon,
 #planner-map.measuring .leaflet-monuments-pane .leaflet-marker-icon { pointer-events: none !important; }
 #planner-map .leaflet-measure-points-pane .leaflet-marker-icon { cursor: grab; }
