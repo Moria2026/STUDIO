@@ -19,7 +19,7 @@
 |---|---|
 | `index.html` | דף הבית |
 | `about.html` | רקע |
-| `participate.html` + `js/planner.js` + `js/measure.js` + `css/planner.css` | כלי תכנון (מפת תוואים ותחנות עם עריכה, שרטוט חופשי בעיפרון, סרגל מדידה בקו ישר ובהליכה, שכבת ממצאים ארכיאולוגיים, שכבות אוכלוסייה מהלמ"ס (`js/census.js`, `tools/fetch_cbs.py`), שכבת שכונות (`js/neighborhoods.js`, `tools/convert_neighborhoods.py`) וייצוא חלופה ל-QGIS) ושיתוף ציבור (בבנייה) |
+| `participate.html` + `js/planner.js` + `js/measure.js` + `css/planner.css` | כלי תכנון (מפת תוואים ותחנות עם עריכה, שרטוט חופשי בעיפרון, סרגל מדידה בקו ישר ובהליכה, שכבת ממצאים ארכיאולוגיים, שכבות אוכלוסייה מהלמ"ס (`js/census.js`, `tools/fetch_cbs.py`), שכבת שכונות (`js/neighborhoods.js`, `tools/convert_neighborhoods.py`), שכבת מבנים מונומנטליים עם תמונה והסבר (`js/monuments.js`, `tools/convert_monuments.py`, טקסטים ב-`data/planning/ramla-monuments-info.json`, תמונות ב-`images/monuments/`), שכבת מתחמי התחדשות עירונית (`js/renewal.js`, `tools/convert_renewal.py`) וייצוא חלופה ל-QGIS) ושיתוף ציבור (בבנייה) |
 | `data/planning/*.geojson` | תוואים ותחנות מ-QGIS. נוצרים עם `tools/convert_shp.py` |
 | `cut.html` + `cover/lab.js` + `cover/lab.css` | החתך האינטראקטיבי ("האדמה נפערת") |
 | `cover/section.js` | רצף שרטוטי החתך, נוצר מ-`tools/section/`. לא עורכים ידנית |
