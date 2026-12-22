@@ -7,7 +7,7 @@
   <title>השתתפות | המטרו ברמלה</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/planner.css?v=6">
+  <link rel="stylesheet" href="css/planner.css?v=7">
 </head>
 <body>
   <header class="site-header">
@@ -37,11 +37,21 @@
     <section id="planner">
       <div class="container">
         <h2>כלי תכנון: תוואים ותחנות</h2>
-        <p class="planner-intro">התוואים והתחנות נטענים מקובצי ה-QGIS של הפרויקט, בלי שינוי. בוחרים קו, גוררים תחנות או מוסיפים תחנה, והתוואי מתעדכן לפי התחנות. ב"עיפרון" משרטטים קטע של התוואי בצורה חופשית. נקודות הממצאים הארכיאולוגיים נפתחות בלחיצה. כשמסיימים, לוחצים "ייצוא חלופה" ופותחים את הקובץ ב-QGIS.</p>
+        <p class="planner-intro">התוואים והתחנות נטענים מקובצי ה-QGIS של הפרויקט, בלי שינוי. בוחרים קו, גוררים תחנות או מוסיפים תחנה, והתוואי מתעדכן לפי התחנות. ב"סרגל" מודדים מרחק בקו ישר ובהליכה. ב"עיפרון" משרטטים קטע של התוואי בצורה חופשית. נקודות הממצאים הארכיאולוגיים נפתחות בלחיצה. כשמסיימים, לוחצים "ייצוא חלופה" ופותחים את הקובץ ב-QGIS.</p>
         <div id="planner-status" class="note" hidden></div>
-        <p class="planner-hint" id="planner-version">גרסת הכלי: 6 · נפתח על רמלה</p>
+        <p class="planner-hint" id="planner-version">גרסת הכלי: 7 · נפתח על רמלה</p>
         <div class="planner-wrap">
           <aside class="map-panel card" id="planner-panel">
+            <div>
+              <h3>מדידה</h3>
+              <div class="btn-row planner-btns">
+                <button type="button" class="btn secondary" id="btn-ruler" aria-pressed="false">📏 סרגל</button>
+                <button type="button" class="btn secondary" id="btn-ruler-undo" disabled>ביטול נקודה</button>
+                <button type="button" class="btn secondary" id="btn-ruler-clear" disabled>ניקוי</button>
+              </div>
+              <p class="planner-hint">לוחצים על נקודה ואז על הנקודה הבאה. אפשר לגרור נקודות. לחיצה על הנקודה האחרונה מסיימת את המתיחה, ו-Esc מכבה את הסרגל. קו שחור: קו ישר. קו כחול מקווקו: הליכה לפי הדרכים ב-OpenStreetMap.</p>
+              <div id="ruler-result" aria-live="polite"></div>
+            </div>
             <div>
               <h3>שכבות וקווים</h3>
               <div id="planner-layers"></div>
@@ -96,6 +106,7 @@
   <script src="js/site.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="js/arch-common.js"></script>
-  <script src="js/planner.js?v=6"></script>
+  <script src="js/planner.js?v=7"></script>
+  <script src="js/measure.js?v=7"></script>
 </body>
 </html>
