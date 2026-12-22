@@ -12,7 +12,7 @@
   "y": -112.0,
   "width": 668.0,
   "height": 632.0,
-  "hide": "sheet",
+  "hide": "overlay",
   "note": "view down the market hall: only the near frame is to scale, the depth stays in perspective"
  },
  "minaret_elevation": {

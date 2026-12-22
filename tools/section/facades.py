@@ -6,6 +6,7 @@ import numpy as np, cv2
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 MAXW, KB = 1600, 220
+HIDE_OVERLAY = {'market_entrance_elevation'}   # the drawing stays whole; the photo shows only through the portal opening
 HIDE_RECT = {'minaret_elevation', 'st-joseph_elevation', 'industrial-hall_section'}   # the drawing stays outside the photo's rectangle
 RET = json.load(open(HERE + '/facades_retouch.json')) if os.environ.get('RETOUCH', '1') != '0' else {}
 def retouch(im, r):
@@ -42,5 +43,5 @@ for k, v in place.items():
         if os.path.getsize(fn) <= KB*1024: break
     print(name, im.size, 'q', q, os.path.getsize(fn)//1024, 'KB')
     s = v['in_sheet']
-    out[name] = {'x': s['x'], 'y': s['y'], 'width': s['width'], 'height': s['height'], 'hide': 'rect' if name in HIDE_RECT else 'sheet', 'note': v.get('note', '')}
+    out[name] = {'x': s['x'], 'y': s['y'], 'width': s['width'], 'height': s['height'], 'hide': 'overlay' if name in HIDE_OVERLAY else 'rect' if name in HIDE_RECT else 'sheet', 'note': v.get('note', '')}
 json.dump(out, open(HERE + '/facades.json', 'w'), indent=1, ensure_ascii=False)

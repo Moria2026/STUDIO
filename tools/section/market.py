@@ -44,6 +44,8 @@ for k in range(-9, 10):
     x = mx + k*1.05
     S.path(f'M{X(x)} {Y(vs)} L{X(x+5)} {Y(vs+5*1.25)} M{X(x)} {Y(vs)} L{X(x-5)} {Y(vs+5*1.25)}', W_TEX, extra='clip-path="url(#vault)"')
 S.path(S.pts(outer + inner[::-1], True), W_OUT, PAPER)
+# the photo (cover/facades, see strip.py) shows only through the portal opening: the frame, columns, roofs and sign stay drawn
+S.clip('opening', S.pts([(inner_x0, 0.05), (inner_x1, 0.05), (inner_x1, vs - beam_h), (inner_x0, vs - beam_h)], True) + ' ' + S.pts(inner + [inner[0]], True))
 # 6 sign band, resting on the two central columns
 S.rect(c0 - cw, sign0, c3 + cw, sign1)
 # 7 stalls between the columns

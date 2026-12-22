@@ -102,6 +102,9 @@ for i, (script, svg) in enumerate(ORDER):
         # outside the photo's rectangle (hide "rect": minaret top, St Joseph's sides, the hall's side walls and piers)
         gl = gp - W_CUT*1.3/2                     # the heavy ground line stays whole and is drawn over the photo's foot
         fx, fy, fw, fh = fc['x'], fc['y'], fc['width'], fc['height']
+        if fc['hide'] == 'overlay':     # the drawing stays whole; the photo shows only through the clip the drawing defines ("opening")
+            body += f'<image href="cover/facades/{svg[:-4]}.webp" x="{fx}" y="{fy}" width="{fw}" height="{fh}" preserveAspectRatio="none" clip-path="url(#{pre}opening)"/>'
+    if fc and fc['hide'] != 'overlay':
         x0, x1, ytop, ybot = vb[0], vb[0] + vb[2], vb[1], vb[1] + vb[3]
         keep = f'M{x0} {gl:.2f}H{x1}V{ybot}H{x0}Z'
         if fc['hide'] == 'rect':
