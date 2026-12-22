@@ -62,5 +62,20 @@ These notes used to sit under the panorama in the page ("מה מתועד בחת�
 - [תכנית המסגד והמאגרים](https://deadseaquake.info/pdfs/temp/ByzIsTrans.pdf#page=181)
 - [דוח חפירת בריכת הקשתות](https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=1575)
 
+### שבעת המקומות שנוספו ב-22.12.2026
+כולם משורטטים מצילומי יוצרת הפרויקט מ-27.11.2026. המידות משוערות מהתמונות ולא נמדדו.
+
+| מקום | צילום מקור | קובץ סקריפט |
+|---|---|---|
+| מוזיאון רמלה (בניין העירייה המנדטורי), חזית | PXL_20261127_074426902 (מיקום: 31.9263, 34.8756, ויקישיתוף) | `tools/section/museum.py` |
+| בניין מנדט ברחוב הרצל | PXL_20261127_071355865 | `herzl.py` |
+| מנזר סן ז׳וזף (Saint Joseph de l'Apparition), רחוב הרצל | PXL_20261127_071553589 | `joseph.py` |
+| בניין עות׳מאני עם כיפה בעיר העתיקה (לא זוהה בשמו) | PXL_20261127_073451803, 073633707 | `domed.py` |
+| בית אבן עם קשת מחודדת | PXL_20261127_075746876 | `archhouse.py` |
+| בתי אבן ישנים ליד בניין חדש | PXL_20261127_075956107 | `newold.py` |
+| אולם תעשייה הרוס (חתך לרוחב האולם) | PXL_20261127_082255703 | `hall.py` |
+
+סדר המקומות ברצף נקבע לפי מיקומי הצילום במפה של Google Photos (22.12.2026, בערב). מיקום המוזיאון מבוסס על קואורדינטות. מיקום ששת האחרים נגזר ממפת הצילומים ולא ממדידה. חזית המוזיאון משורטטת בלי חשמלית הקו החום, כי הקו החום עוד לא נכנס לחתך. עומק המטרו לא השתנה.
+
 ### Ramla Central station in the cut
 `tools/section/future.py` draws the station under the planned district, in longitudinal section: roof about 15.5 m, concourse about 23.5 m, intermediate floor about 30.5 m, rails 37.5 m, base about 40.5 m, diaphragm walls to about 48 m (levels from section 1-1 of תת״ל 101/א). The station length (120 m), its place along the street and the escalator slope are schematic.
