@@ -606,6 +606,13 @@
     showHandles();
   };
   $("#btn-undo").onclick = undo;
+  // הפעלת הסרגל (js/measure.js) מכבה את מצבי העריכה
+  document.addEventListener("planner:measure-on", () => {
+    editRoute = pencil = adding = false;
+    cancelStroke();
+    updateButtons();
+    showHandles();
+  });
   $("#follow-stations").onchange = (e) => { if (selected) { selected.follow = e.target.checked; refresh(selected); } };
   $("#btn-add").onclick = () => { adding = !adding; if (adding) pencil = false; updateButtons(); };
   $("#btn-reset-line").onclick = () => {

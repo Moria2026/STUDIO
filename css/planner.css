@@ -53,3 +53,20 @@
 .pl-find-periods { color: var(--brown); font-weight: 700; font-size: .85rem; }
 .pl-find-meta { color: var(--muted); font-size: .85rem; }
 .leaflet-popup-content { font-family: "SouthWest", system-ui, sans-serif; }
+
+/* סרגל מדידה */
+#planner-map.measuring, #planner-map.measuring .leaflet-interactive { cursor: crosshair; }
+#planner-map.measuring .leaflet-overlay-pane path,
+#planner-map.measuring .leaflet-finds-pane path,
+#planner-map.measuring .leaflet-marker-pane .leaflet-marker-icon { pointer-events: none !important; }
+#planner-map .leaflet-measure-points-pane .leaflet-marker-icon { cursor: grab; }
+.pl-ruler-point { width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 2px solid #1d1d1b; color: #1d1d1b; font: 700 13px/18px sans-serif; text-align: center; box-shadow: 0 1px 4px #0005; }
+.pl-ruler-label span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; direction: rtl; padding: 1px 7px; border-radius: 10px; background: #fff; border: 2px solid #1d1d1b; color: #1d1d1b; font-size: 12px; font-weight: 700; }
+.pl-ruler-label.walk span { border-color: #1668c7; color: #1668c7; }
+.pl-ruler-label.cursor span { transform: translate(-50%, -170%); }
+#ruler-result p { margin: 6px 0; font-size: .9rem; }
+#ruler-result .pl-ruler-total { font-size: 1.05rem; }
+#ruler-result span { display: block; }
+#ruler-result .walk { color: #1668c7; }
+#ruler-result ol { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow-y: auto; font-size: .85rem; }
+#ruler-result li { border-top: 1px solid var(--line); padding: 4px 0; }
