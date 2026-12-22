@@ -2,21 +2,6 @@
 const BROWN = "#543B2B";  // מסגרת: סמוך לגבול
 const MAGENTA = "#F037B0"; // נבחר / אמת המים
 
-// קבוצות תקופות לפי סדר כרונולוגי; צבע הנקודה נקבע לפי התקופה הקדומה ביותר בממצא
-const GROUPS = [
-  { name: "פרהיסטוריה עד הלניסטית", color: "#543B2B", periods: ["פרהיסטורית", "ברונזה וברזל", "הלניסטית"] },
-  { name: "רומית וביזנטית", color: "#B67B5B", periods: ["רומית", "ביזנטית"] },
-  { name: "אסלאמית קדומה", color: "#D4A63A", periods: ["אומיית", "עבאסית", "אסלאמית קדומה", "פאטמית"] },
-  { name: "צלבנית וממלוכית", color: "#5E7C8A", periods: ["צלבנית / איובית", "ממלוכית"] },
-  { name: "עות׳מאנית ומנדטורית", color: "#7C8B4F", periods: ["עות׳מאנית", "מנדטורית"] },
-  { name: "ללא תקופה מזוהה", color: "#8C8B87", periods: [] },
-];
-const ORDER = GROUPS.flatMap((g) => g.periods);
-function groupOf(p) {
-  const first = [...p.periods].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0];
-  return GROUPS.find((g) => g.periods.includes(first)) || GROUPS[GROUPS.length - 1];
-}
-
 const map = L.map("map").setView([31.9275, 34.8700], 14);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
@@ -31,8 +16,6 @@ const layers = {
 };
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const safeUrl = (u) => (/^https?:\/\//.test(u) ? u : "");
 
 let items = [];      // {p, marker}
 let selected = null;

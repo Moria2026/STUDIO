@@ -128,6 +128,7 @@
       ghost: L.polyline(path, { color: sys.color, weight: 3, opacity: 0.55, dashArray: "6 8", interactive: false }),
     };
     line.layer.on("click", (e) => {
+      if (pencil) return;
       if (editRoute && selected === line) { L.DomEvent.stopPropagation(e); insertVertex(line, e.latlng); } else selectLine(line);
     });
     const info = [name, props.ISACTIVE, props.UPGRAD].filter(Boolean).join(" · ");
@@ -144,7 +145,7 @@
     };
     st.marker = L.marker(latlng, { draggable: false, icon: stationIcon(line.sys.color, !extra.added && (st.props.origin === "strategic" || st.props.status === "בבניה")), zIndexOffset: 500 })
       .bindTooltip(() => [st.name, st.props.status === "נוסעים" ? "קיימת" : st.props.status || (st.props.origin === "strategic" ? "מתוכננת" : "")].filter(Boolean).join(" · "), { direction: "top", offset: [0, -8] })
-      .on("click", (e) => { L.DomEvent.stopPropagation(e); if (!adding) openPopup(st); })
+      .on("click", (e) => { L.DomEvent.stopPropagation(e); if (!adding && !pencil) openPopup(st); })
       .on("dragend", () => { st.latlng = [st.marker.getLatLng().lat, st.marker.getLatLng().lng]; refresh(line); })
       .addTo(groups[line.sys.id].stations);
     line.stations.push(st);
@@ -245,6 +246,7 @@
   function selectLine(line) {
     selected = line;
     adding = false;
+    cancelStroke();
     lines.forEach((l) => l.stations.forEach((s) => {
       const on = l === line;
       if (s.marker.dragging) on ? s.marker.dragging.enable() : s.marker.dragging.disable();
@@ -265,8 +267,16 @@
     $("#follow-stations").checked = selected ? selected.follow : true;
     $("#btn-add").classList.toggle("on", adding);
     mapEl.classList.toggle("adding", adding);
+    $("#btn-pencil").disabled = !selected;
+    $("#btn-pencil").classList.toggle("on", pencil);
+    $("#btn-pencil").setAttribute("aria-pressed", pencil);
+    $("#btn-undo").disabled = !history.length;
+    mapEl.classList.toggle("pencil", pencil);
+    map.dragging[pencil ? "disable" : "enable"]();
     $("#planner-selected").textContent = selected ? `הקו הנבחר: ${selected.sys.name} · ${selected.name}` : "בחרו קו כדי לערוך אותו.";
-    $("#planner-hint").textContent = adding
+    $("#planner-hint").textContent = pencil
+      ? "ציירו בגרירה: מתחילים על הקו ומסיימים על הקו, ורק הקטע שביניהם מוחלף. ציור מקצה הקו החוצה מאריך אותו. להזזת המפה כבו את העיפרון."
+      : adding
       ? "לחצו על המפה במקום התחנה החדשה. היא תיכנס לקו הנבחר במקום המתאים לפי הקרבה."
       : editRoute
         ? "גררו נקודה בקו כדי לעוות אותו. לחיצה על הקו מוסיפה נקודה, ולחיצה כפולה על נקודה מוחקת אותה."
@@ -274,6 +284,7 @@
   }
 
   function resetLine(line) {
+    history = history.filter((h) => h.line !== line);
     line.stations.filter((s) => s.added).forEach((s) => s.marker.remove());
     line.stations = line.stations.filter((s) => !s.added);
     line.removed.forEach((s) => { s.marker.addTo(groups[line.sys.id].stations); line.stations.push(s); });
@@ -335,6 +346,186 @@
   }
   map.on("moveend", showHandles);
   map.doubleClickZoom.disable();
+
+  // ---------- עיפרון: שרטוט חופשי של קטע בתוואי ----------
+  const SNAP_PX = 25;
+  let pencil = false;
+  let history = []; // מצב הקו לפני כל שרטוט, לביטול
+  let stroke = null; // { id, pts: [נקודות מסך], preview }
+  const pointers = new Set();
+  const px = (ll) => map.latLngToContainerPoint(ll);
+  const pxDist = (a, b) => px(a).distanceTo(px(b));
+
+  function say(text) {
+    $("#planner-hint").textContent = text;
+  }
+
+  // מחזיר את התוואי החדש ואת גבולות הקטע שהוחלף (מיקומים על התוואי הישן), או הודעת שגיאה
+  function reshape(path, draw) {
+    const end = path.length - 1;
+    const info = (pt) => {
+      const pr = project(path, pt);
+      const tip = pxDist(pt, path[0]) <= SNAP_PX ? 0 : pxDist(pt, path[end]) <= SNAP_PX ? end : null;
+      return { on: pxDist(pt, pr.pt) <= SNAP_PX, pos: pr.pos, tip };
+    };
+    let pts = draw.slice(), a = info(pts[0]), b = info(pts[pts.length - 1]);
+    if (!a.on) {
+      if (!b.on) return { error: "הציור לא נגע בקו הנבחר. התחילו או סיימו על הקו." };
+      pts.reverse();
+      [a, b] = [b, a];
+    }
+    // כאן ההתחלה על הקו
+    if (!b.on) {
+      if (a.tip === null) return { error: "כדי להאריך את הקו התחילו לצייר בקצה שלו. כדי לשנות קטע, סיימו על הקו." };
+      return a.tip === 0
+        ? { path: pts.reverse().concat(path.slice(1)), from: 0, to: 0 }
+        : { path: path.slice(0, -1).concat(pts), from: end, to: end };
+    }
+    if (a.tip !== null) a.pos = a.tip;
+    if (b.tip !== null) b.pos = b.tip;
+    if (a.pos > b.pos) { pts.reverse(); [a, b] = [b, a]; }
+    if (b.pos - a.pos < 1e-9) return { error: "נקודת ההתחלה והסיום זהות. ציירו קטע ארוך יותר." };
+    const head = slice(path, 0, a.pos), tail = slice(path, b.pos, end);
+    const out = head.concat(pts, tail).filter((p, i, all) => i === 0 || !closeEnough(p, all[i - 1]));
+    return { path: out, from: a.pos, to: b.pos };
+  }
+
+  function applyStroke(line, draw) {
+    const path = curPath(line);
+    const res = reshape(path, draw);
+    if (res.error) return say(res.error);
+    history.push({
+      line, custom: line.custom, shown: path,
+      stations: line.stations.map((s) => ({ s, latlng: s.latlng.slice(), ref: s.ref && s.ref.slice(), pos: s.pos, proj: s.proj })),
+    });
+    // תחנות על הקטע שהוחלף (כולל קצה שהוארך) עוברות לתוואי החדש
+    line.stations.forEach((s) => {
+      const pos = project(path, s.latlng).pos;
+      const inside = res.from === res.to ? false : pos > res.from && pos < res.to;
+      if (!inside) return;
+      s.latlng = project(draw, s.latlng).pt;
+      s.marker.setLatLng(s.latlng);
+    });
+    commitRoute(line, res.path);
+    updateButtons();
+  }
+
+  function undo() {
+    const h = history.pop();
+    if (!h) return;
+    h.line.custom = h.custom;
+    h.stations.forEach(({ s, latlng, ref, pos, proj }) => {
+      if (!h.line.stations.includes(s)) return; // נמחקה אחרי השרטוט
+      Object.assign(s, { latlng, ref, pos, proj });
+      s.marker.setLatLng(latlng);
+    });
+    // תחנות שנוספו אחרי השרטוט מקבלות מיקום מחדש על התוואי ששוחזר
+    h.line.stations.filter((s) => !h.stations.some((x) => x.s === s)).forEach((s) => {
+      const pr = project(base(h.line), s.latlng);
+      s.pos = pr.pos;
+      s.proj = pr.pt;
+    });
+    h.line.layer.setLatLngs(h.shown);
+    showHandles();
+    renderPanel();
+    updateButtons();
+  }
+
+  // לחיצה על קו אחר בזמן שהעיפרון פעיל בוחרת אותו
+  function tapSelect(ll) {
+    const at = [ll.lat, ll.lng];
+    const dist = (l) => pxDist(at, project(curPath(l), at).pt);
+    const near = lines.filter((l) => map.hasLayer(l.layer)).map((l) => ({ l, d: dist(l) }))
+      .filter((x) => x.d <= 10).sort((a, b) => a.d - b.d);
+    if (near.length && !near.some((x) => x.l === selected)) selectLine(near[0].l);
+  }
+
+  function cancelStroke() {
+    stroke?.preview.remove();
+    stroke = null;
+  }
+  const eventPoint = (e) => map.mouseEventToContainerPoint(e);
+
+  mapEl.addEventListener("pointerdown", (e) => {
+    pointers.add(e.pointerId);
+    if (pointers.size > 1) return cancelStroke(); // שתי אצבעות: זום, לא ציור
+    if (!pencil || !selected || e.button !== 0 || e.target.closest(".leaflet-control, .leaflet-popup")) return;
+    e.preventDefault();
+    map.closePopup();
+    mapEl.setPointerCapture(e.pointerId);
+    stroke = {
+      id: e.pointerId, pts: [eventPoint(e)],
+      preview: L.polyline([], { color: selected.sys.color, weight: 4, dashArray: "2 7", interactive: false }).addTo(map),
+    };
+  });
+  mapEl.addEventListener("pointermove", (e) => {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    const p = eventPoint(e);
+    if (p.distanceTo(stroke.pts[stroke.pts.length - 1]) < 2) return;
+    stroke.pts.push(p);
+    stroke.preview.addLatLng(map.containerPointToLatLng(p));
+  });
+  const release = (e) => {
+    pointers.delete(e.pointerId);
+    if (!stroke || e.pointerId !== stroke.id) return;
+    const pts = stroke.pts;
+    cancelStroke();
+    if (e.type === "pointercancel") return;
+    if (pts.length < 3) return tapSelect(map.containerPointToLatLng(pts[0])); // לחיצה בלי גרירה
+    const draw = L.LineUtil.simplify(pts, 1.5).map((p) => {
+      const ll = map.containerPointToLatLng(p);
+      return [ll.lat, ll.lng];
+    });
+    applyStroke(selected, draw);
+  };
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+  map.on("zoomstart", cancelStroke);
+
+  // ---------- שכבת ממצאים ארכיאולוגיים ----------
+  map.createPane("finds").style.zIndex = 450; // מעל הקווים, מתחת לתחנות
+  const findsLayer = L.layerGroup().addTo(map);
+  const findsRenderer = L.svg({ pane: "finds" });
+
+  function findDot(latlng, color, title, html) {
+    L.circleMarker(latlng, { renderer: findsRenderer, pane: "finds", radius: 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1, bubblingMouseEvents: false })
+      .bindTooltip(esc(title), { direction: "top", offset: [0, -6] })
+      .bindPopup(html, { maxWidth: 300, maxHeight: 280 })
+      .addTo(findsLayer);
+  }
+  const link = (url, label) => (safeUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${label}</a>` : "");
+  const points = (file) => fetch(file).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((g) => g.features.filter((f) => f.geometry));
+  const latLngOf = (f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]];
+
+  Promise.all([points("data/archaeology.geojson"), points("data/ramla-aqueduct.geojson")]).then(([finds, aqueduct]) => {
+    finds.forEach((f) => {
+      const p = f.properties;
+      findDot(latLngOf(f), groupOf(p).color, p.title, `<div class="pl-find">
+        <h4>${esc(p.title)}</h4>
+        ${p.periods.length ? `<p class="pl-find-periods">${p.periods.map(esc).join(" · ")}</p>` : ""}
+        ${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+        <p class="pl-find-meta">שנת חפירה: ${esc(p.year) || "לא צוין"}<br>דוח: ${esc(p.report)}${p.authors ? `<br>מחברים: ${esc(p.authors)}` : ""}${p.types.length ? `<br>סוג: ${p.types.map(esc).join(", ")}` : ""}</p>
+        ${link(p.url, "לדוח המקור")}
+      </div>`);
+    });
+    aqueduct.forEach((f) => {
+      const p = f.properties;
+      findDot(latLngOf(f), "#F037B0", p.title, `<div class="pl-find"><h4>${esc(p.title)}</h4><p>${esc(p.place)}</p><p class="pl-find-meta">${esc(p.note)}</p>${link(p.url, "למקור")}</div>`);
+    });
+  }).catch(() => {
+    $("#show-finds").disabled = true;
+    $("#show-finds").checked = false;
+    $("#finds-legend").textContent = "נתוני הממצאים לא נטענו.";
+  });
+
+  $("#finds-legend").innerHTML = GROUPS.map((g) => `<li><span class="swatch dot" style="background:${g.color}"></span>${esc(g.name)}</li>`).join("")
+    + '<li><span class="swatch dot" style="background:#F037B0"></span>אמת המים לרמלה</li>';
+  $("#show-finds").onchange = (e) => {
+    if (e.target.checked) findsLayer.addTo(map);
+    else { map.closePopup(); map.removeLayer(findsLayer); }
+    $("#finds-legend").hidden = !e.target.checked;
+  };
 
   function renderPanel() {
     const host = $("#planner-layers");
@@ -406,9 +597,24 @@
   });
   let newCount = 0;
 
-  $("#btn-edit-route").onclick = () => { editRoute = !editRoute; updateButtons(); showHandles(); };
+  $("#btn-edit-route").onclick = () => { editRoute = !editRoute; if (editRoute) pencil = adding = false; updateButtons(); showHandles(); };
+  $("#btn-pencil").onclick = () => {
+    pencil = !pencil;
+    if (pencil) { editRoute = adding = false; map.closePopup(); }
+    cancelStroke();
+    updateButtons();
+    showHandles();
+  };
+  $("#btn-undo").onclick = undo;
+  // הפעלת הסרגל (js/measure.js) מכבה את מצבי העריכה
+  document.addEventListener("planner:measure-on", () => {
+    editRoute = pencil = adding = false;
+    cancelStroke();
+    updateButtons();
+    showHandles();
+  });
   $("#follow-stations").onchange = (e) => { if (selected) { selected.follow = e.target.checked; refresh(selected); } };
-  $("#btn-add").onclick = () => { adding = !adding; updateButtons(); };
+  $("#btn-add").onclick = () => { adding = !adding; if (adding) pencil = false; updateButtons(); };
   $("#btn-reset-line").onclick = () => {
     if (selected && confirm(`לאפס את הקו "${selected.name}" למקור?`)) resetLine(selected);
   };
