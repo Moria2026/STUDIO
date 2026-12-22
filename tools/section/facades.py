@@ -47,7 +47,7 @@ for k, v in place.items():
 json.dump(out, open(HERE + '/facades.json', 'w'), indent=1, ensure_ascii=False)
 # the market has no photo of its front: a photomontage built from the market photo replaces its webp (see market_front.py)
 import subprocess
-subprocess.run(['python3', HERE + '/market_front.py', f"{src}/photos/market.png"], check=True)
+subprocess.run(['python3', HERE + ('/market_front.py' if os.environ.get('MARKET') == 'montage' else '/market_scene.py'), f"{src}/photos/market.png"], check=True)
 pl = json.load(open(HERE + '/build/market_front_place.json'))
 out['market_entrance_elevation'].update(pl, hide='sheet')
 json.dump(out, open(HERE + '/facades.json', 'w'), indent=1, ensure_ascii=False)

@@ -8,10 +8,10 @@
   "note": ""
  },
  "market_entrance_elevation": {
-  "x": 40.0,
-  "y": 97.2,
-  "width": 800.0,
-  "height": 423.0,
+  "x": 92.0,
+  "y": -112.0,
+  "width": 668.0,
+  "height": 632.0,
   "hide": "sheet",
   "note": "view down the market hall: only the near frame is to scale, the depth stays in perspective"
  },
