@@ -45,3 +45,9 @@ for k, v in place.items():
     s = v['in_sheet']
     out[name] = {'x': s['x'], 'y': s['y'], 'width': s['width'], 'height': s['height'], 'hide': 'overlay' if name in HIDE_OVERLAY else 'rect' if name in HIDE_RECT else 'sheet', 'note': v.get('note', '')}
 json.dump(out, open(HERE + '/facades.json', 'w'), indent=1, ensure_ascii=False)
+# the market has no photo of its front: a photomontage built from the market photo replaces its webp (see market_front.py)
+import subprocess
+subprocess.run(['python3', HERE + '/market_front.py', f"{src}/photos/market.png"], check=True)
+pl = json.load(open(HERE + '/build/market_front_place.json'))
+out['market_entrance_elevation'].update(pl, hide='sheet')
+json.dump(out, open(HERE + '/facades.json', 'w'), indent=1, ensure_ascii=False)
