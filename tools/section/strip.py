@@ -39,6 +39,10 @@ NAMES = ['המגדל הלבן וחצר המסגד הלבן',
          'בינוי עתידי · העיר סביב המטרו',
          'תחנת הרכבת העות׳מאנית']
 segs = []
+# Photo facades (facades.json, built by facades.py): above the ground line the drawing is replaced by Moria's rectified photo;
+# everything below the ground (pits, finds, hatching) stays. FACADE_DESAT=0..1 lowers the photo's saturation (off by default).
+FACADES = json.load(open(HERE + '/facades.json')) if os.path.exists(HERE + '/facades.json') and os.environ.get('FACADES', '1') != '0' else {}
+DESAT = float(os.environ.get('FACADE_DESAT', 0))
 GAP = 7.0 * M          # gap width in px (7 m)
 G = 520                # ground line in every sheet
 env = dict(os.environ, STRIP='1')
@@ -91,10 +95,20 @@ for i, (script, svg) in enumerate(ORDER):
     if i: parts.append(('', '\n'.join(gap(x)))); x += GAP
     else: x = g0 - vb[0] + 20      # leave the first sheet's left margin
     dx = x - g0                       # this sheet's ground starts exactly where the gap ends
+    ftop = None
+    fc = FACADES.get(svg[:-4])
+    if fc:
+        gl = gp - W_CUT*1.3/2                     # the heavy ground line stays whole; the photo stands on it
+        fh = fc['height_m']*M; fx = fc.get('sheet_x0', 60) + fc['x_m']*M
+        flt = f' style="filter:saturate({1 - DESAT:.2f})"' if DESAT else ''
+        defs += f'<clipPath id="{pre}below"><rect x="{vb[0]}" y="{gl:.2f}" width="{vb[2]}" height="{vb[1] + vb[3] - gl:.2f}"/></clipPath>'
+        body = (f'<g clip-path="url(#{pre}below)">{body}</g>'
+                f'<image href="cover/facades/{svg[:-4]}.webp" x="{fx:.2f}" y="{gl - fh:.2f}" width="{fc["width_m"]*M:.2f}" height="{fh:.2f}" preserveAspectRatio="none"{flt}/>')
+        ftop = gl - fh + dy
     parts.append((defs, f'<g transform="translate({dx:.1f} {dy:.1f})">{body}</g>'))
     left = min(left, vb[0] + dx); right = max(right, vb[0] + vb[2] + dx)
     segs.append([NAMES[i], round(g0 + dx, 1), round(g1 + dx, 1), round((G - (vb[1] + dy))/M, 1)])   # height above the street in metres, margin included
-    x = g1 + dx; top = min(top, vb[1] + dy); bot = max(bot, vb[1] + vb[3] + dy)
+    x = g1 + dx; top = min(top, vb[1] + dy, ftop if ftop is not None else top); bot = max(bot, vb[1] + vb[3] + dy)
 # a closing street so the strip loops: the last cut is followed by one more gap before the first
 parts.append(('', '\n'.join(gap(x))))
 world = [segs[0][1], x + GAP]

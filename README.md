@@ -77,5 +77,8 @@ These notes used to sit under the panorama in the page ("מה מתועד בחת�
 
 סדר המקומות ברצף נקבע לפי מיקומי הצילום במפה של Google Photos (22.12.2026, בערב). מיקום המוזיאון מבוסס על קואורדינטות. מיקום ששת האחרים נגזר ממפת הצילומים ולא ממדידה. חזית המוזיאון משורטטת בלי חשמלית הקו החום, כי הקו החום עוד לא נכנס לחתך. עומק המטרו לא השתנה.
 
+### Photo facades (branch `cut-photo-facades`, experiment)
+Where a place was drawn from one of Moria's photos, the drawing above ground can be replaced by that photo itself, rectified to a flat facade. Everything below the ground line (pits, finds, metro) is unchanged. Photos of the facades: the project creator, 27.11.2026. Pipeline: `tools/section/facades.json` (corners of the facade in the photo, size in metres) → `facades.py` (OpenCV perspective warp, optional small patches over obstacles such as a parked car) → `cover/facades/<name>.webp` → `strip.py` places it as an `<image>` on the ground line (`FACADE_DESAT=0..1` lowers saturation; `FACADES=0` builds the old drawings). The source photos are not committed (`tools/section/photos/`, from the Drive folder "תמונות רמלה"). Ramla Museum is done; the heights are taken from the photo's proportions, not from the old drawing.
+
 ### Ramla Central station in the cut
 `tools/section/future.py` draws the station under the planned district, in longitudinal section: roof about 15.5 m, concourse about 23.5 m, intermediate floor about 30.5 m, rails 37.5 m, base about 40.5 m, diaphragm walls to about 48 m (levels from section 1-1 of תת״ל 101/א). The station length (120 m), its place along the street and the escalator slope are schematic.

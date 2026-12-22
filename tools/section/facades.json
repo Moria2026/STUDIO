@@ -1,0 +1,46 @@
+{
+ "_doc": "Photo facades for the cut. corners: TL, TR, BR, BL in source-image pixels (full resolution). width_m/height_m: size of the rectified facade in metres (1 m = 40 SVG units). x_m: left edge in the sheet, in metres from the sheet's x0. inpaint: polygons (source pixels) painted over with cv2.inpaint (small obstacles). cut_bottom: fraction of the rectified height cut off at the bottom.",
+ "ramla-museum_elevation": {
+  "photo": "PXL_20261127_074426902.jpg",
+  "corners": [
+   [
+    1078,
+    822
+   ],
+   [
+    3596,
+    926
+   ],
+   [
+    3596,
+    2352
+   ],
+   [
+    1072,
+    2316
+   ]
+  ],
+  "width_m": 22.0,
+  "height_m": 12.8,
+  "x_m": 0,
+  "patch": [
+   {
+    "_doc": "parked car at the wall's foot: stone and plinth from the clean wall to its right, mirror-tiled",
+    "dest": [
+     300,
+     812,
+     568,
+     931
+    ],
+    "src": [
+     672,
+     812,
+     858,
+     931
+    ],
+    "feather": 14
+   }
+  ],
+  "_res": 0
+ }
+}
