@@ -7,7 +7,7 @@
   <title>השתתפות | המטרו ברמלה</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/planner.css?v=11">
+  <link rel="stylesheet" href="css/planner.css?v=12">
 </head>
 <body>
   <header class="site-header">
@@ -39,7 +39,7 @@
         <h2>כלי תכנון: תוואים ותחנות</h2>
         <p class="planner-intro">התוואים והתחנות נטענים מקובצי ה-QGIS של הפרויקט, בלי שינוי. בוחרים קו, גוררים תחנות או מוסיפים תחנה, והתוואי מתעדכן לפי התחנות. ב"סרגל" מודדים מרחק בקו ישר ובהליכה. ב"עיפרון" משרטטים קטע של התוואי בצורה חופשית. נקודות הממצאים הארכיאולוגיים נפתחות בלחיצה. כשמסיימים, לוחצים "ייצוא חלופה" ופותחים את הקובץ ב-QGIS.</p>
         <div id="planner-status" class="note" hidden></div>
-        <p class="planner-hint" id="planner-version">גרסת הכלי: 11 · נפתח על רמלה</p>
+        <p class="planner-hint" id="planner-version">גרסת הכלי: 12 · נפתח על רמלה</p>
         <div class="planner-wrap">
           <aside class="map-panel card" id="planner-panel">
             <div>
@@ -57,6 +57,8 @@
               <div id="planner-layers"></div>
               <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-finds" checked>ממצאים ארכיאולוגיים</label>
               <ul class="pl-legend" id="finds-legend"></ul>
+              <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-neighborhoods" disabled>שכונות</label>
+              <p class="planner-hint" id="neighborhoods-note" hidden>שמות השכונות מופיעים כשמתקרבים במפה.</p>
               <label class="planner-field pl-finds-toggle">אוכלוסייה (למ״ס)
                 <select id="census-layer" disabled>
                   <option value="">ללא</option>
@@ -121,5 +123,6 @@
   <script src="js/planner.js?v=7"></script>
   <script src="js/measure.js?v=7"></script>
   <script src="js/census.js?v=11"></script>
+  <script src="js/neighborhoods.js?v=12"></script>
 </body>
 </html>
