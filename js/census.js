@@ -17,8 +17,6 @@
       note: "אוכלוסייה מחולקת בכל שטח האזור, כולל שטחים פתוחים." },
     young_pct: { name: "בני 0–19", breaks: [27, 30, 33, 36], fmt: pct },
     old_pct: { name: "בני 65 ומעלה", breaks: [8, 11, 14, 17], fmt: pct },
-    old_difficulty_pct: { name: "בני 65+ עם קושי תפקודי", breaks: [40, 50, 60, 70], fmt: pct,
-      note: "מתקשים מאוד או לא יכולים כלל, מתוך בני 65+ באזור. כשיש מעט קשישים באזור האחוז רגיש מאוד." },
     nocar_pct: { name: "משקי בית בלי רכב", breaks: [15, 25, 33, 40], fmt: pct },
     parking_pct: { name: "משקי בית עם חניה", breaks: [35, 50, 65, 80], fmt: pct },
     rent_pct: { name: "משקי בית בשכירות", breaks: [15, 20, 28, 40], fmt: pct },

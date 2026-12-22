@@ -23,7 +23,7 @@ RAMLA = 8500
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "planning"
 # שם אצלנו -> עמודה בקובץ המפקד
 FIELDS = {
-    "pop": "pop_approx", "young_pct": "age0_19_pcnt", "old_pct": "age65_pcnt", "old_difficulty_pct": "koshi65_pcnt",
+    "pop": "pop_approx", "young_pct": "age0_19_pcnt", "old_pct": "age65_pcnt",
     "household_size": "size_avg", "nocar_pct": "Vehicle0_pcnt", "parking_pct": "Parking_pcnt", "rent_pct": "rent_pcnt",
 }
 
