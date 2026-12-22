@@ -6,17 +6,38 @@ from style import *
 # Order follows the real map, west to east (coordinates from Wikimedia Commons categories and her app's
 # excavation data; her walk on 27 Nov sets the order around the market). Approximate where noted in credits.md.
 ORDER = [('white-mosque.py', 'white-mosque_section.svg'),   # White Mosque courtyard, cisterns, White Tower, 31.9276 34.8660
-         ('pool.py', 'pool-of-arches_section.svg'),          # Pool of the Arches, 31.9317 34.8710
-         ('market.py', 'market_entrance_elevation.svg'),     # market, 31.9260 34.8748
-         ('minaret.py', 'minaret_elevation.svg'),            # her photos 07:29-07:32, by the market (approx.)
-         ('house.py', 'ottoman-house_elevation.svg'),        # her photos 07:35-07:36 (approx.)
-         ('mosque.py', 'great-mosque_elevation.svg'),        # Great Mosque, 31.9250 34.8751
-         ('gate.py', 'mosque-gate_elevation.svg'),           # beside the Great Mosque, her photo 07:40
-         ('future.py', 'future-district_elevation.svg'),     # planned district around the metro station (Ramla Central), pink
-         ('station.py', 'ottoman-station_elevation.svg')]    # rail station, east of the centre (approx.)
+         ('pool.py', 'pool-of-arches_section.svg'),   # Pool of the Arches, 31.9317 34.8710
+         ('hall.py', 'industrial-hall_section.svg'),   # ruined industrial hall, her photo 08:22 (approx.)
+         ('herzl.py', 'herzl-mandate_elevation.svg'),   # Mandate building on Herzl St, her photo 07:13 (approx., by walk order)
+         ('joseph.py', 'st-joseph_elevation.svg'),   # St Joseph de l'Apparition, her photo 07:15 (approx.)
+         ('market.py', 'market_entrance_elevation.svg'),   # market, 31.9260 34.8748
+         ('minaret.py', 'minaret_elevation.svg'),   # her photos 07:29-07:32, by the market (approx.)
+         ('house.py', 'ottoman-house_elevation.svg'),   # her photos 07:35-07:36 (approx.)
+         ('mosque.py', 'great-mosque_elevation.svg'),   # Great Mosque, 31.9250 34.8751
+         ('domed.py', 'domed-ottoman_elevation.svg'),   # domed Ottoman building, her photos 07:34-07:36 (approx.)
+         ('gate.py', 'mosque-gate_elevation.svg'),   # beside the Great Mosque, her photo 07:40
+         ('museum.py', 'ramla-museum_elevation.svg'),   # Ramla Museum, 31.92628 34.87556
+         ('newold.py', 'old-new-houses_elevation.svg'),   # old and new houses, her photo 07:59 (approx.)
+         ('archhouse.py', 'arch-house_elevation.svg'),   # stone house, her photo 07:57 (approx.)
+         ('future.py', 'future-district_elevation.svg'),   # planned district around the metro station (Ramla Central), pink
+         ('station.py', 'ottoman-station_elevation.svg')]
 # church on Balfour St left out: she keeps only significant places (Dec 21)
-NAMES = ['המגדל הלבן וחצר המסגד הלבן', 'בריכת הקשתות', 'שער השוק', 'הצריח ליד השוק', 'בית האבן העות׳מאני',
-         'המסגד הגדול', 'השער ליד המסגד הגדול', 'בינוי עתידי · העיר סביב המטרו', 'תחנת הרכבת העות׳מאנית']
+NAMES = ['המגדל הלבן וחצר המסגד הלבן',
+         'בריכת הקשתות',
+         'אולם התעשייה ההרוס',
+         'בניין המנדט ברחוב הרצל',
+         'מנזר סן ז׳וזף',
+         'שער השוק',
+         'הצריח ליד השוק',
+         'בית האבן העות׳מאני',
+         'המסגד הגדול',
+         'הבניין העות׳מאני עם הכיפה',
+         'השער ליד המסגד הגדול',
+         'מוזיאון רמלה',
+         'בתי אבן ישנים ליד בניין חדש',
+         'בית האבן עם הקשת',
+         'בינוי עתידי · העיר סביב המטרו',
+         'תחנת הרכבת העות׳מאנית']
 segs = []
 GAP = 7.0 * M          # gap width in px (7 m)
 G = 520                # ground line in every sheet
