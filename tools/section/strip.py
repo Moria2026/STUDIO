@@ -98,13 +98,20 @@ for i, (script, svg) in enumerate(ORDER):
     ftop = None
     fc = FACADES.get(svg[:-4])
     if fc:
-        gl = gp - W_CUT*1.3/2                     # the heavy ground line stays whole; the photo stands on it
-        fh = fc['height_m']*M; fx = fc.get('sheet_x0', 60) + fc['x_m']*M
+        # the photo stands exactly on the ground line; the drawing is kept only below it (hide "sheet"), or below it and
+        # outside the photo's rectangle (hide "rect": minaret top, St Joseph's sides, the hall's side walls and piers)
+        gl = gp - W_CUT*1.3/2                     # the heavy ground line stays whole and is drawn over the photo's foot
+        fx, fy, fw, fh = fc['x'], fc['y'], fc['width'], fc['height']
+        x0, x1, ytop, ybot = vb[0], vb[0] + vb[2], vb[1], vb[1] + vb[3]
+        keep = f'M{x0} {gl:.2f}H{x1}V{ybot}H{x0}Z'
+        if fc['hide'] == 'rect':
+            keep += (f'M{x0} {ytop}H{x1}V{fy}H{x0}Z M{x0} {fy}H{fx}V{gl:.2f}H{x0}Z M{fx + fw} {fy}H{x1}V{gl:.2f}H{fx + fw}Z'
+                     f'M{fx} {ytop}H{fx + fw}V{fy}H{fx}Z')
         flt = f' style="filter:saturate({1 - DESAT:.2f})"' if DESAT else ''
-        defs += f'<clipPath id="{pre}below"><rect x="{vb[0]}" y="{gl:.2f}" width="{vb[2]}" height="{vb[1] + vb[3] - gl:.2f}"/></clipPath>'
-        body = (f'<g clip-path="url(#{pre}below)">{body}</g>'
-                f'<image href="cover/facades/{svg[:-4]}.webp" x="{fx:.2f}" y="{gl - fh:.2f}" width="{fc["width_m"]*M:.2f}" height="{fh:.2f}" preserveAspectRatio="none"{flt}/>')
-        ftop = gl - fh + dy
+        defs += f'<clipPath id="{pre}below"><path d="{keep}"/></clipPath>'
+        body = (f'<image href="cover/facades/{svg[:-4]}.webp" x="{fx}" y="{fy}" width="{fw}" height="{fh}" preserveAspectRatio="none"{flt}/>'
+                f'<g clip-path="url(#{pre}below)">{body}</g>')
+        ftop = fy + dy
     parts.append((defs, f'<g transform="translate({dx:.1f} {dy:.1f})">{body}</g>'))
     left = min(left, vb[0] + dx); right = max(right, vb[0] + vb[2] + dx)
     segs.append([NAMES[i], round(g0 + dx, 1), round(g1 + dx, 1), round((G - (vb[1] + dy))/M, 1)])   # height above the street in metres, margin included
