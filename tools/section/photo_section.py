@@ -57,7 +57,7 @@ def skyline(seed, band_m, tone, alpha, w_range):
             d.append(f'M{x:.0f} {G}V{top:.0f}H{x + w:.0f}V{G}ZM{cx - 14:.0f} {top:.0f}V{t2 + 40:.0f}H{cx + 14:.0f}V{top:.0f}ZM{cx - 20:.0f} {t2 + 40:.0f}L{cx:.0f} {t2:.0f}L{cx + 20:.0f} {t2 + 40:.0f}Z')
         x += w + rnd.uniform(-30, 40)
     return f'<path d="{"".join(d)}" fill="{tone}" fill-opacity="{alpha}"/>'
-sky = '<g id="ps_skyline">' + skyline(3, (9, 17), '#d9cfc0', 0.5, (320, 760)) + skyline(8, (5, 10), '#cbbfae', 0.55, (240, 620)) + '</g>'
+sky = '<g id="ps_skyline">' + skyline(3, (9, 17), '#e6dfd3', 0.32, (320, 760)) + skyline(8, (5, 10), '#ddd5c8', 0.36, (240, 620)) + '</g>'
 rest = rest.replace('<g id="ps_photos">', '<g id="ps_photos">' + sky, 1)
 # the fillers (fillers.py) go behind the photos, at the start of the photos group
 fl = json.load(open(HERE + '/build/fillers.json')) if os.path.exists(HERE + '/build/fillers.json') else []
