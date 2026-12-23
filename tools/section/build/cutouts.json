@@ -1,0 +1,32 @@
+[
+{
+"name": "street-park",
+"file": "cover/facades/street-park.webp",
+"width_m": 47.74,
+"height_m": 16.5
+},
+{
+"name": "street-conifer",
+"file": "cover/facades/street-conifer.webp",
+"width_m": 9.8,
+"height_m": 17.0
+},
+{
+"name": "street-date-palm",
+"file": "cover/facades/street-date-palm.webp",
+"width_m": 7.51,
+"height_m": 12.0
+},
+{
+"name": "street-lamp",
+"file": "cover/facades/street-lamp.webp",
+"width_m": 3.91,
+"height_m": 9.0
+},
+{
+"name": "street-mural",
+"file": "cover/facades/street-mural.webp",
+"width_m": 7.82,
+"height_m": 4.6
+}
+]
