@@ -18,33 +18,6 @@
   "source": "071347185, 071355865"
  },
  {
-  "file": "cover/streets/herzl-n-rebuilt-81.webp",
-  "x": 125.0,
-  "w": 15.6,
-  "h": 8.3,
-  "kind": "rebuilt",
-  "label": "בית בהרצל, שחזור",
-  "source": "pieces of 071331700, 071347185, 071355865"
- },
- {
-  "file": "cover/streets/herzl-n-rebuilt-wall-w.webp",
-  "x": 156.0,
-  "w": 15.42,
-  "h": 3.3,
-  "kind": "rebuilt",
-  "label": "גדר המנזר, שחזור",
-  "source": "pieces of 071553589"
- },
- {
-  "file": "cover/streets/herzl-n-rebuilt-wall-e.webp",
-  "x": 177.84,
-  "w": 16.16,
-  "h": 3.3,
-  "kind": "rebuilt",
-  "label": "גדר המנזר, שחזור",
-  "source": "pieces of 071553589"
- },
- {
   "file": "cover/streets/herzl-n-83.webp",
   "x": 170.67,
   "w": 7.77,

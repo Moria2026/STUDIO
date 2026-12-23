@@ -1,7 +1,7 @@
 # Herzl Boulevard, north side, no. 77 to the St Joseph gate (no. 83): the pilot of the real-street section.
 # Every x below is the true position along the street, in metres from the corner of HaGdud HaIvri (OpenStreetMap footprints):
 #   no. 77: 80.9-97.3   passage   no. 79 with the barber and Candy: 101.3-118.8   lane   house 125.0-140.6   St Joseph st.   convent wall 154-195
-# Photos: Moria, 27.11.2026. The house at 125-140.6 has no photo: it is rebuilt here from pieces of its neighbours (kind "rebuilt").
+# Photos: Moria, 27.11.2026. The house at 125-140.6 and most of the convent wall have no photo, so they are not shown.
 # Usage: python herzl_north.py <folder of the PXL photos>   ->  cover/streets/herzl-n-*.webp and build/herzl_north.json
 import json, os, sys
 import numpy as np, cv2
@@ -11,7 +11,6 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 SRC = sys.argv[1]; P = 100                                           # pixels per metre
 os.makedirs(ROOT + '/cover/streets', exist_ok=True); os.makedirs(HERE + '/build', exist_ok=True)
 pic = lambda n: load(os.path.join(SRC, f'PXL_20261127_{n}.jpg'))
-rng = np.random.default_rng(4)
 parts = []
 
 def poly(shape, pts, k):
@@ -78,51 +77,7 @@ keep = poly(E.shape, [(105, 173), (775, 176), (775, 195), (802, 198), (832, 262)
 al = np.minimum(keep, alpha_from(sky_mask(E)))
 save('79', E, al, 101.3 - 105*kB/P, gB, 'photo', 'הרצל 79', '071347185, 071355865')
 
-# ---- the house at 125-140.6: rebuilt. Stone, windows, shutters and slab come from nos. 77 and 79; its width is the footprint's, its look is a guess
-def quilt(tex, w, h, n=150, ov=40):
-    """Image quilting: a larger piece of the same wall, cut along the least visible seams."""
-    out = np.zeros((h + n, w + n, 3), np.float32); tex = tex.astype(np.float32); st = n - ov
-    for y in range(0, h, st):
-        for x in range(0, w, st):
-            best = None
-            for _ in range(160):
-                ty, tx = rng.integers(0, tex.shape[0] - n), rng.integers(0, tex.shape[1] - n); p = tex[ty:ty + n, tx:tx + n]; e = 0
-                if x: e += ((out[y:y + n, x:x + ov] - p[:, :ov])**2).mean()
-                if y: e += ((out[y:y + ov, x:x + n] - p[:ov])**2).mean()
-                if best is None or e < best[0]: best = (e, p)
-            p = best[1]; w8 = np.ones((n, n), np.float32)
-            if x: w8[:, :ov] = np.minimum(w8[:, :ov], np.linspace(0, 1, ov)[None])
-            if y: w8[:ov] = np.minimum(w8[:ov], np.linspace(0, 1, ov)[:, None])
-            out[y:y + n, x:x + n] = out[y:y + n, x:x + n]*(1 - w8[..., None]) + p*w8[..., None]
-    return out[:h, :w].astype(np.uint8)
-def cut(img, k, box): x0, y0, x1, y1 = [round(v*k) for v in box]; return img[y0:y1, x0:x1].copy()
-def paste(dst, piece, x, y, w=None, h=None):
-    if w: piece = cv2.resize(piece, (round(w*P), round(h*P)), interpolation=cv2.INTER_AREA)
-    y, x = round(y*P), round(x*P); dst[y:y + piece.shape[0], x:x + piece.shape[1]] = piece
-def shade(dst, x, y, w, h, k=.55, soft=5):
-    m = np.zeros(dst.shape[:2], np.float32); cv2.rectangle(m, (round(x*P), round(y*P)), (round((x + w)*P), round((y + h)*P)), 1, -1)
-    m = cv2.GaussianBlur(m, (0, 0), soft)[..., None]; dst[:] = (dst*(1 - m*(1 - k))).astype(np.uint8)
-W, Hh = 15.6, 8.3
-stone = cut(A, kA, (392, 146, 560, 325))
-R = quilt(stone, round(W*P), round(Hh*P))
-brick = cut(A, kA, (520, 94, 735, 128)); bw = brick.shape[1]
-band = np.hstack([brick, brick[:, ::-1]]*3)[:, :R.shape[1]]; R[:band.shape[0]] = band                      # the parapet course
-cap = cut(E, kB, (640, 177, 770, 191)); cap = np.hstack([cap, cap[:, ::-1]]*8)[:, :R.shape[1]]; R[:cap.shape[0]] = cap
-win = cut(A, kA, (328, 208, 388, 298)); big = cut(A, kA, (565, 184, 688, 311)); door = cut(E, kB, (640, 215, 750, 372))
-for x in (1.0, 12.9): shade(R, x - .1, 2.2, 1.35, 1.75, .8, 7); paste(R, win, x, 2.25)
-paste(R, big, 3.6, 1.95); paste(R, big[:, ::-1], 9.7, 1.95)
-bal = cut(E, kB, (634, 352, 775, 448)); bh, bw = bal.shape[0]/P, bal.shape[1]/P
-dx = W/2 - door.shape[1]/P/2; paste(R, door, dx, 1.75)
-paste(R, bal, W/2 - bw/2, 1.75 + 137*kB/P); shade(R, W/2 - bw/2 + .1, 1.75 + 137*kB/P + bh, bw, .45, .62, 9)
-sh1 = cut(A, kA, (186, 440, 234, 629)); sh2 = cut(E, kB, (168, 498, 352, 692)); wall_y = Hh - 3.35
-for i, (x, w, s) in enumerate(((.55, 3.9, sh2), (4.95, 2.4, sh1), (7.85, 3.3, sh2[:, ::-1]), (11.65, 3.4, sh1))):
-    shade(R, x - .08, wall_y - .1, w + .16, 3.5, .7, 5); paste(R, s, x, wall_y + .1, w, 3.24)
-    box = np.full((26, round(w*P) + 24, 3), (196, 203, 206), np.float32) + rng.normal(0, 4, (26, 1, 1)) + rng.normal(0, 2, (26, round(w*P) + 24, 1)); box[-3:] *= .6; box[:2] *= 1.1
-    paste(R, np.clip(box, 0, 255).astype(np.uint8), x - .12, wall_y - .12); shade(R, x, wall_y + .14, w, .3, .55, 8)
-yy = np.linspace(1.03, .93, R.shape[0])[:, None, None]; R = np.clip(R*yy, 0, 255).astype(np.uint8)
-save('rebuilt-81', R, np.full(R.shape[:2], 255, np.uint8), 125.0, R.shape[0], 'rebuilt', 'בית בהרצל, שחזור', 'pieces of 071331700, 071347185, 071355865')
-
-# ---- the gate and wall of St Joseph (no. 83)
+# ---- the gate of St Joseph (no. 83)
 d = pic('071553589'); hG = 4.4
 Hg, size, wG = homography(d, [(322, 352), (1882, 372), (1890, 1660), (207, 1640)], hG, P, (1.3, 1.7, 1.6, .2))
 G = cv2.warpPerspective(d, Hg, size, flags=cv2.INTER_AREA); gG = round((1.7 + hG)*P); print('gate width between the outer pillar faces', round(wG, 2), 'm')
@@ -133,26 +88,6 @@ al = cv2.GaussianBlur(np.where(sky, 0, 255).astype(np.uint8), (0, 0), .7)
 valid = cv2.erode(cv2.warpPerspective(np.full(d.shape[:2], 255, np.uint8), Hg, size), np.ones((5, 5), np.uint8)); al = np.minimum(al, valid)
 XG = 174.5 - 1.3 - wG/2                                               # the gate stands before the middle of the convent building
 save('83', G, al, XG, gG, 'photo', 'מנזר סן ז׳וזף, הרצל 83', '071553589')
-# the wall on both sides of the gate: only its ends are in the photo, the rest is carried on from them (kind "rebuilt")
-F = cv2.resize(d, None, fx=.42, fy=.42, interpolation=cv2.INTER_AREA); kd = F.shape[1]/2212          # about the gate's scale
-tw, th = cut(F, kd, (1905, 1320, 2212, 1660)), cut(F, kd, (1890, 660, 2212, 1130))
-tl = cut(F, kd, (0, 760, 215, 1200))
-def wall(name, x, w):
-    n = round(w*P); hw, top = 150, 330
-    st = quilt(tw, n, hw, 90, 30); hd = quilt(th, n, top - hw + 20, 80, 34); hd2 = quilt(tl, n, top - hw + 20, 70, 30)
-    mix = cv2.GaussianBlur(rng.random((hd.shape[0], n)).astype(np.float32), (0, 0), 28); mix = np.clip((mix - np.median(mix))/mix.std()*2 + .5, 0, 1)[..., None]
-    hd = (hd*mix + hd2*(1 - mix)).astype(np.uint8)
-    hd = np.clip(hd*1.45 + 6, 0, 255).astype(np.uint8); st = np.clip(st*1.3 + 8, 0, 255).astype(np.uint8)      # the photo's wall is in shade
-    im = np.vstack([hd[:top - hw], st]); im[top - hw:top - hw + 9] = np.clip(im[top - hw:top - hw + 9]*.3 + np.array((165, 186, 196))*.7, 0, 255)
-    im[top - hw - 8:top - hw] = (im[top - hw - 8:top - hw]*.45).astype(np.uint8)
-    leaf = cv2.GaussianBlur(rng.random((top, n)).astype(np.float32), (0, 0), 4); leaf = (leaf - leaf.mean())/leaf.std()
-    line = cv2.GaussianBlur(rng.random((1, n)).astype(np.float32), (0, 0), 45, borderType=cv2.BORDER_REFLECT); line = (line - line.mean())/line.std()*22 + 48
-    a = ((np.arange(top)[:, None] + leaf*11) > line).astype(np.uint8)*255; a[top - hw:] = 255
-    _, lab = cv2.connectedComponents(a); a = np.where(lab == lab[-1, 0], 255, 0).astype(np.uint8)      # no loose leaves
-    save(name, im, cv2.GaussianBlur(a, (0, 0), .8), x, top, 'rebuilt', 'גדר המנזר, שחזור', 'pieces of 071553589')
-g0, g1 = parts[-1]['x'] + .75, parts[-1]['x'] + parts[-1]['w'] - .6
-wall('rebuilt-wall-w', 156.0, g0 - 156.0); wall('rebuilt-wall-e', g1, 194.0 - g1)
-parts.append(parts.pop(-3))                                           # the gate is drawn over the walls
 json.dump(parts, open(HERE + '/build/herzl_north.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 print('no. 77 wall', round(wA, 2), 'm; no. 79 wall', round(wB, 2), 'm')
 # a flat preview of the whole stretch
