@@ -12,7 +12,7 @@ place = json.load(open(src + '/placement.json'))
 svg = open(src + '/ramla_photo_section.svg').read()
 # 1 photos: PNG -> webp with alpha (the originals are 3-6 MB)
 for f in glob.glob(ROOT + '/cover/facades/*.webp'):
-    if not os.path.basename(f).startswith('fill-'): os.remove(f)      # fill-*.webp come from fillers.py
+    if not os.path.basename(f).startswith(('fill-', 'street-')): os.remove(f)      # fill-*.webp and street-*.webp come from fillers.py and street_cutouts.py
 os.makedirs(ROOT + '/cover/facades', exist_ok=True)
 for p in place:
     name = os.path.basename(p['file'])[:-4]
@@ -38,9 +38,28 @@ gp = float(re.search(r'data-ground="([^"]+)"', fut).group(1)); fbody = fut.split
 fdx = 21356 - 60                                  # the district starts where the junction starts; its station entrance falls beside the station photo
 head = head + f'<clipPath id="ps_fut_above"><rect x="-100" y="-3000" width="6000" height="{3000 + gp - 1.43}"/></clipPath>'
 rest = rest.replace('<g id="ps_photos">', f'<g transform="translate({fdx} {G - gp})" clip-path="url(#ps_fut_above)">{fbody}</g><g id="ps_photos">', 1)
+# a faint distant skyline behind the whole street: two bands of low houses, domes and minarets, seeded so it never repeats
+import random
+def skyline(seed, band_m, tone, alpha, w_range):
+    rnd = random.Random(seed); x = -200.0; d = []
+    while x < 30700:
+        w = rnd.uniform(*w_range); h = rnd.uniform(*band_m)*M; kind = rnd.random()
+        top = G - h
+        if kind < 0.62: d.append(f'M{x:.0f} {G}V{top:.0f}H{x + w:.0f}V{G}Z')                                   # a block
+        elif kind < 0.78: d.append(f'M{x:.0f} {G}V{top + 14:.0f}L{x + w/2:.0f} {top - 30:.0f}L{x + w:.0f} {top + 14:.0f}V{G}Z')   # pitched roof
+        elif kind < 0.90:                                                                                      # a dome on a drum
+            r = min(w, 200)/2.2; cx = x + w/2
+            d.append(f'M{x:.0f} {G}V{top:.0f}H{x + w:.0f}V{G}ZM{cx - r:.0f} {top:.0f}A{r:.0f} {r:.0f} 0 0 1 {cx + r:.0f} {top:.0f}Z')
+        else:                                                                                                  # a minaret
+            cx = x + w/2; t2 = G - rnd.uniform(18, 26)*M
+            d.append(f'M{x:.0f} {G}V{top:.0f}H{x + w:.0f}V{G}ZM{cx - 14:.0f} {top:.0f}V{t2 + 40:.0f}H{cx + 14:.0f}V{top:.0f}ZM{cx - 20:.0f} {t2 + 40:.0f}L{cx:.0f} {t2:.0f}L{cx + 20:.0f} {t2 + 40:.0f}Z')
+        x += w + rnd.uniform(-30, 40)
+    return f'<path d="{"".join(d)}" fill="{tone}" fill-opacity="{alpha}"/>'
+sky = '<g id="ps_skyline">' + skyline(3, (9, 17), '#d9cfc0', 0.5, (320, 760)) + skyline(8, (5, 10), '#cbbfae', 0.55, (240, 620)) + '</g>'
+rest = rest.replace('<g id="ps_photos">', '<g id="ps_photos">' + sky, 1)
 # the fillers (fillers.py) go behind the photos, at the start of the photos group
 fl = json.load(open(HERE + '/build/fillers.json')) if os.path.exists(HERE + '/build/fillers.json') else []
-rest = rest.replace('<g id="ps_photos">', '<g id="ps_photos">' + ''.join(f'<image class="photo" href="{o["file"]}" x="{o["x"]}" y="{o["y"]}" width="{o["width"]}" height="{o["height"]}" preserveAspectRatio="none"/>' for o in fl), 1)
+rest = rest.replace('<g id="ps_photos">' + sky, '<g id="ps_photos">' + sky + ''.join(f'<image class="photo" href="{o["file"]}" x="{o["x"]}" y="{o["y"]}" width="{o["width"]}" height="{o["height"]}" preserveAspectRatio="none"/>' for o in fl), 1)
 open(HERE + '/build/ramla_section_strip.svg', 'w').write(head + '</defs>' + rest + '</svg>')
 # 3 the places along the street (names for the page's label, ranges of the heavy ground line of every sheet)
 sheets = list(re.finditer(r'^<g transform="translate\(([-\d.]+) ([-\d.]+)\)">', rest, re.M))

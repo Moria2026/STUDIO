@@ -14,52 +14,220 @@
 "height": 240.0
 },
 {
-"file": "cover/facades/fill-tree-court0.webp",
-"x": 1420,
+"file": "cover/facades/fill-tree-1.webp",
+"x": 600,
+"y": 240.0,
+"width": 266.0,
+"height": 280.0
+},
+{
+"file": "cover/facades/fill-tree-2.webp",
+"x": 1380,
+"y": 100.0,
+"width": 336.0,
+"height": 420.0
+},
+{
+"file": "cover/facades/street-conifer.webp",
+"x": 2400,
+"y": -160.0,
+"width": 392.0,
+"height": 680.0
+},
+{
+"file": "cover/facades/street-date-palm.webp",
+"x": 3480,
+"y": 40.0,
+"width": 300.4,
+"height": 480.0
+},
+{
+"file": "cover/facades/fill-tree-3.webp",
+"x": 3780,
+"y": 160.0,
+"width": 360.0,
+"height": 360.0
+},
+{
+"file": "cover/facades/street-park.webp",
+"x": 4400,
+"y": -140.0,
+"width": 1909.6000000000001,
+"height": 660.0
+},
+{
+"file": "cover/facades/street-mural.webp",
+"x": 5620,
+"y": 336.0,
+"width": 312.8,
+"height": 184.0
+},
+{
+"file": "cover/facades/street-lamp.webp",
+"x": 7560,
+"y": 160.0,
+"width": 156.4,
+"height": 360.0
+},
+{
+"file": "cover/facades/fill-tree-4.webp",
+"x": 8480,
 "y": 180.0,
-"width": 289.0,
+"width": 306.0,
 "height": 340.0
 },
 {
-"file": "cover/facades/fill-tree-court1.webp",
-"x": 2360,
-"y": 180.0,
-"width": 289.0,
-"height": 340.0
+"file": "cover/facades/fill-wall-1.webp",
+"x": 9050,
+"y": 432.0,
+"width": 320.0,
+"height": 88.0
 },
 {
-"file": "cover/facades/fill-tree-court2.webp",
-"x": 3380,
-"y": 180.0,
-"width": 289.0,
-"height": 340.0
+"file": "cover/facades/fill-tree-5.webp",
+"x": 9260,
+"y": 280.0,
+"width": 240.0,
+"height": 240.0
 },
 {
-"file": "cover/facades/fill-pool-wall.webp",
-"x": 4420,
+"file": "cover/facades/fill-house-1.webp",
+"x": 10160,
+"y": 224.0,
+"width": 360.0,
+"height": 296.0
+},
+{
+"file": "cover/facades/fill-tree-6.webp",
+"x": 10560,
+"y": 140.0,
+"width": 296.0,
+"height": 380.0
+},
+{
+"file": "cover/facades/fill-wall-2.webp",
+"x": 11110,
+"y": 408.0,
+"width": 320.0,
+"height": 112.0
+},
+{
+"file": "cover/facades/fill-tree-7.webp",
+"x": 11480,
+"y": 240.0,
+"width": 252.0,
+"height": 280.0
+},
+{
+"file": "cover/facades/fill-tree-8.webp",
+"x": 12420,
+"y": 120.0,
+"width": 328.0,
+"height": 400.0
+},
+{
+"file": "cover/facades/fill-wall-3.webp",
+"x": 13040,
+"y": 392.0,
+"width": 280.0,
+"height": 128.0
+},
+{
+"file": "cover/facades/fill-tree-9.webp",
+"x": 13820,
+"y": 260.0,
+"width": 273.0,
+"height": 260.0
+},
+{
+"file": "cover/facades/fill-wall-4.webp",
+"x": 15380,
+"y": 384.0,
+"width": 320.0,
+"height": 136.0
+},
+{
+"file": "cover/facades/fill-tree-10.webp",
+"x": 16400,
+"y": 80.0,
+"width": 330.0,
+"height": 440.0
+},
+{
+"file": "cover/facades/fill-kiosk.webp",
+"x": 17020,
+"y": 356.0,
+"width": 280.0,
+"height": 164.0
+},
+{
+"file": "cover/facades/fill-house-2.webp",
+"x": 18320,
+"y": 224.0,
+"width": 400.0,
+"height": 296.0
+},
+{
+"file": "cover/facades/fill-tree-11.webp",
+"x": 18800,
+"y": 200.0,
+"width": 304.0,
+"height": 320.0
+},
+{
+"file": "cover/facades/fill-wall-5.webp",
+"x": 19800,
 "y": 416.0,
-"width": 1680.0,
+"width": 360.0,
 "height": 104.0
 },
 {
-"file": "cover/facades/fill-tree-pool0.webp",
-"x": 4560,
-"y": 220.0,
-"width": 255.0,
-"height": 300.0
+"file": "cover/facades/fill-tree-12.webp",
+"x": 20250,
+"y": 160.0,
+"width": 306.0,
+"height": 360.0
 },
 {
-"file": "cover/facades/fill-tree-pool1.webp",
-"x": 5180,
-"y": 180.0,
-"width": 289.0,
-"height": 340.0
+"file": "cover/facades/fill-tree-13.webp",
+"x": 21090,
+"y": 140.0,
+"width": 304.0,
+"height": 380.0
 },
 {
-"file": "cover/facades/fill-tree-pool2.webp",
-"x": 5800,
+"file": "cover/facades/fill-house-3.webp",
+"x": 26800,
+"y": 92.0,
+"width": 480.0,
+"height": 428.0
+},
+{
+"file": "cover/facades/fill-tree-14.webp",
+"x": 27330,
+"y": 200.0,
+"width": 288.0,
+"height": 320.0
+},
+{
+"file": "cover/facades/fill-wall-6.webp",
+"x": 27520,
+"y": 400.0,
+"width": 400.0,
+"height": 120.0
+},
+{
+"file": "cover/facades/fill-shops.webp",
+"x": 27860,
+"y": 224.0,
+"width": 560.0,
+"height": 296.0
+},
+{
+"file": "cover/facades/fill-tree-15.webp",
+"x": 28300,
 "y": 220.0,
-"width": 255.0,
+"width": 300.0,
 "height": 300.0
 }
 ]
