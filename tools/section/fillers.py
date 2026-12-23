@@ -66,25 +66,28 @@ def block(name, x_units, w_m, floors, shops=False):
         for k in range(1, 9): rgb[h - round(3.0*PPM) + k*round(0.3*PPM)::round(0.3*PPM)*9][:, :] *= 0.93
     rgb[:5] *= 0.82; rgb[-3:] *= 0.9
     out.append(save(name, rgb, np.full((h, w), 255, np.uint8), x_units))
-def cypress(name, x_units, h_m, w_m=1.5):
-    """A cypress: narrow pointed shape filled with the foliage cut from the museum photo."""
-    w, h = round(w_m*PPM), round(h_m*PPM); rgb = grain(tile(LEAF, w, h), 2)
-    ys, xs = np.mgrid[0:h, 0:w]; t = ys/h
-    half = (w/2)*np.clip(np.sin(np.pi*np.clip(t*1.02, 0, 1)**0.62), 0, 1)**0.75*(t > 0.0)
-    half[ys > h - 0.9*PPM] = 0
-    a = ((np.abs(xs - w/2) <= half)*255).astype(np.uint8)
-    a = np.array(Image.fromarray(a).filter(ImageFilter.GaussianBlur(0.7)))
-    tr = (np.abs(xs - w/2) < 0.08*PPM) & (ys >= h - 1.4*PPM); rgb[tr] = (70, 55, 42); a[tr] = 255
-    out.append(save(name, rgb*np.linspace(0.85, 1.0, h)[:, None, None], a, x_units))
+def cypress(name, x_units, h_m, w_m=None):
+    """A broadleaf tree in natural proportions: a trunk and a wide rounded crown (crown about 1.3 times wider than it is tall),
+    filled with the foliage cut from the museum photo and lightened a little so it reads as leaves, not a silhouette."""
+    crown_w = h_m*0.85; crown_h = h_m*0.62; trunk_h = h_m - crown_h
+    w, h = round(crown_w*PPM), round(h_m*PPM); lum = tile(LEAF, w, h).mean(axis=2, keepdims=True)/255.0
+    rgb = grain(np.array([40, 66, 38], np.float32)*(0.55 + 1.6*lum) + np.array([6, 10, 4], np.float32), 4)
+    ys, xs = np.mgrid[0:h, 0:w]
+    cx, cy = w/2, crown_h*PPM/2; rx, ry = w/2 - 1, crown_h*PPM/2 - 1
+    ang = np.arctan2((ys - cy)/ry, (xs - cx)/rx)
+    wob = 1 + 0.07*np.sin(5*ang + 1) + 0.04*np.sin(9*ang + 2)                   # a lobed edge, so the crown is not a plain ellipse
+    inside = ((xs - cx)/rx)**2 + ((ys - cy)/ry)**2 <= wob**2
+    a = (inside*255).astype(np.uint8)
+    tr = (np.abs(xs - w/2) < 0.2*PPM) & (ys >= crown_h*PPM*0.7)
+    rgb[tr & ~inside] = (78, 60, 45); a[tr] = 255
+    shade = 1 - 0.18*np.clip((ys - cy)/ry, 0, 1)[..., None]                       # the lower crown is a little darker
+    out.append(save(name, rgb*shade, np.array(Image.fromarray(a).filter(ImageFilter.GaussianBlur(0.7))), x_units))
 # the White Mosque courtyard: arcades on both sides of the tower (the tower stands at x 1802..2278)
 arcade('fill-courtyard-w', 100, 41, 6.0); arcade('fill-courtyard-e', 2340, 41, 6.0)
-for i, x in enumerate((1780, 2300)): cypress(f'fill-cyp-court{i}', x - (60 if i == 0 else 0), 11, 1.5)
-# the pool of arches: a low garden wall and cypresses
+for i, x in enumerate((1420, 2360, 3380)): cypress(f'fill-tree-court{i}', x, 8.5)
+# the pool of arches: a low garden wall and trees behind it
 arcade('fill-pool-wall', 4420, 42, 2.6, arches=False)
-for i, x in enumerate((4560, 5140, 5720, 6030)): cypress(f'fill-cyp-pool{i}', x, 8 + (i % 2)*2.5, 1.6)
-# the station junction: plain blocks and cypresses between the photo of the station (22436..24996) and the Karaite centre
-block('fill-blockA', 21450, 21, 3); cypress('fill-cyp-j0', 22230, 9)
-block('fill-blockB', 25100, 17, 4); cypress('fill-cyp-j1', 25860, 8.5)
-block('fill-blockC', 26000, 23, 2, shops=True); block('fill-blockD', 27120, 18, 5); cypress('fill-cyp-j2', 27950, 10); block('fill-blockE', 28050, 16, 3)
+for i, x in enumerate((4560, 5180, 5800)): cypress(f'fill-tree-pool{i}', x, 7.5 + (i % 2))
+# the station junction is the planned district: photo_section.py adds its pink drawing (future.py)
 json.dump(out, open(HERE + '/build/fillers.json', 'w'), indent=0)
 print(len(out), 'fillers', sum(os.path.getsize(f"{ROOT}/{o['file']}") for o in out)//1024, 'KB')

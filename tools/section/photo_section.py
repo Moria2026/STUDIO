@@ -30,6 +30,14 @@ rest = re.sub(r'<g id="walkers">.*</g>\s*</svg>\s*$', '</svg>', rest, flags=re.S
 rest = rest.replace('</svg>', '')
 head = head.replace('id="below"', 'id="ps_below"'); rest = rest.replace('url(#below)', 'url(#ps_below)').replace('<g id="photos">', '<g id="ps_photos">')
 rest = re.sub(r'<image href="photos/([^"]+)\.png"', r'<image class="photo" href="cover/facades/\1.webp"', rest)
+# the planned district around the station (future.py, in the app's metro pink): its drawing above the ground, behind the station photo
+import subprocess
+subprocess.run(['python3', HERE + '/future.py'], env=dict(os.environ, STRIP='1'), check=True, capture_output=True, cwd=HERE)
+fut = open(HERE + '/build/future-district_elevation.svg').read()
+gp = float(re.search(r'data-ground="([^"]+)"', fut).group(1)); fbody = fut.split('</defs>', 1)[1].rsplit('</svg>', 1)[0]
+fdx = 21356 - 60                                  # the district starts where the junction starts; its station entrance falls beside the station photo
+head = head + f'<clipPath id="ps_fut_above"><rect x="-100" y="-3000" width="6000" height="{3000 + gp - 1.43}"/></clipPath>'
+rest = rest.replace('<g id="ps_photos">', f'<g transform="translate({fdx} {G - gp})" clip-path="url(#ps_fut_above)">{fbody}</g><g id="ps_photos">', 1)
 # the fillers (fillers.py) go behind the photos, at the start of the photos group
 fl = json.load(open(HERE + '/build/fillers.json')) if os.path.exists(HERE + '/build/fillers.json') else []
 rest = rest.replace('<g id="ps_photos">', '<g id="ps_photos">' + ''.join(f'<image class="photo" href="{o["file"]}" x="{o["x"]}" y="{o["y"]}" width="{o["width"]}" height="{o["height"]}" preserveAspectRatio="none"/>' for o in fl), 1)
