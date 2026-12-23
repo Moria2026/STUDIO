@@ -11,7 +11,8 @@ MAXW, KB, M, G = 1600, 220, 40, 520
 place = json.load(open(src + '/placement.json'))
 svg = open(src + '/ramla_photo_section.svg').read()
 # 1 photos: PNG -> webp with alpha (the originals are 3-6 MB)
-for f in glob.glob(ROOT + '/cover/facades/*.webp'): os.remove(f)
+for f in glob.glob(ROOT + '/cover/facades/*.webp'):
+    if not os.path.basename(f).startswith('fill-'): os.remove(f)      # fill-*.webp come from fillers.py
 os.makedirs(ROOT + '/cover/facades', exist_ok=True)
 for p in place:
     name = os.path.basename(p['file'])[:-4]
@@ -29,6 +30,9 @@ rest = re.sub(r'<g id="walkers">.*</g>\s*</svg>\s*$', '</svg>', rest, flags=re.S
 rest = rest.replace('</svg>', '')
 head = head.replace('id="below"', 'id="ps_below"'); rest = rest.replace('url(#below)', 'url(#ps_below)').replace('<g id="photos">', '<g id="ps_photos">')
 rest = re.sub(r'<image href="photos/([^"]+)\.png"', r'<image class="photo" href="cover/facades/\1.webp"', rest)
+# the fillers (fillers.py) go behind the photos, at the start of the photos group
+fl = json.load(open(HERE + '/build/fillers.json')) if os.path.exists(HERE + '/build/fillers.json') else []
+rest = rest.replace('<g id="ps_photos">', '<g id="ps_photos">' + ''.join(f'<image class="photo" href="{o["file"]}" x="{o["x"]}" y="{o["y"]}" width="{o["width"]}" height="{o["height"]}" preserveAspectRatio="none"/>' for o in fl), 1)
 open(HERE + '/build/ramla_section_strip.svg', 'w').write(head + '</defs>' + rest + '</svg>')
 # 3 the places along the street (names for the page's label, ranges of the heavy ground line of every sheet)
 sheets = list(re.finditer(r'^<g transform="translate\(([-\d.]+) ([-\d.]+)\)">', rest, re.M))
