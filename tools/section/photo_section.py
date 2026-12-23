@@ -1,0 +1,54 @@
+# Builds the photo section of the cut from Moria's package (ramla_photo_section.svg + placement.json + photos/*.png):
+# every place above the ground is her rectified facade photo, placed where placement.json says, at one scale (80 px per metre
+# in the files, 40 SVG units per metre in the strip). Everything at and below the ground line is taken from her SVG unchanged.
+# Usage:  python3 photo_section.py <photo-section dir>     then:  python3 embed.py
+# Writes cover/facades/<name>.webp, build/ramla_section_strip.svg and build/strip_meta.json (what embed.py reads).
+import json, os, re, sys, glob
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+src = sys.argv[1]
+MAXW, KB, M, G = 1600, 220, 40, 520
+place = json.load(open(src + '/placement.json'))
+svg = open(src + '/ramla_photo_section.svg').read()
+# 1 photos: PNG -> webp with alpha (the originals are 3-6 MB)
+for f in glob.glob(ROOT + '/cover/facades/*.webp'): os.remove(f)
+os.makedirs(ROOT + '/cover/facades', exist_ok=True)
+for p in place:
+    name = os.path.basename(p['file'])[:-4]
+    im = Image.open(f"{src}/{p['file']}").convert('RGBA')
+    if im.width > MAXW: im = im.resize((MAXW, round(im.height*MAXW/im.width)), Image.LANCZOS)
+    fn = f'{ROOT}/cover/facades/{name}.webp'
+    for q in range(85, 30, -5):
+        im.save(fn, 'WEBP', quality=q, method=6, alpha_quality=85)
+        if os.path.getsize(fn) <= KB*1024: break
+    print(name, im.size, 'q', q, os.path.getsize(fn)//1024, 'KB')
+# 2 the strip: her SVG without the paper background and without her animated walkers (the page has its own, as on main)
+head, rest = svg.split('</defs>', 1)
+rest = re.sub(r'<rect x="0\.0" y="-700\.0"[^>]*/>', '', rest, count=1)
+rest = re.sub(r'<g id="walkers">.*</g>\s*</svg>\s*$', '</svg>', rest, flags=re.S)
+rest = rest.replace('</svg>', '')
+head = head.replace('id="below"', 'id="ps_below"'); rest = rest.replace('url(#below)', 'url(#ps_below)').replace('<g id="photos">', '<g id="ps_photos">')
+rest = re.sub(r'<image href="photos/([^"]+)\.png"', r'<image class="photo" href="cover/facades/\1.webp"', rest)
+open(HERE + '/build/ramla_section_strip.svg', 'w').write(head + '</defs>' + rest + '</svg>')
+# 3 the places along the street (names for the page's label, ranges of the heavy ground line of every sheet)
+sheets = list(re.finditer(r'^<g transform="translate\(([-\d.]+) ([-\d.]+)\)">', rest, re.M))
+names = {0: 'המגדל הלבן וחצר המסגד הלבן', 1: 'בריכת הקשתות', 2: 'כנסיית ניקודמוס', 3: 'אולם התעשייה ההרוס', 4: 'הכנסייה עם מגדל השעון',
+         5: 'בניין המנדט ברחוב הרצל', 6: 'מנזר סן ז׳וזף', 7: 'שער השוק', 8: 'הצריח ליד השוק', 9: 'בית האבן העות׳מאני', 10: 'המסגד הגדול',
+         11: 'הבניין העות׳מאני עם הכיפה', 12: 'השער ליד המסגד הגדול', 13: 'מוזיאון רמלה', 14: 'בתי אבן ישנים ליד בניין חדש',
+         15: 'בית האבן עם הקשת', 16: 'בינוי עתידי · העיר סביב המטרו', 20: 'המרכז הקראי', 21: 'תחנת הרכבת העות׳מאנית'}
+segs = []
+for i, m in enumerate(sheets):
+    if i not in names: continue
+    seg = rest[m.end(): sheets[i+1].start() if i+1 < len(sheets) else len(rest)]
+    dx = float(m.group(1))
+    gl = re.search(r'<path d="M([-\d.]+) ([-\d.]+) H([-\d.]+)"[^>]*stroke-width="2\.86[0-9]*"', seg)
+    a, b = (float(gl.group(1)) + dx, float(gl.group(3)) + dx) if gl else (None, None)
+    segs.append([names[i], a, b, None])
+# heights (m above the street) from the photo placed on each sheet; the places with no ground line of their own take the photo's range
+ph = {os.path.basename(p['file'])[:-4]: p for p in place}
+for s in segs:
+    if s[1] is None: s[0], s[1], s[2] = 'תחנת רמלה מרכז והבינוי סביבה', 21076 + 280, 28796 - 280    # the 190 m junction between the arch house and the Karaite centre
+    hs = [(G - p['y'])/M for p in place if p['x'] < s[2] and p['x'] + p['width'] > s[1]]
+    s[3] = round(max(hs), 1) if hs else 8.0
+    print(s)
+json.dump({'ground': G, 'left': 0, 'top': -700, 'M': M, 'segs': segs, 'world': [segs[0][1], segs[-1][2] + 280]}, open(HERE + '/build/strip_meta.json', 'w'), ensure_ascii=False)

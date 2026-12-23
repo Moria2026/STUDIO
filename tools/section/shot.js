@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');
 (async()=>{const [pre,...places]=process.argv.slice(2);
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:800},deviceScaleFactor:3});
- await p.goto('http://localhost:8000/cut.html');await p.waitForTimeout(1500);
+ await p.goto('http://localhost:8000/cut.html');await p.waitForTimeout(1500);if(process.env.SKY)await p.evaluate(()=>document.querySelector('#surface rect').setAttribute('fill','url(#sky)'));
  for(const pl of places){await p.evaluate(n=>{center=segMid(n);focus=center;resize();},pl);await p.waitForTimeout(800);
   await p.screenshot({path:`${pre}_${pl}.png`,clip:{x:390,y:290,width:500,height:215}});}
  // frame rate over 3 s while panning
