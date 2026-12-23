@@ -37,7 +37,7 @@ fut = open(HERE + '/build/future-district_elevation.svg').read()
 gp = float(re.search(r'data-ground="([^"]+)"', fut).group(1)); fbody = fut.split('</defs>', 1)[1].rsplit('</svg>', 1)[0]
 fdx = 21356 - 60                                  # the district starts where the junction starts; its station entrance falls beside the station photo
 head = head + f'<clipPath id="ps_fut_above"><rect x="-100" y="-3000" width="6000" height="{3000 + gp - 1.43}"/></clipPath>'
-rest = rest.replace('<g id="ps_photos">', f'<g transform="translate({fdx} {G - gp})" clip-path="url(#ps_fut_above)">{fbody}</g><g id="ps_photos">', 1)
+fut_group = f'<g transform="translate({fdx} {G - gp})" clip-path="url(#ps_fut_above)">{fbody}</g>'      # drawn above the skyline and the fillers, below the photos
 # a faint distant skyline behind the whole street: two bands of low houses, domes and minarets, seeded so it never repeats
 import random
 def skyline(seed, band_m, tone, alpha, w_range):
@@ -59,7 +59,7 @@ sky = '<g id="ps_skyline">' + skyline(3, (9, 17), '#d9cfc0', 0.5, (320, 760)) + 
 rest = rest.replace('<g id="ps_photos">', '<g id="ps_photos">' + sky, 1)
 # the fillers (fillers.py) go behind the photos, at the start of the photos group
 fl = json.load(open(HERE + '/build/fillers.json')) if os.path.exists(HERE + '/build/fillers.json') else []
-rest = rest.replace('<g id="ps_photos">' + sky, '<g id="ps_photos">' + sky + ''.join(f'<image class="photo" href="{o["file"]}" x="{o["x"]}" y="{o["y"]}" width="{o["width"]}" height="{o["height"]}" preserveAspectRatio="none"/>' for o in fl), 1)
+rest = rest.replace('<g id="ps_photos">' + sky, '<g id="ps_photos">' + sky + ''.join(f'<image class="photo" href="{o["file"]}" x="{o["x"]}" y="{o["y"]}" width="{o["width"]}" height="{o["height"]}" preserveAspectRatio="none"/>' for o in fl) + fut_group, 1)
 open(HERE + '/build/ramla_section_strip.svg', 'w').write(head + '</defs>' + rest + '</svg>')
 # 3 the places along the street (names for the page's label, ranges of the heavy ground line of every sheet)
 sheets = list(re.finditer(r'^<g transform="translate\(([-\d.]+) ([-\d.]+)\)">', rest, re.M))
