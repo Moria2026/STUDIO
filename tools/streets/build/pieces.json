@@ -1,0 +1,138 @@
+{
+ "solomon-5": {
+  "file": "cover/streets/p-solomon-5.webp",
+  "w": 11.5,
+  "h": 5.2,
+  "kind": "photo",
+  "label": "קיר אבן, שלמה המלך 5",
+  "source": "074408959"
+ },
+ "low-houses": {
+  "file": "cover/streets/p-low-houses.webp",
+  "w": 12.65,
+  "h": 4.19,
+  "kind": "photo",
+  "label": "בתים נמוכים",
+  "source": "075627427"
+ },
+ "arched-windows": {
+  "file": "cover/streets/p-arched-windows.webp",
+  "w": 10.59,
+  "h": 5.0,
+  "kind": "photo",
+  "label": "בית אבן עם חלונות מקושתים",
+  "source": "075644773.MP"
+ },
+ "stair-tower": {
+  "file": "cover/streets/p-stair-tower.webp",
+  "w": 12.75,
+  "h": 8.47,
+  "kind": "photo",
+  "label": "בית דו-קומתי עם גדר",
+  "source": "075730066"
+ },
+ "church-wall": {
+  "file": "cover/streets/p-church-wall.webp",
+  "w": 11.99,
+  "h": 5.8,
+  "kind": "photo",
+  "label": "קיר כנסייה עם חלונות מחודדים",
+  "source": "081634619"
+ },
+ "small-house": {
+  "file": "cover/streets/p-small-house.webp",
+  "w": 5.97,
+  "h": 5.54,
+  "kind": "photo",
+  "label": "בית אבן קטן",
+  "source": "083909810.MP"
+ },
+ "hashomer-20": {
+  "file": "cover/streets/p-hashomer-20.webp",
+  "w": 6.05,
+  "h": 13.07,
+  "kind": "photo",
+  "label": "בניין מגורים, השומר 20",
+  "source": "084430570"
+ },
+ "stone-building": {
+  "file": "cover/streets/p-stone-building.webp",
+  "w": 9.03,
+  "h": 10.1,
+  "kind": "photo",
+  "label": "בניין אבן",
+  "source": "091437376.MP"
+ },
+ "herzl-shops": {
+  "file": "cover/streets/p-herzl-shops.webp",
+  "w": 7.26,
+  "h": 12.26,
+  "kind": "photo",
+  "label": "בניין בהרצל",
+  "source": "074612035"
+ },
+ "yard-gate": {
+  "file": "cover/streets/p-yard-gate.webp",
+  "w": 6.4,
+  "h": 3.7,
+  "kind": "rebuilt",
+  "label": "מעבר בין הבתים, שחזור",
+  "source": "075526759"
+ },
+ "side-street": {
+  "file": "cover/streets/p-side-street.webp",
+  "w": 15.8,
+  "h": 6.22,
+  "kind": "rebuilt",
+  "label": "רחוב סן ז׳וזף, שחזור",
+  "source": "075452415"
+ },
+ "old-wall-1": {
+  "file": "cover/streets/p-old-wall-1.webp",
+  "w": 16.0,
+  "h": 2.81,
+  "kind": "rebuilt",
+  "label": "קיר אבן, שחזור",
+  "source": "074408959"
+ },
+ "old-wall-2": {
+  "file": "cover/streets/p-old-wall-2.webp",
+  "w": 13.0,
+  "h": 3.41,
+  "kind": "rebuilt",
+  "label": "קיר אבן, שחזור",
+  "source": "074408959"
+ },
+ "old-wall-3": {
+  "file": "cover/streets/p-old-wall-3.webp",
+  "w": 18.0,
+  "h": 2.58,
+  "kind": "rebuilt",
+  "label": "קיר אבן, שחזור",
+  "source": "074408959"
+ },
+ "tree-1": {
+  "file": "cover/streets/p-tree-1.webp",
+  "w": 11.14,
+  "h": 8.26,
+  "kind": "photo",
+  "label": "עצים",
+  "source": "street-park"
+ },
+ "tree-2": {
+  "file": "cover/streets/p-tree-2.webp",
+  "w": 9.34,
+  "h": 7.17,
+  "kind": "photo",
+  "label": "עצים",
+  "source": "street-park"
+ },
+ "tree-3": {
+  "file": "cover/streets/p-tree-3.webp",
+  "w": 5.02,
+  "h": 6.93,
+  "kind": "photo",
+  "label": "עצים",
+  "source": "street-park"
+ }
+}
