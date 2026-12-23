@@ -45,6 +45,8 @@ def skyline(seed, band_m, tone, alpha, w_range):
     while x < 30700:
         w = rnd.uniform(*w_range); h = rnd.uniform(*band_m)*M; kind = rnd.random()
         top = G - h
+        if x + w > fdx + 60 - 40 and x < fdx + 5460 + 40:      # none behind the planned district (it has its own drawing)
+            x += w + rnd.uniform(-30, 40); continue
         if kind < 0.62: d.append(f'M{x:.0f} {G}V{top:.0f}H{x + w:.0f}V{G}Z')                                   # a block
         elif kind < 0.78: d.append(f'M{x:.0f} {G}V{top + 14:.0f}L{x + w/2:.0f} {top - 30:.0f}L{x + w:.0f} {top + 14:.0f}V{G}Z')   # pitched roof
         elif kind < 0.90:                                                                                      # a dome on a drum
