@@ -17,8 +17,8 @@
   let current = -1;
   let busy = false; // בזמן זום לא מקבלים קלט
   let running = []; // אנימציות פעילות
-  let zooms = [], stack = null;
-  let stage, stackEl, spots, hint;
+  let zooms = [], stack = null, timeline = null;
+  let stage, stackEl, spots, hint, back;
 
   // התפריט הראשי: קישור לכל פרק, והטאב שאחרי הפרק האחרון
   const tabs = [...document.querySelectorAll(".site-nav a")];
@@ -59,6 +59,8 @@
     const at = (page) => slides.findIndex((s) => s.page === page);
     zooms = (t.zooms || []).map((z) => ({ ...z, a: at(z.from), b: at(z.to) })).filter((z) => z.a >= 0 && z.b >= 0);
 
+    if (t.timeline && at(t.timeline.page) >= 0) initTimeline(t.timeline, at);
+
     if (t.stack) {
       stack = t.stack;
       stackEl = el("div", "deck-stack", stage);
@@ -79,8 +81,12 @@
       '<button class="deck-btn" data-d="-1" aria-label="הקודם">›</button>' +
       '<span class="deck-count" dir="ltr" aria-live="polite"></span>' +
       '<button class="deck-btn" data-d="1" aria-label="הבא">‹</button>' +
-      '<span class="deck-hint" hidden></span>';
+      '<span class="deck-hint" hidden></span>' +
+      '<button class="deck-btn deck-back" hidden></button>';
     hint = hud.querySelector(".deck-hint");
+    back = hud.querySelector(".deck-back");
+    if (timeline) back.textContent = timeline.back;
+    back.addEventListener("click", () => go(timeline.a, { url: "push" }));
     hud.addEventListener("click", (e) => {
       const b = e.target.closest("[data-d]");
       if (b) step(+b.dataset.d);
@@ -91,6 +97,34 @@
     go(i >= 0 ? i : slides.findIndex((s) => s.chapter === here), { url: null, instant: true });
     deck.focus({ preventScroll: true });
     bind();
+  }
+
+  // ---------- ציר הזמן כתפריט ----------
+  // כל תקופה וכל אירוע הם זום מהציר. בלי נקודות עוגן, השקופית גדלה מתוך המקום שלה בציר.
+  function initTimeline(t, at) {
+    const a = at(t.page);
+    const poly = ([[l, y], [r, b]]) => [[l, y], [r, y], [r, b], [l, b]];
+    const grow = ([[l, y], [r, b]]) => {
+      const w = Math.min(r - l, 25) / 2, cx = (l + r) / 2, cy = (y + b) / 2;
+      return [[[cx - w, cy - w], [0, 0]], [[cx + w, cy + w], [100, 100]]];
+    };
+    timeline = { a, back: t.back, sections: [] };
+    const add = (o, b, extra) => {
+      if (b < 0) return;
+      const z = { a, b, label: o.label, hint: t.hint, anchors: o.anchors || grow(o.zone || o.rect), clip: o.clip, ...extra };
+      zooms.push(z);
+      if (o.pages) timeline.sections.push({ from: o.pages[0], to: o.pages[1], anchors: grow(o.zone || o.rect) });
+    };
+    t.periods.forEach((o) => add(o, at(o.pages[0]), { areas: [poly(o.title)], zone: poly(o.zone) }));
+    t.events.forEach((o) => add(o, at(o.to), { areas: [poly(o.rect)], cls: "is-event" }));
+  }
+
+  // הזום בין שתי שקופיות סמוכות בסיפור. חזרה לציר מתוך תקופה מכווצת את השקופית למקום שלה בציר
+  function findZoom(from, to) {
+    const z = zooms.find((z) => (z.a === from && z.b === to) || (z.b === from && z.a === to));
+    if (z || !timeline || to !== timeline.a) return z;
+    const s = timeline.sections.find((s) => slides[from].page >= s.from && slides[from].page <= s.to);
+    return s && { a: to, b: from, anchors: s.anchors };
   }
 
   // ---------- כתובת ----------
@@ -125,7 +159,7 @@
     preload(i);
     updateUI(url);
     if (prev < 0 || instant) return settle();
-    const z = !calm.matches && zooms.find((z) => (z.a === prev && z.b === i) || (z.b === prev && z.a === i));
+    const z = !calm.matches && findZoom(prev, i);
     if (z) zoom(z, z.a === prev); else fade(prev, i);
   }
 
@@ -275,6 +309,7 @@
         deck.setAttribute("aria-label", "מצגת: " + tab.textContent);
       }
     }
+    back.hidden = !timeline || s.chapter !== slides[timeline.a].chapter || current <= timeline.a;
     if (url) history[url + "State"](null, "", s.chapter + ".html#" + s.n);
     buildSpots();
   }
@@ -283,16 +318,16 @@
     const hadFocus = spots.contains(document.activeElement);
     spots.textContent = "";
     let text = "";
-    zooms.filter((z) => z.a === current).forEach((z) => {
-      const all = z.areas.flat(), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+    zooms.filter((z) => z.a === current && z.areas).forEach((z) => {
+      const all = [...z.areas, z.zone || []].flat(), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
       const l = Math.min(...xs), t = Math.min(...ys), w = Math.max(...xs) - l, h = Math.max(...ys) - t;
-      const b = el("button", "deck-spot", spots);
+      const b = el("button", "deck-spot " + (z.cls || ""), spots);
       b.type = "button";
       b.setAttribute("aria-label", z.label);
       b.title = z.label;
       place(b, [[l, t], [l + w, t + h]]);
-      const shape = (area) => `<polygon points="${area.map(([x, y]) => ((x - l) / w) * 100 + "," + ((y - t) / h) * 100).join(" ")}"/>`;
-      b.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${z.areas.map(shape).join("")}</svg>`;
+      const shape = (area, cls) => `<polygon class="${cls}" points="${area.map(([x, y]) => ((x - l) / w) * 100 + "," + ((y - t) / h) * 100).join(" ")}"/>`;
+      b.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${z.zone ? shape(z.zone, "is-zone") : ""}${z.areas.map((a) => shape(a, "")).join("")}</svg>`;
       b.addEventListener("click", () => go(z.b, { url: "push" }));
       text = z.hint;
     });

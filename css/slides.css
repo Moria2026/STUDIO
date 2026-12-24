@@ -80,6 +80,13 @@ body.deck-page .site-footer { display: none; }
 }
 .deck-spot:hover polygon,
 .deck-spot:focus-visible polygon { fill-opacity: .4; stroke-width: 4px; animation: none; }
+/* ציר הזמן: כל עמודת התקופה לחיצה, אבל מסומנת רק הכותרת. אירועים מסומנים בקו דק */
+.deck-spot polygon.is-zone { fill-opacity: 0; stroke: none; animation: none; }
+.deck-spot:hover polygon.is-zone,
+.deck-spot:focus-visible polygon.is-zone { fill-opacity: .08; }
+.deck-spot.is-event polygon { fill-opacity: 0; stroke-width: 1.5px; animation: none; }
+.deck-spot.is-event:hover polygon,
+.deck-spot.is-event:focus-visible polygon { fill-opacity: .25; stroke-width: 3px; }
 @keyframes deck-pulse { 50% { fill-opacity: .32; } }
 
 .deck-legend { pointer-events: auto; cursor: pointer; border-radius: 4px; }
@@ -108,9 +115,12 @@ body.deck-page .site-footer { display: none; }
   border-radius: 999px;
   padding: 6px 14px;
 }
-.deck-hint[hidden] { display: none; }
+.deck-hint[hidden],
+.deck-back[hidden] { display: none; }
+.deck-back { position: absolute; inset-inline-start: 16px; }
 @media (max-width: 700px) {
   .deck-hint { inset-inline: 16px; bottom: 44px; text-align: center; }
+  .deck-back { bottom: 52px; }
 }
 .deck-hud > * { pointer-events: auto; }
 .deck-count,
