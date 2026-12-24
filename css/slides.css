@@ -47,7 +47,7 @@ body.deck-page .site-footer { display: none; }
 .deck-slide.deck-clone { z-index: 3; }
 
 /* המפה שמתמלאת: שכבות באותה מסגרת */
-.deck-stack { z-index: 3; visibility: hidden; }
+.deck-stack { z-index: 3; visibility: hidden; isolation: isolate; }
 .deck-stack.is-active { visibility: visible; }
 .deck-stack img {
   inset: 0;

@@ -69,6 +69,7 @@
         img.draggable = false;
         img.dataset.src = l.src;
         img.dataset.layer = l.id;
+        if (l.blend) img.style.mixBlendMode = l.blend;
       });
     }
     spots = el("div", "deck-spots", stage);
@@ -204,8 +205,8 @@
       map = near.cloneNode();
       map.className = "deck-slide deck-clone is-active";
       map.alt = "";
-      const [[l, t], [r, b]] = z.clip || [[0, 0], [100, 100]];
-      map.style.clipPath = `inset(${t}% ${100 - r}% ${100 - b}% ${l}%)`;
+      // רק המפה עצמה גדלה, בלי הכותרת והרקע של השקופית
+      if (z.clip) map.style.clipPath = `polygon(${z.clip.map(([x, y]) => `${x}% ${y}%`).join(",")})`;
       stage.appendChild(map);
     }
     far.classList.add("is-active", "is-under");
@@ -228,10 +229,10 @@
     const appear = (a, b) => [{ opacity: 0, offset: 0 }, { opacity: 0, offset: a }, { opacity: 1, offset: b }, { opacity: 1, offset: 1 }];
     await Promise.all([
       animate(far, scales(1), opt),
-      animate(far, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.92 }, { opacity: 0, offset: 1 }], opt),
+      animate(far, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.96 }, { opacity: 0, offset: 1 }], opt),
       animate(map, scales(1 / S), opt),
       animate(map, appear(0.35, 0.6), opt),
-      animate(near, appear(0.68, 0.92), opt),
+      animate(near, appear(0.86, 1), opt),
     ]);
     far.style.transformOrigin = "";
     map.style.transformOrigin = "";
@@ -283,15 +284,15 @@
     spots.textContent = "";
     let text = "";
     zooms.filter((z) => z.a === current).forEach((z) => {
-      const xs = z.area.map((p) => p[0]), ys = z.area.map((p) => p[1]);
+      const all = z.areas.flat(), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
       const l = Math.min(...xs), t = Math.min(...ys), w = Math.max(...xs) - l, h = Math.max(...ys) - t;
       const b = el("button", "deck-spot", spots);
       b.type = "button";
       b.setAttribute("aria-label", z.label);
       b.title = z.label;
       place(b, [[l, t], [l + w, t + h]]);
-      const pts = z.area.map(([x, y]) => ((x - l) / w) * 100 + "," + ((y - t) / h) * 100).join(" ");
-      b.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}"/></svg>`;
+      const shape = (area) => `<polygon points="${area.map(([x, y]) => ((x - l) / w) * 100 + "," + ((y - t) / h) * 100).join(" ")}"/>`;
+      b.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${z.areas.map(shape).join("")}</svg>`;
       b.addEventListener("click", () => go(z.b, { url: "push" }));
       text = z.hint;
     });
