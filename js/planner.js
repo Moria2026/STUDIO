@@ -58,6 +58,7 @@
   // ---------- מצב ----------
   const lines = []; // { id, sys, name, group, orig, stations:[], layer, ... }
   const openGroups = new Set();
+  const openSystems = new Set(); // רשימות הקווים סגורות כברירת מחדל
   let selected = null;
   let adding = false;
   let seq = 0;
@@ -535,7 +536,21 @@
       const box = document.createElement("div");
       box.className = "pl-system";
       const g = groups[sys.id];
-      box.innerHTML = `<div class="pl-system-head"><label><input type="checkbox" ${map.hasLayer(g.lines) ? "checked" : ""}><span class="swatch line" style="background:${sys.color}"></span>${sys.name}</label></div>`;
+      box.innerHTML = `<div class="pl-system-head"><label><input type="checkbox" ${map.hasLayer(g.lines) ? "checked" : ""}><span class="swatch line" style="background:${sys.color}"></span>${sys.name}</label>${sl.length ? `<button type="button" class="pl-sys-toggle" aria-controls="pl-list-${sys.id}" aria-label="רשימת הקווים: ${sys.name}">${sl.length === 1 ? "קו אחד" : `${sl.length} קווים`}</button>` : ""}</div>`;
+      const list = document.createElement("div");
+      list.id = `pl-list-${sys.id}`;
+      const toggle = box.querySelector(".pl-sys-toggle");
+      if (toggle) {
+        const sync = () => {
+          list.hidden = !openSystems.has(sys.id);
+          toggle.setAttribute("aria-expanded", String(!list.hidden));
+        };
+        toggle.onclick = () => {
+          if (!openSystems.delete(sys.id)) openSystems.add(sys.id);
+          sync();
+        };
+        sync();
+      }
       box.querySelector("input").onchange = (e) => {
         [g.lines, g.stations, ...($("#show-original").checked ? [g.origLines] : [])].forEach((x) => (e.target.checked ? x.addTo(map) : map.removeLayer(x)));
       };
@@ -543,19 +558,19 @@
         const n = document.createElement("div");
         n.className = "pl-empty";
         n.textContent = sys.note;
-        box.appendChild(n);
+        list.appendChild(n);
       }
       if (!sl.length) {
         const p = document.createElement("div");
         p.className = "pl-empty";
         p.textContent = sys.error || "אין נתונים";
-        box.appendChild(p);
+        list.appendChild(p);
       }
       const byGroup = new Map();
       sl.forEach((l) => { if (!byGroup.has(l.group)) byGroup.set(l.group, []); byGroup.get(l.group).push(l); });
       const collapse = sl.length > 8;
       byGroup.forEach((members, group) => {
-        let target = box;
+        let target = list;
         if (collapse && members.length > 1) {
           const d = document.createElement("details");
           d.className = "pl-grp";
@@ -563,13 +578,13 @@
           d.open = openGroups.has(key) || members.includes(selected) || members.some(isDirty);
           d.ontoggle = () => (d.open ? openGroups.add(key) : openGroups.delete(key));
           d.innerHTML = `<summary>${group} <span class="pl-count">${members.length} קטעים</span></summary>`;
-          box.appendChild(d);
+          list.appendChild(d);
           target = d;
         } else if (members.length > 1) {
           const h = document.createElement("div");
           h.className = "pl-group";
           h.textContent = group;
-          box.appendChild(h);
+          list.appendChild(h);
         }
         members.forEach((l) => {
           const row = document.createElement("div");
@@ -580,6 +595,7 @@
           target.appendChild(row);
         });
       });
+      box.appendChild(list);
       host.appendChild(box);
     });
   }
