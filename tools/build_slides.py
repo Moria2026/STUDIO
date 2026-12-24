@@ -12,14 +12,18 @@ how it is framed. Each one is re-cut from the original at higher resolution,
 in exactly the same frame, so the slide content does not change.
 
 Usage:  pip install pymupdf pillow numpy opencv-python-headless
-        python3 tools/build_slides.py [--originals DIR]
+        python3 tools/build_slides.py [--originals DIR] [--pages 9-12]
+
+--pages rebuilds only those PDF pages, and leaves every other slide and the
+JSON files untouched. The Settling maps (pages 9-12) are also cut into
+transparent layers, in images/slides/settling/layers/.
 Needs `pdftotext` (poppler) for the alt text.
 """
 import argparse, io, json, re, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np
 import pymupdf
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / "docs" / "research-slides.pdf"
@@ -51,6 +55,91 @@ def strip_notes(doc, page):
     if n:
         doc.update_stream(xrefs[0], new)
     return n
+
+
+# Settling maps (pages 9-12): the influence-rings picture is embedded opaque and
+# hides the map below it. These are its strips, top to bottom.
+RINGS = [845, 841, 837, 842, 835, 833, 836, 834, 846]
+MAP_PAGES = (9, 10, 11, 12)
+MAP_RECT = (431.0, 126.4, 978.2, 658.3)  # PDF points
+LAYER_ZOOM = 2
+
+
+def multiply_rings(doc, page):
+    """Blend the rings over the map instead of letting them cover it."""
+    x = page.get_contents()[0]
+    data = doc.xref_stream(x)
+    gs = doc.get_new_xref()
+    doc.update_object(gs, "<</Type/ExtGState/BM/Multiply/ca 1/CA 1>>")
+    doc.xref_set_key(page.xref, "Resources/ExtGState/GSrings", f"{gs} 0 R")
+    for img in page.get_images(full=True):
+        if img[0] in RINGS:
+            draw = b"/" + img[7].encode() + b" Do"
+            assert data.count(draw) == 1, draw
+            data = data.replace(draw, b"/GSrings gs " + draw)
+    doc.update_stream(x, data)
+
+
+def tidy(mask, close, min_area, solid=False):
+    """Drop stray pixels: join gaps up to `close` px, keep big blobs only."""
+    import cv2
+    m = mask.astype(np.uint8)
+    joined = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((close, close), np.uint8))
+    _, lab, stats, _ = cv2.connectedComponentsWithStats(joined)
+    big = np.isin(lab, [i for i in range(1, len(stats)) if stats[i, cv2.CC_STAT_AREA] >= min_area])
+    if not solid:
+        return (big & mask) * np.uint8(255)
+    out = np.zeros_like(m)  # fill the holes inside the area
+    contours, _ = cv2.findContours(big.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    cv2.drawContours(out, contours, -1, 255, cv2.FILLED)
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))
+    return cv2.morphologyEx(out, cv2.MORPH_OPEN, k)
+
+
+def build_map_layers():
+    """Cut pages 9-12 into stackable layers that share one frame."""
+    doc = pymupdf.open(PDF)
+    maps = {}
+    for num in MAP_PAGES:
+        page = doc[num - 1]
+        page.clean_contents()
+        x = page.get_contents()[0]
+        data = doc.xref_stream(x)
+        for img in page.get_images(full=True):
+            if img[0] in RINGS:
+                data = data.replace(b"/" + img[7].encode() + b" Do", b"")
+        doc.update_stream(x, data)
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(LAYER_ZOOM, LAYER_ZOOM), clip=pymupdf.Rect(MAP_RECT), alpha=False)
+        maps[num] = np.frombuffer(pix.samples, np.uint8).reshape(pix.h, pix.w, 3)
+    h, w = maps[9].shape[:2]
+
+    strips = [pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.Pixmap(doc, x)) for x in RINGS]
+    ink = 255 - np.vstack([np.frombuffer(s.samples, np.uint8).reshape(s.h, s.w) for s in strips])
+    ink = np.asarray(Image.fromarray(ink).resize((w, h), Image.LANCZOS))
+
+    def changed(a, b, limit):  # pixels that page b adds on top of page a
+        return np.abs(maps[a].astype(int) - maps[b].astype(int)).max(axis=2) > limit
+
+    _, xx = np.mgrid[0:h, 0:w]
+    axes, areas = changed(10, 11, 24), changed(11, 12, 14)
+    rgb = maps[11].astype(int)
+    brown = (rgb[:, :, 0] - rgb[:, :, 2] > 12) & (rgb[:, :, 0] >= rgb[:, :, 1])
+    brown = np.asarray(Image.fromarray(brown).filter(ImageFilter.MaxFilter(5)))
+    layers = {
+        "aerial": maps[9],
+        "map": maps[10],
+        "rings": np.dstack([np.zeros((h, w, 3), np.uint8), ink]),
+        "rail": np.dstack([maps[11], tidy(axes & ~brown, 3, 6000)]),
+        "brown-line": np.dstack([maps[11], tidy(axes & brown, 13, 400)]),
+        # the two areas do not touch: old city on the west, industry on the east
+        "old-city": np.dstack([maps[12], tidy(areas & (xx < w * 0.45), 9, 20000, solid=True)]),
+        "industry": np.dstack([maps[12], tidy(areas & (xx >= w * 0.45), 9, 20000, solid=True)]),
+    }
+    outdir = ROOT / "images" / "slides" / "settling" / "layers"
+    outdir.mkdir(parents=True, exist_ok=True)
+    for name, arr in layers.items():
+        Image.fromarray(arr).save(outdir / f"{name}.webp", "WEBP", quality=90, method=6)
+    print("map layers", w, "x", h)
 
 
 def load_original(files, entry):
@@ -147,7 +236,12 @@ def to_webp(pix):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--originals", help="local folder with the original image/PDF files (kept outside the repo)")
+    ap.add_argument("--pages", help="rebuild only these PDF pages, e.g. 9-12")
     args = ap.parse_args()
+    only = None
+    if args.pages:
+        a, _, b = args.pages.partition("-")
+        only = range(int(a), int(b or a) + 1)
     doc = pymupdf.open(PDF)
     if args.originals:
         apply_originals(doc, args.originals)
@@ -156,17 +250,19 @@ def main():
         n = strip_notes(doc, page)
         if n:
             removed[page.number + 1] = n
+        if page.number + 1 in MAP_PAGES:
+            multiply_rings(doc, page)
     with tempfile.TemporaryDirectory() as td:
         clean_pdf = Path(td) / "clean.pdf"
         doc.save(clean_pdf)
         for tab, pages in TABS.items():
             outdir = ROOT / "images" / "slides" / tab
             outdir.mkdir(parents=True, exist_ok=True)
-            for old in outdir.glob("*.webp"):
+            for old in outdir.glob("*.webp") if only is None else ():
                 old.unlink()
             slides = []
             for num in pages:
-                if num in SKIP:
+                if num in SKIP or (only is not None and num not in only):
                     continue
                 page = doc[num - 1]
                 zoom = WIDTH_PX / page.rect.width
@@ -174,17 +270,23 @@ def main():
                 name = f"{num:02d}.webp"
                 data, bg = to_webp(pix)
                 (outdir / name).write_bytes(data)
+                if only is not None:
+                    continue
                 alt = subprocess.run(
                     ["pdftotext", "-f", str(num), "-l", str(num), "-layout", str(clean_pdf), "-"],
                     capture_output=True, text=True, check=True,
                 ).stdout
                 alt = " ".join(alt.replace("\u202b", "").replace("\u202c", "").replace("\u202a", "").split())
                 slides.append({"page": num, "src": f"images/slides/{tab}/{name}", "bg": bg, "alt": alt})
+            if only is not None:
+                continue
             (ROOT / "data" / "slides" / f"{tab}.json").write_text(
                 json.dumps({"tab": tab, "slides": slides}, ensure_ascii=False, indent=1) + "\n",
                 encoding="utf-8",
             )
             print(tab, len(slides), "slides")
+    if only is None or set(only) & set(MAP_PAGES):
+        build_map_layers()
     print("notes removed on pages:", removed)
 
 
