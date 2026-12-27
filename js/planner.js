@@ -528,6 +528,84 @@
     $("#finds-legend").hidden = !e.target.checked;
   };
 
+  // ---------- שכבת ניתוח סוגי ממצאים ----------
+  // כל נקודות הממצאים בחלוקה לסוגים, עם הדלקה וכיבוי לכל סוג. נקודה יכולה להיות בכמה סוגים,
+  // והיא מוצגת אם אחד הסוגים שלה דלוק. נוספו 7 מאגרים מ-Toueg et al. 2025 (עתיקות 119).
+  const TYPE_COLORS = {
+    water: "#2F6DA8", pit: "#9C8A78", kiln: "#C0502E", burial: "#5B4A6B",
+    road: "#3A3A38", channel: "#6FB1D6", building: "#D4A63A", finds: "#BDB7AC",
+  };
+  const KIND_NAMES = { cistern: "בור מים / מאגר", pool: "בריכה", well: "באר", pit: "בור ספיגה, שיקוע או אשפה" };
+  map.createPane("types").style.zIndex = 455; // מעל נקודות הממצאים, מתחת לתחנות
+  const typesLayer = L.layerGroup();
+  const typesRenderer = L.svg({ pane: "types" });
+  const typeOn = new Set();
+  let typeCats = [], typeItems = [];
+  const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} ק״מ` : `${m} מ׳`);
+
+  function typePopup(p) {
+    const cats = p.cats.map((k) => typeCats.find((c) => c.key === k)?.name).filter(Boolean);
+    const water = p.kind
+      ? `<p class="pl-find-meta">${esc(KIND_NAMES[p.kind] || "")}${p.what ? `: ${esc(p.what)}` : ""}<br>${p.depth_m ? `עומק: ${esc(p.depth_m)} מ׳` : "עומק: לא מופיע בנתונים"}${p.size ? `<br>מידות: ${esc(p.size)}` : ""}${p.depth_m && p.depth_source ? `<br>מקור המידות: ${esc(p.depth_source)}` : ""}${p.section ? `<br>${p.approx ? "במאמר" : "בדוח"} יש חתך` : ""}${p.dist_station_m != null ? `<br>מרחק מתחנת רמלה מרכז: ${fmtDist(p.dist_station_m)}` : ""}${p.approx ? `<br>מיקום משוער: ${esc(p.precision)}` : ""}</p>`
+      : "";
+    return `<div class="pl-find">
+      <h4>${esc(p.title)}</h4>
+      ${p.report ? `<p>${esc(p.report)}</p>` : ""}
+      <p class="pl-find-periods">${cats.map(esc).join(" · ")}</p>
+      ${p.periods && p.periods.length ? `<p class="pl-find-periods">${p.periods.map(esc).join(" · ")}</p>` : ""}
+      ${!p.kind && p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+      ${water}
+      ${p.year ? `<p class="pl-find-meta">שנת חפירה: ${esc(p.year)}</p>` : ""}
+      ${link(p.url, p.approx ? "למאמר המקור" : "לדוח המקור")}
+    </div>`;
+  }
+  function renderTypes() {
+    typesLayer.clearLayers();
+    typeItems.forEach((it) => {
+      const on = it.p.cats.filter((k) => typeOn.has(k));
+      if (!on.length) return;
+      const deep = it.p.depth_m >= 5;
+      L.circleMarker(it.ll, {
+        renderer: typesRenderer, pane: "types", radius: deep ? 10 : it.p.depth_m ? 8 : 6,
+        color: it.p.kind ? "#1D1D1B" : "#fff", weight: deep ? 3 : 2, dashArray: it.p.approx ? "3 3" : null,
+        fillColor: TYPE_COLORS[on[0]], fillOpacity: 0.9, bubblingMouseEvents: false,
+      }).bindTooltip(esc(it.p.title), { direction: "top", offset: [0, -6] })
+        .bindPopup(typePopup(it.p), { maxWidth: 300, maxHeight: 280 })
+        .addTo(typesLayer);
+    });
+    $("#types-count").textContent = typeOn.size ? `מוצגות ${typesLayer.getLayers().length} נקודות מתוך ${typeItems.length}` : "לא נבחר סוג. מסמנים סוג אחד או יותר.";
+  }
+  function setTypes(keys) {
+    typeOn.clear();
+    keys.forEach((k) => typeOn.add(k));
+    document.querySelectorAll("#types-legend input").forEach((box) => { box.checked = typeOn.has(box.value); });
+    renderTypes();
+  }
+  fetch("data/archaeology-types.geojson").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((g) => {
+    typeCats = g.categories;
+    typeItems = g.features.filter((f) => f.geometry).map((f) => ({ p: f.properties, ll: latLngOf(f) }));
+    $("#types-legend").innerHTML = typeCats.map((c) => {
+      const n = typeItems.filter((it) => it.p.cats.includes(c.key)).length;
+      return `<li><label><input type="checkbox" value="${esc(c.key)}" checked><span class="swatch dot" style="background:${TYPE_COLORS[c.key]}"></span>${esc(c.name)} (${n})</label></li>`;
+    }).join("");
+    document.querySelectorAll("#types-legend input").forEach((box) => {
+      box.onchange = () => { box.checked ? typeOn.add(box.value) : typeOn.delete(box.value); renderTypes(); };
+    });
+    setTypes(typeCats.map((c) => c.key));
+    $("#show-types").disabled = false;
+  }).catch(() => {
+    $("#show-types").disabled = true;
+    $("#types-note").hidden = false;
+    $("#types-note").textContent = "נתוני סוגי הממצאים לא נטענו.";
+  });
+  $("#types-all").onclick = () => setTypes(typeCats.map((c) => c.key));
+  $("#types-none").onclick = () => setTypes([]);
+  $("#show-types").onchange = (e) => {
+    if (e.target.checked) typesLayer.addTo(map);
+    else { map.closePopup(); map.removeLayer(typesLayer); }
+    $("#types-panel").hidden = !e.target.checked;
+  };
+
   function renderPanel() {
     const host = $("#planner-layers");
     host.innerHTML = "";
