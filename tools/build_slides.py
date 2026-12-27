@@ -33,12 +33,11 @@ PDF = ROOT / "docs" / "research-slides.pdf"
 # Page ranges per tab, as decided by the project owner (1-based PDF pages).
 TABS = {
     "metro": range(1, 9),
-    "settling": range(9, 19),
-    "history": range(19, 70),
+    "settling": range(9, 15),
+    "history": range(15, 82),
 }
-# Skipped pages: marked with a big turquoise X by the author, or (5) only a
-# title plus an editing note.
-SKIP = {5, 13, 16, 17, 20, 22, 45}
+# Pages of the export to leave out.
+SKIP = set()
 
 WIDTH_PX = 2732  # 2x the 1366pt page width
 
