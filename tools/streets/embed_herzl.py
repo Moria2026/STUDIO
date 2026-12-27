@@ -30,16 +30,6 @@ STREETS = [
     ('מוזיאון רמלה וקריית הממשלה', [('ramla-museum', 0), ('government', .5), ('herzl-shops', .3)]),
     ('בתי האבן הישנים', [('low-houses', 0), ('arched-windows', 0), ('stair-tower', 0), ('arch-house', 0), ('old-new-houses', .2)]),
     ('תחנת רמלה מרכז והבינוי סביבה', [('ramla-station', 0), ('space:46', 0)])]
-# Official links to the same place in Google Street View (no Google picture is kept here): lat, lng, heading, pitch.
-# Each point is the spot on the street's centre line (OpenStreetMap) nearest to the monument; the heading looks at the monument (adjusted after a look at each link).
-# A segment whose place is not documented has no link; at the market Google opens the inside of the Great Mosque, so it has none.
-VIEW = {'המגדל הלבן': (31.928052, 34.865938, 155, 20), 'רחוב השומר': (31.931477, 34.870946, 356, 0), 'רחוב בלפור': (31.928337, 34.872082, 212, 5),
-        'רחוב הרצל 77': (31.927272, 34.873212, 21, 5), 'רחוב הרצל 83': (31.926960, 34.874068, 30, 5),
-        'רחוב שלמה המלך': (31.925057, 34.875310, 291, 5), 'מוזיאון רמלה': (31.926379, 34.875675, 215, 5), 'תחנת רמלה מרכז': (31.92874, 34.87688, 72, 0)}
-assert all(any(n.startswith(k) for n, _ in STREETS) for k in VIEW)
-def view(name):
-    v = next((v for k, v in VIEW.items() if name.startswith(k)), None)
-    return v and f'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={v[0]},{v[1]}' + f'&heading={v[2]}&pitch={v[3]}'
 s, x0 = S['s'], S['x0']; U = lambda x: round((x - x0)*s, 1); at = {}; segs = []; imgs = []; x = float(x0)
 for name, row in STREETS:
     a = x; top = 0
@@ -82,7 +72,7 @@ fut = over[k:m.end()].replace(f'translate({future.group(1)} ', f'translate({floa
 sky = re.search(r'<g id="ps_skyline">.*?</g>', over, re.S).group(0)
 over = '<g id="ps_photos">' + sky + fut + ''.join(imgs) + '</g>'
 WORLD = END - x0; defs = re.sub(r'(<clipPath id="ps_below">\s*<rect[^>]*? width=")([\d.]+)"', lambda q: f'{q.group(1)}{max(float(q.group(2)), WORLD + 400):.0f}"', defs)
-S['segs'] = segs; S['views'] = {n: view(n) for n, _ in STREETS if view(n)}; S['w'] = round(WORLD*s, 3); S['start'] = U(at['mosque-gate']); d = 0
+S['segs'] = segs; S['w'] = round(WORLD*s, 3); S['start'] = U(at['mosque-gate']); d = 0
 out = L[0] + '\nconst SECTION=' + json.dumps(S, ensure_ascii=False) + ';\n' + ''.join(f'SECTION.{k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in (('defs', defs), ('body', under + over), ('css', css)))
 open(ROOT + '/cover/section.js', 'w', encoding='utf8', newline='\n').write(out)
 p = ROOT + '/cover/lab.js'; t = open(p, encoding='utf8').read()
