@@ -9,6 +9,7 @@ L = src.split('\n'); S = json.loads(L[1][len('const SECTION='):-1])
 defs, body, css = [json.loads(L[i][L[i].index('=') + 1:-1]) for i in (2, 3, 4)]
 M = 40; G = 520; GAP = 3.0                                           # units per metre; ground line; metres between two streets
 P = json.load(open(HERE + '/build/pieces.json', encoding='utf8')); P.update({'herzl-' + p['file'].split('-')[-1][:-5]: p for p in json.load(open(HERE + '/build/herzl_north.json', encoding='utf8'))})
+P['white-tower'] = json.load(open(HERE + '/build/white_tower.json', encoding='utf8'))
 i = body.index('<g id="ps_photos">'); under, over = body[:i], body[i:]
 old = {}                                                              # the photos of the old strip: name -> x, w, h, file
 for t in re.findall(r'<image\b[^>]*>', over):
@@ -17,8 +18,8 @@ for t in re.findall(r'<image\b[^>]*>', over):
 # the streets, west to east. Neighbours inside a street were photographed one after the other on the same walk.
 # (piece, metres of real opening before it); 'space' is a place with no picture: it stays open and says so
 STREETS = [
-    ('המגדל הלבן (עדיין בלי צילום)', [('space:24', 0)]),
-    ('רחוב השומר, ליד בריכת הקשתות', [('hashomer-20', 0), ('hashomer-new', .5), ('street-mural', 0), ('stone-building', .3), ('clalit', .5), ('ruin', 0)]),
+    ('המגדל הלבן', [('space:8', 0), ('white-tower', 0), ('space:7.1', 0)]),
+    ('רחוב השומר, ליד בריכת הקשתות', [('hashomer-20', 0), ('space:33', 0), ('hashomer-new', 0), ('stone-building', .3), ('clalit', .5), ('ruin', 0)]),
     ('קיר הכנסייה ואולם התעשייה ההרוס', [('church-wall', 0), ('industrial-hall', .5)]),
     ('רחוב בלפור והכנסייה האנגליקנית', [('corner-building', 0), ('anglican', 0), ('small-house', .3)]),
     ('שדרות הרצל', [('herzl-works', 0)]),
@@ -55,13 +56,14 @@ moved = []; DX = {}
 for k, gx, gy in groups:
     n = above.get(gx)
     if not n: continue
-    if n == 'mosque': nx = at['space:24'] + 480 - 2040 + gx            # the middle cistern stands in the middle of the open place
-    elif n == 'pool': nx = at['hashomer-20'] + 200 + gx - 4340
+    if n == 'mosque': nx = at['space:8'] + 480 - 2040 + gx            # the middle cistern stands in the middle of the open place
+    elif n == 'pool': nx = at['space:33'] + 40                 # the pool lies under an open yard: only its roof hatches stand above the ground
     elif n == 'herzl-79': nx = at[n] - 36
     elif n == 'herzl-83': nx = at[n] + P[n]['w']*M/2 - 410
     else: nx = gx + at[n] - old[n]
     t = re.sub(r'translate\([-\d.]+', f'translate({nx:.1f}', block(k), count=1); DX[n] = nx - gx
-    if n == 'mosque': t = f'<clipPath id="st_cistern"><rect x="{at["space:24"]:.0f}" y="0" width="{24*M}" height="3000"/></clipPath><g clip-path="url(#st_cistern)">{t}</g>'
+    if n == 'mosque': t = f'<clipPath id="st_cistern"><rect x="{at["space:8"]:.0f}" y="0" width="{24*M}" height="3000"/></clipPath><g clip-path="url(#st_cistern)">{t}</g>'
+    if n == 'pool': roof = f'<g transform="translate({nx:.1f} {gy})">' + ''.join(re.findall(r'<path class="w3" d="M[\d.]+ 114\.2 L[\d.]+ 86\.2[^>]*>', t)) + '</g>'
     moved.append(t)
 head = under[:groups[0][0]]; under = head + ''.join(moved) + '</g>'*(head.count('<g') - head.count('</g>'))
 future = re.search(r'<g transform="translate\(([\d.]+) ([-\d.]+)\)" clip-path="url\(#ps_fut_above\)"', over); k = future.start(); d = 0
@@ -70,9 +72,9 @@ for m in re.compile(r'<g\b|</g>').finditer(over, k):
     if d == 0: break
 fut = over[k:m.end()].replace(f'translate({future.group(1)} ', f'translate({float(future.group(1)) + DX["ramla-station"]:.1f} ', 1)
 sky = re.search(r'<g id="ps_skyline">.*?</g>', over, re.S).group(0)
-over = '<g id="ps_photos">' + sky + fut + ''.join(imgs) + '</g>'
+over = '<g id="ps_photos">' + sky + fut + ''.join(imgs) + roof + '</g>'
 WORLD = END - x0; defs = re.sub(r'(<clipPath id="ps_below">\s*<rect[^>]*? width=")([\d.]+)"', lambda q: f'{q.group(1)}{max(float(q.group(2)), WORLD + 400):.0f}"', defs)
-S['segs'] = segs; S['w'] = round(WORLD*s, 3); S['start'] = U(at['mosque-gate']); d = 0
+S['segs'] = segs; S['credits'] = {'המגדל הלבן': ['צילום: Deror_avi, ויקישיתוף, CC BY-SA 3.0 (יושר לחזית)', 'https://commons.wikimedia.org/wiki/File:HaMigdal_HaLavan_(The_White_Tower),_Ramla_IMG_5224.JPG']}; S['w'] = round(WORLD*s, 3); S['start'] = U(at['mosque-gate']); d = 0
 out = L[0] + '\nconst SECTION=' + json.dumps(S, ensure_ascii=False) + ';\n' + ''.join(f'SECTION.{k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in (('defs', defs), ('body', under + over), ('css', css)))
 open(ROOT + '/cover/section.js', 'w', encoding='utf8', newline='\n').write(out)
 p = ROOT + '/cover/lab.js'; t = open(p, encoding='utf8').read()
