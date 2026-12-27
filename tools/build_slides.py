@@ -36,8 +36,8 @@ TABS = {
     "settling": range(9, 15),
     "history": range(15, 82),
 }
-# Skipped pages: empty in the 26.12.2026 export.
-SKIP = {44, 51}
+# Pages of the export to leave out.
+SKIP = set()
 
 WIDTH_PX = 2732  # 2x the 1366pt page width
 
