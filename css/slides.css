@@ -56,21 +56,6 @@ body.deck-page .site-footer { display: none; }
 .deck-btn { cursor: pointer; min-width: 36px; }
 .deck-btn:hover, .deck-btn:focus-visible { background: rgba(0, 0, 0, .8); }
 .deck-btn[disabled] { opacity: .3; cursor: default; }
-.deck-bar {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(0, 0, 0, .12);
-}
-.deck-bar > i {
-  display: block;
-  height: 100%;
-  width: 0;
-  margin-inline-start: 0;
-  background: var(--metro, #F037B0);
-  transition: width .3s ease;
-}
 @media (prefers-reduced-motion: reduce) {
-  .deck-slide, .deck, .deck-bar > i { transition: none; }
+  .deck-slide, .deck { transition: none; }
 }

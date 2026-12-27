@@ -7,7 +7,7 @@
   <title>השתתפות | המטרו ברמלה</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/planner.css?v=14">
+  <link rel="stylesheet" href="css/planner.css?v=15">
 </head>
 <body>
   <header class="site-header">
@@ -39,7 +39,7 @@
         <h2>כלי תכנון: תוואים ותחנות</h2>
         <p class="planner-intro">התוואים והתחנות נטענים מקובצי ה-QGIS של הפרויקט, בלי שינוי. בוחרים קו, גוררים תחנות או מוסיפים תחנה, והתוואי מתעדכן לפי התחנות. ב"סרגל" מודדים מרחק בקו ישר ובהליכה. ב"עיפרון" משרטטים קטע של התוואי בצורה חופשית. הממצאים הארכיאולוגיים, המבנים המונומנטליים ומתחמי ההתחדשות העירונית נפתחים בלחיצה. כשמסיימים, לוחצים "ייצוא חלופה" ופותחים את הקובץ ב-QGIS.</p>
         <div id="planner-status" class="note" hidden></div>
-        <p class="planner-hint" id="planner-version">גרסת הכלי: 14 · נפתח על רמלה</p>
+        <p class="planner-hint" id="planner-version">גרסת הכלי: 15 · נפתח על רמלה</p>
         <div class="planner-wrap">
           <aside class="map-panel card" id="planner-panel">
             <div>
@@ -57,6 +57,17 @@
               <div id="planner-layers"></div>
               <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-finds" checked>ממצאים ארכיאולוגיים</label>
               <ul class="pl-legend" id="finds-legend"></ul>
+              <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-types" disabled>ניתוח סוגי ממצאים</label>
+              <div id="types-panel" hidden>
+                <div class="btn-row pl-types-btns">
+                  <button type="button" class="btn secondary" id="types-all">בחירת הכול</button>
+                  <button type="button" class="btn secondary" id="types-none">ניקוי</button>
+                </div>
+                <ul class="pl-legend pl-types" id="types-legend"></ul>
+                <p class="planner-hint" id="types-count"></p>
+                <p class="planner-hint">השכבה נפתחת עם כל הסוגים. מורידים סימון כדי להסתיר סוג, או לוחצים "ניקוי" ומסמנים רק את הסוגים שרוצים לראות. נקודה יכולה להיות בכמה סוגים, למשל בור מים ליד קירות. היא מוצגת אם אחד הסוגים שלה דלוק, בצבע של הסוג הראשון ברשימה. מסגרת שחורה: בור מים, בריכה או בור. נקודה גדולה: עומק 5 מ׳ ומעלה. מסגרת מקווקוות: מיקום משוער. בחפירות שבנתונים לא נמצאה באר.</p>
+              </div>
+              <p class="planner-hint" id="types-note" hidden></p>
               <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-neighborhoods" disabled>שכונות</label>
               <p class="planner-hint" id="neighborhoods-note" hidden>שמות השכונות מופיעים כשמתקרבים במפה.</p>
               <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-monuments" disabled>מבנים מונומנטליים</label>
@@ -126,7 +137,7 @@
   <script src="js/site.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="js/arch-common.js"></script>
-  <script src="js/planner.js?v=7"></script>
+  <script src="js/planner.js?v=15"></script>
   <script src="js/measure.js?v=7"></script>
   <script src="js/census.js?v=11"></script>
   <script src="js/neighborhoods.js?v=12"></script>

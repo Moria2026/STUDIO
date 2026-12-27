@@ -11,11 +11,17 @@ under DIR, which stays outside the repo) each embedded picture came from and
 how it is framed. Each one is re-cut from the original at higher resolution,
 in exactly the same frame, so the slide content does not change.
 
+Preferred: --pdf FILE, a full-quality export (300 ppi, transparency kept) of the
+InDesign file made for the app. The file stays outside the repo; docs/ holds a
+reduced copy of it. --originals only works with the older low-resolution PDF
+that source-map.json was made for.
+
 Usage:  pip install pymupdf pillow numpy opencv-python-headless
-        python3 tools/build_slides.py [--originals DIR]
-Needs `pdftotext` (poppler) for the alt text.
+        python3 tools/build_slides.py [--pdf FILE | --originals DIR] [--alt FILE]
+Needs `pdftotext` (poppler) for the alt text of pages not covered by --alt.
 """
-import argparse, io, json, re, subprocess, sys, tempfile
+import argparse, hashlib, io, json, re, subprocess, sys, tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 import pymupdf
@@ -35,6 +41,9 @@ TABS = {
 SKIP = {5, 13, 16, 17, 20, 22, 45}
 
 WIDTH_PX = 2732  # 2x the 1366pt page width
+
+# The only PDF whose picture ids match tools/source-map.json.
+ORIGINALS_PDF_SHA256 = "3a5055928549f06675cc0a3493d4f889aa98398369fcbf497ea1fff481477fd7"
 
 # Editing notes: turquoise fill, then the note text, then a black outline.
 NOTE_RE = re.compile(rb"\.17 \.81 \.746 scn.*? ET (/CS\d+ CS 0 0 0 SCN 4 M )?[-\d. ]+ re S ", re.S)
@@ -144,21 +153,40 @@ def to_webp(pix):
     return out.getvalue(), edge_color(img)
 
 
+def render(job):
+    pdf, num = job
+    with pymupdf.open(pdf) as doc:
+        page = doc[num - 1]
+        zoom = WIDTH_PX / page.rect.width
+        return to_webp(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--originals", help="local folder with the original image/PDF files (kept outside the repo)")
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--pdf", help="full-quality PDF export to render instead of docs/research-slides.pdf")
+    src.add_argument("--originals", help="local folder with the original image/PDF files (kept outside the repo)")
+    ap.add_argument("--alt", help='JSON {"page": "text"} taken from the InDesign text frames, used as alt text '
+                    "(pdftotext would also pick up the lettering inside placed drawings)")
     args = ap.parse_args()
-    doc = pymupdf.open(PDF)
+    alts = json.loads(Path(args.alt).read_text(encoding="utf-8-sig")) if args.alt else {}
+    if args.originals and hashlib.sha256(PDF.read_bytes()).hexdigest() != ORIGINALS_PDF_SHA256:
+        sys.exit("--originals does not fit the current docs/research-slides.pdf; use --pdf")
+    doc = pymupdf.open(args.pdf or PDF)
     if args.originals:
         apply_originals(doc, args.originals)
     removed = {}
-    for page in doc:
+    # In a --pdf export the notes are already hidden in the InDesign file.
+    for page in [] if args.pdf else doc:
         n = strip_notes(doc, page)
         if n:
             removed[page.number + 1] = n
     with tempfile.TemporaryDirectory() as td:
         clean_pdf = Path(td) / "clean.pdf"
         doc.save(clean_pdf)
+        nums = [n for pages in TABS.values() for n in pages if n not in SKIP]
+        with ProcessPoolExecutor(max_workers=4) as pool:
+            images = dict(zip(nums, pool.map(render, [(str(clean_pdf), n) for n in nums])))
         for tab, pages in TABS.items():
             outdir = ROOT / "images" / "slides" / tab
             outdir.mkdir(parents=True, exist_ok=True)
@@ -168,21 +196,22 @@ def main():
             for num in pages:
                 if num in SKIP:
                     continue
-                page = doc[num - 1]
-                zoom = WIDTH_PX / page.rect.width
-                pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
                 name = f"{num:02d}.webp"
-                data, bg = to_webp(pix)
+                data, bg = images[num]
                 (outdir / name).write_bytes(data)
-                alt = subprocess.run(
-                    ["pdftotext", "-f", str(num), "-l", str(num), "-layout", str(clean_pdf), "-"],
-                    capture_output=True, text=True, check=True,
-                ).stdout
-                alt = " ".join(alt.replace("\u202b", "").replace("\u202c", "").replace("\u202a", "").split())
+                if str(num) in alts:
+                    alt = alts[str(num)]
+                else:
+                    alt = subprocess.run(
+                        ["pdftotext", "-f", str(num), "-l", str(num), "-layout", str(clean_pdf), "-"],
+                        capture_output=True, encoding="utf-8", check=True,
+                    ).stdout
+                    alt = " ".join(alt.replace("\u202b", "").replace("\u202c", "").replace("\u202a", "").split())
                 slides.append({"page": num, "src": f"images/slides/{tab}/{name}", "bg": bg, "alt": alt})
             (ROOT / "data" / "slides" / f"{tab}.json").write_text(
                 json.dumps({"tab": tab, "slides": slides}, ensure_ascii=False, indent=1) + "\n",
                 encoding="utf-8",
+                newline="\n",
             )
             print(tab, len(slides), "slides")
     print("notes removed on pages:", removed)

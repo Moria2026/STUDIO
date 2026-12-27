@@ -8,6 +8,11 @@
   const slides = [];
   let current = 0;
 
+  // הטאב הבא נקבע לפי סדר התפריט הראשי
+  const tabs = [...document.querySelectorAll(".site-nav a")];
+  const here = tabs.findIndex((a) => a.getAttribute("aria-current") === "page");
+  const nextTab = here >= 0 ? tabs[here + 1] : undefined;
+
   fetch(deck.dataset.slides)
     .then((r) => r.json())
     .then((data) => init(data.slides))
@@ -33,10 +38,6 @@
       '<span class="deck-count" dir="ltr" aria-live="polite"></span>' +
       '<button class="deck-btn" data-d="1" aria-label="שקופית הבאה">‹</button>';
     deck.appendChild(hud);
-    const bar = document.createElement("div");
-    bar.className = "deck-bar";
-    bar.innerHTML = "<i></i>";
-    deck.appendChild(bar);
 
     hud.addEventListener("click", (e) => {
       const b = e.target.closest("[data-d]");
@@ -62,13 +63,22 @@
     current = i;
     deck.style.backgroundColor = slides[i].dataset.bg;
     deck.querySelector(".deck-count").textContent = i + 1 + " / " + slides.length;
-    deck.querySelector(".deck-bar i").style.width = ((i + 1) / slides.length) * 100 + "%";
-    deck.querySelector('[data-d="1"]').disabled = i === slides.length - 1;
+    const last = i === slides.length - 1;
+    const nextBtn = deck.querySelector('[data-d="1"]');
+    nextBtn.disabled = last && !nextTab;
+    nextBtn.setAttribute("aria-label", last && nextTab ? "לטאב הבא: " + nextTab.textContent : "שקופית הבאה");
     deck.querySelector('[data-d="-1"]').disabled = i === 0;
     if (!noHash) history.replaceState(null, "", "#" + (i + 1));
   }
 
-  function step(d) { show(current + d); }
+  // בשקופית האחרונה, צעד נוסף קדימה עובר לטאב הבא בתפריט
+  function step(d) {
+    if (d > 0 && current === slides.length - 1) {
+      if (nextTab) location.href = nextTab.href;
+      return;
+    }
+    show(current + d);
+  }
 
   function bind() {
     // מקלדת
@@ -78,13 +88,19 @@
         ArrowLeft: 1, ArrowDown: 1, PageDown: 1, " ": 1,
         ArrowRight: -1, ArrowUp: -1, PageUp: -1,
       };
-      if (e.key in map) { e.preventDefault(); step(map[e.key]); }
+      if (e.key in map) {
+        e.preventDefault();
+        // מקש שמוחזק לחוץ נעצר בשקופית האחרונה ולא קופץ לטאב הבא
+        if (e.repeat && map[e.key] > 0 && current === slides.length - 1) return;
+        step(map[e.key]);
+      }
       else if (e.key === "Home") { e.preventDefault(); show(0); }
       else if (e.key === "End") { e.preventDefault(); show(slides.length - 1); }
     });
 
     // גלגלת: גלילה אחת = שקופית אחת (עם נעילה קצרה נגד תנופת משטח מגע)
-    let locked = false, quiet;
+    // מתחילים נעולים לרגע, כדי שתנופת הגלילה מהטאב הקודם לא תדלג על שקופית
+    let locked = true, quiet = setTimeout(() => { locked = false; }, 300);
     deck.addEventListener("wheel", (e) => {
       e.preventDefault();
       clearTimeout(quiet);
