@@ -676,8 +676,7 @@
     renderMarks();
     setTypes(typeCats.map((c) => c.key));
     $("#show-types").disabled = false;
-    if (SharedMarks.editMode) startEditing();
-    else SharedMarks.load().then(applyMarks);
+    SharedMarks.load().then(applyMarks).then(() => { if (SharedMarks.editMode) startEditing(); });
   }).catch(() => {
     $("#show-types").disabled = true;
     $("#types-note").hidden = false;
@@ -703,8 +702,10 @@
   async function startEditing() {
     $("#marks-edit").hidden = false;
     // רק שכבת הסוגים, כדי שלא ילחצו בטעות על נקודה מקבילה בשכבת הממצאים
-    if ($("#show-finds").checked) $("#show-finds").click();
-    if (!$("#show-types").checked) $("#show-types").click();
+    if (SharedMarks.editUrl) {
+      if ($("#show-finds").checked) $("#show-finds").click();
+      if (!$("#show-types").checked) $("#show-types").click();
+    }
     markStatus("מתחבר…");
     try {
       store = await SharedMarks.edit({
@@ -712,6 +713,9 @@
         onError: () => markStatus("אין חיבור לרשימה המשותפת."),
         onUser: (user) => {
           editor = !!user;
+          // בכתובת הרגילה, אחרי התנתקות הדף חוזר להיות דף של מבקר
+          SharedMarks.editMode = SharedMarks.editUrl || editor;
+          $("#marks-edit").hidden = !SharedMarks.editMode;
           map.closePopup();
           $("#marks-user").textContent = user ? `מחוברת: ${user.displayName || user.email}` : "";
           $("#marks-signin").hidden = editor;

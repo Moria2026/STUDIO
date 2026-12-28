@@ -11,7 +11,14 @@ window.SharedMarks = (() => {
   };
   const SDK = "https://www.gstatic.com/firebasejs/12.8.0/";
   const DOC = `https://firestore.googleapis.com/v1/projects/${CONFIG.projectId}/databases/(default)/documents/shared/relevantFinds?key=${CONFIG.apiKey}`;
-  const editMode = new URLSearchParams(location.search).has("edit");
+  const editUrl = new URLSearchParams(location.search).has("edit");
+  // מי שהתחברה פעם אחת דרך ?edit יכולה לסמן גם בכתובת הרגילה באותו דפדפן, עד ההתנתקות
+  const EDITOR_KEY = "ramla-marks-editor";
+  let remembered = false;
+  try { remembered = localStorage.getItem(EDITOR_KEY) === "1"; } catch { /* אין גישה לאחסון */ }
+  function remember(on) {
+    try { on ? localStorage.setItem(EDITOR_KEY, "1") : localStorage.removeItem(EDITOR_KEY); } catch { /* אין גישה לאחסון */ }
+  }
 
   // קריאה למבקרים, בלי לטעון את ספריית Firebase. אם השרת לא זמין: העותק שבאתר
   async function load() {
@@ -33,7 +40,7 @@ window.SharedMarks = (() => {
     const a = auth.getAuth(app);
     a.languageCode = "he";
     const ref = fs.doc(fs.getFirestore(app), "shared", "relevantFinds");
-    auth.onAuthStateChanged(a, onUser);
+    auth.onAuthStateChanged(a, (user) => { remember(!!user); onUser(user); });
     fs.onSnapshot(ref, (s) => onIds((s.data()?.ids || []).map(String)), onError);
     const provider = new auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
@@ -45,5 +52,5 @@ window.SharedMarks = (() => {
       remove: (ids) => fs.setDoc(ref, { ids: fs.arrayRemove(...ids) }, { merge: true }),
     };
   }
-  return { editMode, load, edit };
+  return { editUrl, editMode: editUrl || remembered, load, edit };
 })();
