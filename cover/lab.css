@@ -44,7 +44,8 @@ html:not(.springs) #motion button:active,html:not(.springs) .enter:active{transf
 #place,#gauge{background:#FFFFFFf0;color:#000;pointer-events:none;box-shadow:0 0 0 1px #8C8B87}
 #place{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 13px;border-inline-start:2px solid var(--rose-line);font-weight:500}
 #place .ic{width:15px;height:15px;color:var(--rose-line)}
-#credit{pointer-events:auto;padding:2px 8px;background:#FFFFFFe0;color:#543B2B;font-size:12px;text-decoration:underline;text-underline-offset:2px}
+#credit{pointer-events:auto;padding:2px 8px;background:#FFFFFFe0;font-size:12px;display:flex;flex-direction:column;gap:1px}
+#credit a{color:#543B2B;text-decoration:underline;text-underline-offset:2px}
 #credit[hidden]{display:none}
 
 /* קישור רשמי לאותו מקום ב-Google Street View, מתחת לשם המקום */

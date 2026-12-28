@@ -164,7 +164,7 @@ function draw(ms){
 }
 function wake(){if(!timer)timer=requestAnimationFrame(draw);}
 function label(){const x=wrap(focus),name=nearest(x);
- if(name!==shownPlace){const first=!shownPlace;shownPlace=name;placeText.textContent=name;const cr=SECTION.credits?.[name];credit.hidden=!cr;if(cr){credit.textContent=cr[0];credit.href=cr[1];}if(!first)play(placeText,{opacity:[0,1],y:[-5,0]});}
+ if(name!==shownPlace){const first=!shownPlace;shownPlace=name;placeText.textContent=name;const cr=SECTION.credits?.[name];credit.hidden=!cr;if(cr){credit.replaceChildren(...(Array.isArray(cr[0])?cr:[cr]).map(([txt,url])=>Object.assign(document.createElement('a'),{textContent:txt,href:url,target:'_blank',rel:'noopener noreferrer'})));}if(!first)play(placeText,{opacity:[0,1],y:[-5,0]});}
 }
 // On a mouse, the edges darken and show a caret as the pointer nears them, before the street starts to slide.
 function edgeHint(x){const side=x==null?0:Math.sign(x-.5),near=x==null?0:clamp((Math.abs(x-.5)-.25)/.08,0,1);

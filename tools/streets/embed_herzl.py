@@ -56,8 +56,13 @@ PV = open(HERE + '/pool-of-arches_section.svg', encoding='utf8').read()      # f
 pv_defs = re.sub(r'id="([^"]+)"', r'id="s1_\1"', re.search(r'<defs>(.*?)</defs>', PV, re.S).group(1))
 pv_body = re.sub(r'url\(#([^)]+)\)', r'url(#s1_\1)', re.sub(r'<text\b.*?</text>', '', PV.split('</defs>', 1)[1].rsplit('</svg>', 1)[0], flags=re.S))
 pv_body = re.sub(r'(\d+\.\d{2,})', lambda q: f'{float(q.group(1)):.1f}', pv_body)
+pv_body = re.sub(r'<path [^>]*fill="#e3d9cc"[^>]*/>', '', pv_body)           # no soil fill around the pool: its photo stands in the ground like the other finds
 POOL = lambda nx: f'<g transform="translate({nx:.1f} {G - float(re.search(r'data-ground="([^"]+)"', PV).group(1)):.1f})">{pv_body}</g>'
 defs = re.sub(r'<clipPath id="s1_wallface">.*?</clipPath>', lambda q: pv_defs, defs, flags=re.S)
+POOL_Y = G - float(re.search(r'data-ground="([^"]+)"', PV).group(1))
+# the existing underground of Ramla is shown as photographs set into its real footprint; only the metro stays a drawing
+PHOTO = lambda f, x, y, w, h: (f'<g class="find-photo"><image href="cover/underground/{f}.webp" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" preserveAspectRatio="xMidYMid slice"/>'
+                               f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="none" stroke="#3a2e26" stroke-width="2.2" vector-effect="non-scaling-stroke"/></g>')
 moved = []; DX = {}
 for k, gx, gy in groups:
     n = above.get(gx)
@@ -68,8 +73,9 @@ for k, gx, gy in groups:
     elif n == 'herzl-83': nx = at[n] + P[n]['w']*M/2 - 410
     else: nx = gx + at[n] - old[n]
     t = re.sub(r'translate\([-\d.]+', f'translate({nx:.1f}', block(k), count=1); DX[n] = nx - gx
+    if n == 'mosque': t += PHOTO('white-mosque-cisterns', nx + 1686, -760 + 1306, 780, 236)    # the cut (south) cistern of the sheet, now a photograph
     if n == 'mosque': t = f'<clipPath id="st_cistern"><rect x="{at["space:8"]:.0f}" y="0" width="{24*M}" height="3000"/></clipPath><g clip-path="url(#st_cistern)">{t}</g>'
-    if n == 'pool': t = POOL(nx)                                # redrawn: four bays of one aisle, cut east-west
+    if n == 'pool': t = POOL(nx) + PHOTO('pool-of-arches', nx + 44, POOL_Y + 210.23, 932, 377.77)   # her own photo over the drawn masonry; the 2002 finds stay drawn
     moved.append(t)
 head = under[:groups[0][0]]; under = head + ''.join(moved) + '</g>'*(head.count('<g') - head.count('</g>'))
 future = re.search(r'<g transform="translate\(([\d.]+) ([-\d.]+)\)" clip-path="url\(#ps_fut_above\)"', over); k = future.start(); d = 0
@@ -80,7 +86,8 @@ fut = over[k:m.end()].replace(f'translate({future.group(1)} ', f'translate({floa
 sky = re.search(r'<g id="ps_skyline">.*?</g>', over, re.S).group(0)
 over = '<g id="ps_photos">' + sky + fut + ''.join(imgs) + '</g>'
 WORLD = END - x0; defs = re.sub(r'(<clipPath id="ps_below">\s*<rect[^>]*? width=")([\d.]+)"', lambda q: f'{q.group(1)}{max(float(q.group(2)), WORLD + 400):.0f}"', defs)
-S['segs'] = segs; S['credits'] = {'המגדל הלבן': ['צילום: Deror_avi, ויקישיתוף, CC BY-SA 3.0 (יושר לחזית)', 'https://commons.wikimedia.org/wiki/File:HaMigdal_HaLavan_(The_White_Tower),_Ramla_IMG_5224.JPG']}; S['w'] = round(WORLD*s, 3); S['start'] = U(at['mosque-gate']); d = 0
+S['segs'] = segs; S['credits'] = {'המגדל הלבן': [['המגדל: Deror_avi, ויקישיתוף, CC BY-SA 3.0 (יושר לחזית)', 'https://commons.wikimedia.org/wiki/File:HaMigdal_HaLavan_(The_White_Tower),_Ramla_IMG_5224.JPG'],
+                                ['בורות המים: Deror_avi, ויקישיתוף, CC BY-SA 3.0 (נחתך)', 'https://commons.wikimedia.org/wiki/File:Cisterns_of_the_White_Mosque,_Ramla_IMG_5272.JPG']]}; S['w'] = round(WORLD*s, 3); S['start'] = U(at['mosque-gate']); d = 0
 out = L[0] + '\nconst SECTION=' + json.dumps(S, ensure_ascii=False) + ';\n' + ''.join(f'SECTION.{k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in (('defs', defs), ('body', under + over), ('css', css)))
 open(ROOT + '/cover/section.js', 'w', encoding='utf8', newline='\n').write(out)
 p = ROOT + '/cover/lab.js'; t = open(p, encoding='utf8').read()
@@ -88,6 +95,6 @@ t = t.replace("let center=segMid('שער השוק')", "let center=SECTION.start?
 open(p, 'w', encoding='utf8', newline='\n').write(t)
 h = hashlib.md5(b''.join(open(f'{ROOT}/cover/{f}', 'rb').read().replace(b'\r\n', b'\n') for f in ('lab.css', 'section.js', 'lab.js'))).hexdigest()[:8]
 p = ROOT + '/cut.html'; t = open(p, encoding='utf8').read(); open(p, 'w', encoding='utf8', newline='\n').write(re.sub(r'\?v=\w+', '?v=' + h, t))
-used = set(re.findall(r'cover/(?:facades|streets)/[\w-]+\.webp', out)); print('world', S['w'], '=', round(WORLD/M), 'm; version', h)
+used = set(re.findall(r'cover/(?:facades|streets|underground)/[\w-]+\.webp', out)); print('world', S['w'], '=', round(WORLD/M), 'm; version', h)
 print('missing files:', [u for u in used if not os.path.exists(f'{ROOT}/{u}')])
 for q in segs: print(q)
