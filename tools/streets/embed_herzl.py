@@ -19,7 +19,7 @@ for t in re.findall(r'<image\b[^>]*>', over):
 # (piece, metres of real opening before it); 'space' is a place with no picture: it stays open and says so
 STREETS = [
     ('המגדל הלבן', [('space:8', 0), ('white-tower', 0), ('space:7.1', 0)]),
-    ('רחוב השומר, ליד בריכת הקשתות', [('hashomer-20', 0), ('space:33', 0), ('hashomer-new', 0), ('stone-building', .3), ('clalit', .5), ('ruin', 0)]),
+    ('רחוב השומר, ליד בריכת הקשתות', [('hashomer-20', 0), ('space:27.5', 0), ('hashomer-new', 0), ('stone-building', .3), ('clalit', .5), ('ruin', 0)]),
     ('קיר הכנסייה ואולם התעשייה ההרוס', [('church-wall', 0), ('industrial-hall', .5)]),
     ('רחוב בלפור והכנסייה האנגליקנית', [('corner-building', 0), ('anglican', 0), ('small-house', .3)]),
     ('שדרות הרצל', [('herzl-works', 0)]),
@@ -52,18 +52,24 @@ above = {-76: 'mosque', 4380: 'pool', 7732: 'industrial-hall', 9372: 'herzl-79',
 for n in ('market', 'minaret', 'ottoman-house', 'great-mosque', 'domed-ottoman', 'mosque-gate', 'ramla-museum', 'old-new-houses', 'arch-house', 'ramla-station'):
     g = min((g for g in groups if g[1] <= old[n] + 130), key=lambda g: old[n] - g[1] if g[1] <= old[n] + 130 else 1e9); above[g[1]] = n
 print('sheets', above)
+PV = open(HERE + '/pool-of-arches_section.svg', encoding='utf8').read()      # from pool_drawing.py
+pv_defs = re.sub(r'id="([^"]+)"', r'id="s1_\1"', re.search(r'<defs>(.*?)</defs>', PV, re.S).group(1))
+pv_body = re.sub(r'url\(#([^)]+)\)', r'url(#s1_\1)', re.sub(r'<text\b.*?</text>', '', PV.split('</defs>', 1)[1].rsplit('</svg>', 1)[0], flags=re.S))
+pv_body = re.sub(r'(\d+\.\d{2,})', lambda q: f'{float(q.group(1)):.1f}', pv_body)
+POOL = lambda nx: f'<g transform="translate({nx:.1f} {G - float(re.search(r'data-ground="([^"]+)"', PV).group(1)):.1f})">{pv_body}</g>'
+defs = re.sub(r'<clipPath id="s1_wallface">.*?</clipPath>', lambda q: pv_defs, defs, flags=re.S)
 moved = []; DX = {}
 for k, gx, gy in groups:
     n = above.get(gx)
     if not n: continue
     if n == 'mosque': nx = at['space:8'] + 480 - 2040 + gx            # the middle cistern stands in the middle of the open place
-    elif n == 'pool': nx = at['space:33'] + 40                 # the pool lies under an open yard: only its roof hatches stand above the ground
+    elif n == 'pool': nx = at['space:27.5'] + 40               # the pool lies under a garden at street level: nothing of it stands above the ground
     elif n == 'herzl-79': nx = at[n] - 36
     elif n == 'herzl-83': nx = at[n] + P[n]['w']*M/2 - 410
     else: nx = gx + at[n] - old[n]
     t = re.sub(r'translate\([-\d.]+', f'translate({nx:.1f}', block(k), count=1); DX[n] = nx - gx
     if n == 'mosque': t = f'<clipPath id="st_cistern"><rect x="{at["space:8"]:.0f}" y="0" width="{24*M}" height="3000"/></clipPath><g clip-path="url(#st_cistern)">{t}</g>'
-    if n == 'pool': roof = f'<g transform="translate({nx:.1f} {gy})">' + ''.join(re.findall(r'<path class="w3" d="M[\d.]+ 114\.2 L[\d.]+ 86\.2[^>]*>', t)) + '</g>'
+    if n == 'pool': t = POOL(nx)                                # redrawn: four bays of one aisle, cut east-west
     moved.append(t)
 head = under[:groups[0][0]]; under = head + ''.join(moved) + '</g>'*(head.count('<g') - head.count('</g>'))
 future = re.search(r'<g transform="translate\(([\d.]+) ([-\d.]+)\)" clip-path="url\(#ps_fut_above\)"', over); k = future.start(); d = 0
@@ -72,7 +78,7 @@ for m in re.compile(r'<g\b|</g>').finditer(over, k):
     if d == 0: break
 fut = over[k:m.end()].replace(f'translate({future.group(1)} ', f'translate({float(future.group(1)) + DX["ramla-station"]:.1f} ', 1)
 sky = re.search(r'<g id="ps_skyline">.*?</g>', over, re.S).group(0)
-over = '<g id="ps_photos">' + sky + fut + ''.join(imgs) + roof + '</g>'
+over = '<g id="ps_photos">' + sky + fut + ''.join(imgs) + '</g>'
 WORLD = END - x0; defs = re.sub(r'(<clipPath id="ps_below">\s*<rect[^>]*? width=")([\d.]+)"', lambda q: f'{q.group(1)}{max(float(q.group(2)), WORLD + 400):.0f}"', defs)
 S['segs'] = segs; S['credits'] = {'המגדל הלבן': ['צילום: Deror_avi, ויקישיתוף, CC BY-SA 3.0 (יושר לחזית)', 'https://commons.wikimedia.org/wiki/File:HaMigdal_HaLavan_(The_White_Tower),_Ramla_IMG_5224.JPG']}; S['w'] = round(WORLD*s, 3); S['start'] = U(at['mosque-gate']); d = 0
 out = L[0] + '\nconst SECTION=' + json.dumps(S, ensure_ascii=False) + ';\n' + ''.join(f'SECTION.{k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in (('defs', defs), ('body', under + over), ('css', css)))
