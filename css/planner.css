@@ -2,10 +2,9 @@
 /* העמוד כולו ברוחב המסך, והמפה והתפריט בגובה המסך מתחת לכותרת הדביקה */
 .planner-page { --max: none; --planner-h: max(480px, calc(100vh - 64px - 32px)); }
 .planner-page .container { padding-inline: 24px; }
-.planner-intro { color: var(--muted); max-width: 760px; margin: 0 0 16px; }
 .planner-wrap { display: grid; grid-template-columns: 330px 1fr; gap: 16px; margin-bottom: 40px; align-items: start; }
 #planner-panel { max-height: var(--planner-h); overflow-y: auto; }
-#planner-map { height: var(--planner-h); border-radius: var(--radius); border: 1px solid var(--line); z-index: 1; }
+#planner-map { scroll-margin-top: 90px; height: var(--planner-h); border-radius: var(--radius); border: 1px solid var(--line); z-index: 1; }
 #planner-map.adding { cursor: crosshair; }
 .planner-hint { color: var(--muted); font-size: .92rem; margin: 8px 0; }
 .planner-btns .btn { padding: 8px 16px; font-size: .95rem; border-width: 2px; cursor: pointer; font-family: inherit; border-style: solid; border-color: var(--accent); }
@@ -109,3 +108,16 @@
 .pl-types label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .pl-types-btns { margin-top: 6px; }
 .pl-types-btns .btn { padding: 2px 8px; font-size: .8rem; }
+/* נקודות שסומנו כרלוונטיות */
+.pl-marked { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.pl-marked h4 { margin: 0; font-size: .95rem; }
+.pl-marked-only, .pl-mark { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; }
+.pl-marked-only { font-size: .88rem; margin: 6px 0; }
+.pl-mark { border-top: 1px solid var(--line); margin-top: 8px; padding: 8px 0; position: sticky; bottom: 0; background: #fff; }
+.pl-mark input, .pl-marked-only input { accent-color: var(--magenta); }
+#marked-list { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow-y: auto; font-size: .85rem; }
+#marked-list li { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); }
+#marked-list button { background: none; border: 0; padding: 5px 2px; font: inherit; color: inherit; cursor: pointer; }
+#marked-list .pl-marked-go { flex: 1; text-align: start; }
+#marked-list .pl-marked-go:hover { text-decoration: underline; }
+#marked-list .pl-marked-x { padding-inline: 8px; color: var(--muted); }
