@@ -110,6 +110,8 @@
 .pl-types-btns .btn { padding: 2px 8px; font-size: .8rem; }
 /* נקודות שסומנו כרלוונטיות */
 .pl-marked { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+#marks-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .85rem; }
+#marks-edit[hidden], #marks-edit [hidden], .pl-marked[hidden], .pl-marked [hidden] { display: none; }
 .pl-marked h4 { margin: 0; font-size: .95rem; }
 .pl-marked-only, .pl-mark { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; }
 .pl-marked-only { font-size: .88rem; margin: 6px 0; }
