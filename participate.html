@@ -7,7 +7,7 @@
   <title>השתתפות | המטרו ברמלה</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/planner.css?v=22">
+  <link rel="stylesheet" href="css/planner.css?v=23">
 </head>
 <body class="planner-page">
   <header class="site-header">
@@ -82,17 +82,15 @@
               <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-renewal" disabled>התחדשות עירונית</label>
               <ul class="pl-legend" id="renewal-legend" hidden></ul>
               <p class="planner-hint" id="renewal-note" hidden>לחיצה על מתחם פותחת את פרטי התכנית. השמות מופיעים כשמתקרבים במפה.</p>
-              <label class="planner-field pl-finds-toggle">אוכלוסייה (למ״ס)
-                <select id="census-layer" disabled>
-                  <option value="">ללא</option>
-                </select>
-              </label>
-              <div class="pl-view" role="radiogroup" aria-label="תצוגת השכבה">
+              <div class="pl-finds-toggle" id="census-title">אוכלוסייה (למ״ס)</div>
+              <ul class="pl-census-picker" id="census-picker" aria-labelledby="census-title"></ul>
+              <div class="pl-view" role="radiogroup" aria-label="תצוגת השכבות">
                 תצוגה:
                 <label><input type="radio" name="census-view" value="areas" checked>אזורים</label>
                 <label><input type="radio" name="census-view" value="grid">גריד 100 מ׳</label>
               </div>
-              <ul class="pl-legend" id="census-legend" hidden></ul>
+              <p class="planner-hint" id="census-stack-hint" hidden>השכבה הראשונה ברשימה היא העליונה במפה. גוררים כדי לשנות את הסדר.</p>
+              <ul class="pl-census-stack" id="census-stack" aria-label="שכבות אוכלוסייה דלוקות"></ul>
               <p class="planner-hint" id="census-note" hidden></p>
             </div>
             <div>
@@ -140,7 +138,7 @@
   <script src="js/shared-marks.js?v=19"></script>
   <script src="js/planner.js?v=23"></script>
   <script src="js/measure.js?v=7"></script>
-  <script src="js/census.js?v=11"></script>
+  <script src="js/census.js?v=12"></script>
   <script src="js/neighborhoods.js?v=12"></script>
   <script src="js/monuments.js?v=13"></script>
   <script src="js/renewal.js?v=14"></script>

@@ -72,6 +72,25 @@
 .pl-renewal-label { color: #00602c; }
 .pl-renewal-swatch { width: 20px; height: 12px; flex: none; box-sizing: border-box; border: 2px solid #00843d; background: #00843d1f; }
 .pl-renewal-status { color: #00602c; font-weight: 700; }
+/* שכבות אוכלוסייה: בחירה, סדר ושקיפות */
+.pl-census-picker, .pl-census-stack { list-style: none; margin: 4px 0; padding: 0; }
+.pl-census-picker label { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: .85rem; cursor: pointer; }
+.pl-ramp { flex: none; width: 40px; height: 10px; border-radius: 3px; }
+.pl-layer-card { margin: 6px 0; padding: 6px 8px; border: 1px solid var(--line); border-inline-start: 5px solid; border-radius: 6px; background: #fff; }
+.pl-layer-card.dragging { box-shadow: 0 3px 12px #0004; }
+.pl-layer-head { display: flex; align-items: center; gap: 4px; font-size: .85rem; }
+.pl-layer-head b { flex: 1; }
+.pl-layer-grip { flex: none; padding: 4px 6px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
+.pl-layer-card.dragging .pl-layer-grip { cursor: grabbing; }
+.pl-layer-head button { flex: none; width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--brown); font-size: .7rem; cursor: pointer; }
+.pl-layer-head button:disabled { opacity: .35; cursor: default; }
+.pl-layer-fade { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: .8rem; }
+.pl-layer-fade input { flex: 1; min-width: 0; accent-color: var(--brown); }
+.pl-layer-fade output { width: 2.8em; }
+.pl-census-tip { direction: rtl; text-align: right; font-family: "SouthWest", system-ui, sans-serif; }
+.pl-census-tip ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.pl-census-tip li { display: flex; align-items: center; gap: 5px; }
+
 /* מבנים מונומנטליים */
 .pl-monument-icon span, .pl-diamond { display: block; box-sizing: border-box; transform: rotate(45deg); border: 2px solid #fff; box-shadow: 0 0 3px #0008; }
 .pl-monument-icon span { width: 14px; height: 14px; margin: 3px; }
