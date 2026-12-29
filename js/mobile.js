@@ -27,7 +27,7 @@ function mount(){
  deck?.addEventListener("touchcancel",()=>touch=null,{passive:true});
  updateUI();
 }
-function navigate(dir){if(stepper){stepper(dir);return;}const page=location.pathname.split("/").pop(),route=routePages[page];const url=dir<0?route?.prev:route?.next;if(url)location.href=url;}
+function navigate(dir){if(stepper){stepper(dir);return;}const page=location.pathname.split("/").pop(),route=routePages[page];const url=dir<0?route?.prev:route?.next;if(url)window.navigateStudioChapter(url);}
 function updateUI(){
  if(!controls)return;
  if(state){const i=state.index,total=state.total;progress.textContent=(i+1)+" / "+total;bar.style.width=((i+1)/total*100)+"%";prev.disabled=!!state.first;next.disabled=!!state.last;}

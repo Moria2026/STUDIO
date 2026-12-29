@@ -227,7 +227,7 @@ body.deck-page .site-footer { display: none; }
 body.metro-cover-theme { background:#1d1d1d; color:#f3f0ed; }
 body.metro-cover-theme .site-header { background:#1d1d1d; border-color:#393633; }
 body.metro-cover-theme .site-nav a { color:#d1c9c2; }
-body.metro-cover-theme .site-nav a:hover { color:#fff;background:#35302e; }
+body.metro-cover-theme .site-nav a:hover { color:#fff;background:transparent; }
 body.metro-cover-theme .site-nav a[aria-current="page"] { color:#fff; background:#413835; }
 body.metro-cover-theme .nav-toggle { color:#f3f0ed; border-color:#555; }
 body.metro-cover-theme .metro-section-nav { background:#1d1d1d; border-color:#393633; }
@@ -540,12 +540,11 @@ body[data-metro-nav="breadcrumb"] .site-nav a[aria-current="page"] {background:n
 .metro-map-stack .metro-map-hotspots {overflow:hidden;}
 .metro-city-copy-reveal .metro-editorial-copy {animation:ramla-copy-in .48s ease both;}
 @keyframes ramla-copy-in {from{opacity:0;}to{opacity:1;}}
-.metro-map-zoom-target,.metro-site-zoom-target {fill:transparent;stroke:transparent;pointer-events:all;cursor:pointer;outline:none;}
-.metro-map-zoom-target:hover,.metro-map-zoom-target:focus-visible {stroke:#c52689;stroke-width:2;fill:#f037b00d;}
-.metro-site-zoom-target:hover,.metro-site-zoom-target:focus-visible {stroke:#f037b0;stroke-width:2;fill:#f037b018;}
-.site-zoom-card {cursor:pointer;}
-.site-zoom-card:focus-visible {outline:2px solid #c52689;outline-offset:3px;}
+.metro-map-zoom-target {fill:transparent;stroke:transparent;pointer-events:all;cursor:pointer;outline:none;stroke-linejoin:round;}
+.metro-map-zoom-target:is(:hover,:focus-visible,.map-clicking) {stroke:black;stroke-width:2;vector-effect:non-scaling-stroke;}
+.ramla-overview-ring.metro-site-zoom-target {pointer-events:all;cursor:pointer;outline:none;}
+.ramla-overview-ring.metro-site-zoom-target:is(:hover,:focus-visible,.map-clicking) {stroke:#c52689;stroke-width:4;fill:#f037b050;}
+@media (pointer:coarse) { .ramla-overview-ring.metro-site-zoom-target {r:15px;} }
 .metro-site-camera {position:absolute;inset:0;width:100%;height:100%;z-index:12;background:white;overflow:hidden;pointer-events:none;}
 .metro-map-click-cursor {z-index:15000!important;}
-.metro-map-zoom-target.map-clicking {fill:#f037b025;stroke:#c52689;stroke-width:2;}
-.site-zoom-card.map-clicking {background:#f8e3f2;}
+.metro-zooming .metro-map-zoom-target {pointer-events:none;stroke:transparent;}

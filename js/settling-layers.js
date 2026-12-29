@@ -80,8 +80,8 @@
   }
   function frameIndex(i){return i<4?0:i===4?1:2;}
   function goTo(i,instant=false){
-    if(i<0){try{sessionStorage.setItem("studio-site-zoom-back","1");}catch(_){}location.href="metro.html#9";return;}
-    if(i>=6){location.href="history.html";return;}
+    if(i<0){try{sessionStorage.setItem("studio-site-zoom-back","1");}catch(_){}window.navigateStudioChapter("metro.html#9");return;}
+    if(i>=6){window.navigateStudioChapter("history.html");return;}
     const before=frameIndex(current),after=frameIndex(i);
     update(i,!instant||!!location.hash);
     if(before!==after||instant){

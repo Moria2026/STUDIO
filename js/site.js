@@ -79,6 +79,16 @@ document.addEventListener("DOMContentLoaded",()=>{
     nav?.update(at?.index??0);
   },{passive:true});
 });
+function rememberChapter(href) {
+  try {
+    const to = new URL(href, location.href).pathname;
+    sessionStorage.setItem("studio-nav-route", JSON.stringify({from:location.pathname,to,time:Date.now()}));
+  } catch (_) {}
+}
+window.navigateStudioChapter = href => {
+  rememberChapter(href);
+  location.href = href;
+};
 /* Carry the previous route position across normal chapter-link navigation. */
 document.addEventListener("DOMContentLoaded", () => {
   const nav = document.querySelector(".site-header .site-nav");
@@ -157,9 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
   links.forEach(link => link.addEventListener("click", event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (link.target && link.target !== "_self")) return;
     if (chapter(link) === chapter(active)) return;
-    try {
-      sessionStorage.setItem(key, JSON.stringify({from:chapter(active),to:chapter(link),time:Date.now()}));
-    } catch (_) {}
+    rememberChapter(link.href);
     chosen=link;
     route.classList.add("is-moving");
     place(chosen);
@@ -180,7 +188,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(e.defaultPrevented||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
     if(e.target instanceof HTMLElement&&e.target.closest("input,textarea,select,[contenteditable=true]"))return;
     const top=window.scrollY<=8,bottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-8;
-    if((e.key==="ArrowUp"||e.key==="PageUp")&&top&&route.prev){e.preventDefault();location.href=route.prev;}
-    else if((e.key==="ArrowDown"||e.key==="PageDown")&&bottom&&route.next){e.preventDefault();location.href=route.next;}
+    if((e.key==="ArrowUp"||e.key==="PageUp")&&top&&route.prev){e.preventDefault();window.navigateStudioChapter(route.prev);}
+    else if((e.key==="ArrowDown"||e.key==="PageDown")&&bottom&&route.next){e.preventDefault();window.navigateStudioChapter(route.next);}
   },true);
 });

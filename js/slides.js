@@ -377,24 +377,25 @@
     paint(direction>0?0:1);raf=requestAnimationFrame(tick);
   }
   function installMapTargets(){
-    const NS="http://www.w3.org/2000/svg",rect=(attrs)=>{const n=document.createElementNS(NS,"rect");for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
+    const NS="http://www.w3.org/2000/svg",makePath=(attrs)=>{const n=document.createElementNS(NS,"path");for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
     const national=slides[mapIndex].querySelector(".metro-map-hotspots");
-    const ramla=rect({x:1413,y:1179,width:106,height:47,rx:2,class:"metro-map-zoom-target","aria-label":"רמלה",role:"button",tabindex:"0"});
-    national.insertBefore(ramla,national.lastElementChild);
+    // City alpha boundary registered to the same two stations as zoomToRamla.
+    const ramla=makePath({d:"M1470.9,1131.7 1472.0,1132.0 1472.0,1134.3 1476.6,1135.2 1479.6,1132.2 1481.5,1132.4 1477.6,1140.9 1481.0,1142.6 1487.0,1132.2 1494.3,1136.3 1494.8,1135.0 1498.7,1135.7 1508.6,1140.3 1508.1,1141.6 1512.3,1144.2 1515.3,1140.7 1518.0,1142.3 1517.8,1143.9 1522.4,1146.2 1526.1,1142.8 1536.4,1151.1 1540.1,1152.7 1539.0,1155.9 1542.2,1157.7 1539.7,1162.1 1539.7,1164.4 1549.5,1169.0 1558.3,1171.5 1560.4,1170.6 1567.5,1174.1 1566.3,1177.3 1565.0,1177.7 1566.3,1181.2 1564.3,1185.1 1562.2,1186.7 1560.1,1186.7 1558.5,1189.0 1556.4,1189.0 1557.1,1186.9 1555.1,1186.7 1554.4,1189.7 1553.2,1190.2 1553.2,1194.3 1551.8,1195.7 1550.5,1194.3 1547.7,1194.5 1547.0,1198.7 1565.6,1202.1 1566.8,1204.7 1563.8,1207.4 1564.5,1212.9 1566.1,1214.3 1572.8,1214.8 1569.3,1229.0 1574.2,1231.3 1574.2,1232.3 1570.7,1243.8 1571.4,1245.4 1567.7,1261.0 1566.6,1261.5 1558.5,1257.3 1552.3,1257.6 1551.8,1261.5 1542.0,1259.4 1540.3,1259.2 1540.3,1260.8 1537.6,1260.8 1537.1,1262.4 1513.2,1262.2 1501.9,1260.1 1495.5,1257.3 1466.3,1240.3 1464.2,1238.9 1464.9,1236.9 1452.0,1230.4 1443.5,1227.4 1389.9,1218.0 1370.6,1212.7 1385.8,1199.4 1385.6,1196.1 1389.9,1191.5 1394.8,1182.3 1394.5,1179.1 1397.3,1179.8 1400.3,1173.8 1416.8,1158.9 1428.6,1139.8 1433.4,1139.8Z",class:"metro-map-zoom-target","aria-label":"רמלה",role:"button",tabindex:"0"});
+    national.append(ramla);
     const triggerRamla=()=>{if(zoomBusy)return;metroMap.clear();zoomToRamla(1);};
     ramla.addEventListener("click",e=>{e.stopPropagation();triggerRamla();});ramla.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerRamla();}});
-    const station=slides[mapIndex+2],sv=station.querySelector(".metro-graphic");
-    const site=document.createElementNS(NS,"path");site.setAttribute("d","M720 278 L803 250 L840 299 L779 330 L744 361 L722 403 L690 388 L710 348 Z");site.setAttribute("class","metro-site-zoom-target");site.setAttribute("role","button");site.setAttribute("tabindex","0");site.setAttribute("aria-label","התמקמות במתחם רמלה מרכז");sv.append(site);
+    const station=slides[mapIndex+2];
+    const site=station.querySelector(".ramla-overview-ring.selected");
+    site.classList.add("metro-site-zoom-target");site.setAttribute("role","button");site.setAttribute("tabindex","0");site.setAttribute("aria-label","התמקמות במתחם רמלה מרכז");
     const triggerSite=()=>zoomToSite();
     site.addEventListener("click",e=>{e.stopPropagation();triggerSite();});site.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSite();}});
-    const card=station.querySelector(".ramla-overview-card.selected");if(card){card.classList.add("site-zoom-card");card.setAttribute("role","button");card.tabIndex=0;card.setAttribute("aria-label","מעבר להתמקמות");card.addEventListener("click",triggerSite);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSite();}});}
-    const phoneRoutes=document.createElement("div");phoneRoutes.className="studio-phone-routebar";phoneRoutes.setAttribute("aria-label","בחירת קו מטרו");["M1","M2","M3"].forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.route=label;b.setAttribute("aria-pressed","false");b.addEventListener("click",e=>{e.stopPropagation();metroMap.show(i,false);});phoneRoutes.append(b);});const rb=document.createElement("button");rb.type="button";rb.textContent="רמלה ↙";rb.addEventListener("click",triggerRamla);phoneRoutes.append(rb);slides[mapIndex].append(phoneRoutes);const mobileSite=station.querySelector(".metro-editorial-row.metro-editorial-emphasis");if(mobileSite){mobileSite.addEventListener("click",()=>{if(window.StudioMobile?.isPortrait())triggerSite();});}const preload=new Image();preload.src="images/slides/settling/09.webp";
+    const phoneRoutes=document.createElement("div");phoneRoutes.className="studio-phone-routebar";phoneRoutes.setAttribute("aria-label","בחירת קו מטרו");["M1","M2","M3"].forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.route=label;b.setAttribute("aria-pressed","false");b.addEventListener("click",e=>{e.stopPropagation();metroMap.show(i,false);});phoneRoutes.append(b);});const rb=document.createElement("button");rb.type="button";rb.textContent="רמלה ↙";rb.addEventListener("click",triggerRamla);phoneRoutes.append(rb);slides[mapIndex].append(phoneRoutes);const preload=new Image();preload.src="images/slides/settling/09.webp";
   }
   function zoomToSite(direction=1){
     if(zoomBusy)return;
-    if(reducedMotion.matches){if(direction>0)location.href="settling.html#1";return;}
+    if(reducedMotion.matches){if(direction>0)window.navigateStudioChapter("settling.html#1");return;}
     const section=slides[mapIndex+2],source=section.querySelector(".metro-graphic"),r=section.getBoundingClientRect(),m=source.getScreenCTM();
-    if(!m||!r.width){location.href="settling.html#1";return;}
+    if(!m||!r.width){window.navigateStudioChapter("settling.html#1");return;}
     zoomBusy=true;
     const NS="http://www.w3.org/2000/svg",make=(tag,attrs={})=>{const e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e;};
     const camera=make("svg",{class:"metro-site-camera","aria-hidden":"true",preserveAspectRatio:"none"});
@@ -423,7 +424,7 @@
       camera.setAttribute("viewBox",[fx-(ax+(bx-ax)*t)*w,fy-(ay+(by-ay)*t)*h,w,h].join(" "));
       city.style.opacity=String(1-smooth(.38,.85,p));group.style.opacity=String(smooth(.35,.88,p));
     };
-    const tick=now=>{const q=Math.min(1,(now-begin)/duration);paint(direction>0?q:1-q);if(q<1)requestAnimationFrame(tick);else if(direction>0)location.href="settling.html#1";else{camera.remove();zoomBusy=false;const q=zoomQueued;zoomQueued=0;if(q)step(q);}};
+    const tick=now=>{const q=Math.min(1,(now-begin)/duration);paint(direction>0?q:1-q);if(q<1)requestAnimationFrame(tick);else if(direction>0)window.navigateStudioChapter("settling.html#1");else{camera.remove();zoomBusy=false;const q=zoomQueued;zoomQueued=0;if(q)step(q);}};
     paint(direction>0?0:1);requestAnimationFrame(tick);
   }
   function mapClickCue(node,done){
@@ -435,12 +436,12 @@
     const dest={x:r.left+r.width*.50,y:r.top+r.height*.52},from=openingPointer||{x:Math.min(innerWidth-32,dest.x+110),y:Math.max(64,dest.y-60)};
     cursor.style.left=from.x+"px";cursor.style.top=from.y+"px";document.body.classList.add("metro-cursor-simulated");
     cursor.getBoundingClientRect();cursor.style.setProperty("--cursor-travel","360ms");cursor.classList.add("moving");cursor.style.left=dest.x+"px";cursor.style.top=dest.y+"px";
-    setTimeout(()=>{node.classList.add("map-clicking");setTimeout(()=>{node.classList.remove("map-clicking");cursor.remove();document.body.classList.remove("metro-cursor-simulated");zoomBusy=false;done();},100);},360);
+    setTimeout(()=>{node.classList.add("map-clicking");setTimeout(()=>{node.classList.remove("map-clicking");cursor.remove();document.body.classList.remove("metro-cursor-simulated");zoomBusy=false;done();},320);},360);
   }
   function step(d) {
     if(introBusy){queuedIntroStep=d;return;}
     if(zoomBusy){zoomQueued=d;return;}
-    const at = target ?? nearest(); if(d<0&&at===0&&target===null&&location.pathname.endsWith("/history.html")){location.href="settling.html#6";return;}
+    const at = target ?? nearest(); if(d<0&&at===0&&target===null&&location.pathname.endsWith("/history.html")){window.navigateStudioChapter("settling.html#6");return;}
     if(metroNav&&at===0&&d>0&&target===null){enterMetroSite();return;}
     if (at === mapIndex && metroMap) {
       if (target !== null || metroMap.departing) return;
@@ -473,10 +474,10 @@
       if(target!==null||stationMap.departing)return;
       if(d>0&&stationMap.stage<2){stationMap.show(stationMap.stage+1);return;}
       if(d<0&&stationMap.stage>=0){if(stationMap.stage===0)stationMap.depart(()=>{});else stationMap.show(stationMap.stage-1);return;}
-      stationMap.depart(()=>{if(d>0&&at===slides.length-1){if(nextTab)location.href=nextTab.href;}else goTo(at+d);});return;
+      stationMap.depart(()=>{if(d>0&&at===slides.length-1){if(nextTab)window.navigateStudioChapter(nextTab.href);}else goTo(at+d);});return;
     }
-    if(d>0&&mapStack&&at===mapIndex+2){mapClickCue(slides[at].querySelector(".site-zoom-card"),()=>zoomToSite());return;} if (d > 0 && at === slides.length - 1) {
-      if (target === null && nextTab) location.href = nextTab.href;
+    if(d>0&&mapStack&&at===mapIndex+2){mapClickCue(slides[at].querySelector(".metro-site-zoom-target"),()=>zoomToSite());return;} if (d > 0 && at === slides.length - 1) {
+      if (target === null && nextTab) window.navigateStudioChapter(nextTab.href);
       return;
     }
     goTo(at + d);
