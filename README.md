@@ -22,7 +22,7 @@
 |---|---|
 | `index.html` | דף הבית |
 | `about.html` | רקע |
-| `participate.html` + `js/planner.js` + `js/measure.js` + `css/planner.css` | כלי תכנון (מפת תוואים ותחנות עם עריכה, שרטוט חופשי בעיפרון, סרגל מדידה בקו ישר ובהליכה, שכבת ממצאים ארכיאולוגיים, שכבות אוכלוסייה מהלמ"ס (`js/census.js`, `tools/fetch_cbs.py`), שכבת שכונות (`js/neighborhoods.js`, `tools/convert_neighborhoods.py`), שכבת מבנים מונומנטליים עם תמונה והסבר (`js/monuments.js`, `tools/convert_monuments.py`, טקסטים ב-`data/planning/ramla-monuments-info.json`, תמונות ב-`images/monuments/`), שכבת מתחמי התחדשות עירונית (`js/renewal.js`, `tools/convert_renewal.py`) וייצוא חלופה ל-QGIS) ושיתוף ציבור (בבנייה) |
+| `participate.html` + `js/planner.js` + `js/measure.js` + `css/planner.css` | כלי תכנון (מפת תוואים ותחנות עם עריכה, שרטוט חופשי בעיפרון, סרגל מדידה בקו ישר ובהליכה, שכבת ממצאים ארכיאולוגיים, שכבות אוכלוסייה מהלמ"ס, שאפשר להציג כמה מהן יחד עם צבע, שקיפות וסדר לכל שכבה (`js/census.js`, `tools/fetch_cbs.py`), שכבת שכונות (`js/neighborhoods.js`, `tools/convert_neighborhoods.py`), שכבת מבנים מונומנטליים עם תמונה והסבר (`js/monuments.js`, `tools/convert_monuments.py`, טקסטים ב-`data/planning/ramla-monuments-info.json`, תמונות ב-`images/monuments/`), שכבת מתחמי התחדשות עירונית (`js/renewal.js`, `tools/convert_renewal.py`) וייצוא חלופה ל-QGIS) ושיתוף ציבור (בבנייה) |
 | `data/planning/*.geojson` | תוואים ותחנות מ-QGIS. נוצרים עם `tools/convert_shp.py` |
 | `css/style.css` | עיצוב משותף |
 | `docs/journal/` | מסמך תיעוד תהליך הבנייה (כללי העדכון ב-`CLAUDE.md`) |
@@ -160,3 +160,10 @@ Underground as photographs (28.12.2026, same branch): the existing underground o
 **לא מוצגים כי אין להם תמונה ברישיון ידוע:** המגדל הלבן, כנסיית ניקודמוס, הכנסייה עם מגדל השעון, הבית שבין הרצל 79 לרחוב סן ז׳וזף, המרכז הקראי ותחנת הרכבת העות׳מאנית. השרטוטים שלהם נשארו בענף `cut-photo-facades-v2`. לא נעשה שימוש בתמונות Google Street View. הכפתור "לראות ב-Street View" הוא קישור רשמי לאתר של גוגל. נקודות העמידה חושבו מקווי הרחובות של OpenStreetMap ומשכבת המונומנטים (`VIEW` ב-`embed_herzl.py`). קטעים שמיקומם לא מתועד (קיר הכנסייה, שדרות הרצל, הצריח ובתי האבן הישנים) מוצגים בלי כפתור. גם לשוק אין כפתור, כי Street View פותח שם את פנים המסגד הגדול.
 
 הכלים, לפי הסדר: `tools/streets/sweep.py` (רצף מסרטון), `herzl_north.py`, `pieces.py`, `embed_herzl.py`.
+
+## תמונות והסברים בחלונות הממצאים (טאב "השתתפות")
+- `data/finds-media.json` נבנה ב-`python3 tools/fetch_find_media.py` מתוך `tools/finds-media.tsv`: לכל ממצא, קובץ התמונה שנבחר מהדוח שלו והסבר קצר. את הבחירות וההסברים עורכים בטבלה ולא ב-JSON.
+- התמונה נבחרה לפי שם הממצא וסוגו: בור מים מציג את הבור ולא את הכדים שנמצאו בו. כשאין בדוח תמונה כזו, החלון אומר זאת. ההסברים נכתבו לפי טקסט הדוחות.
+- התמונות מדוחות "חדשות ארכיאולוגיות" נטענות ישירות מ-`hadashot.iaa.org.il`, ואין להן עותק בריפו. הן שייכות לרשות העתיקות. **רצוי לקבל אישור שימוש לפני פרסום.**
+- מאגרי המסגד הלבן: `images/finds/white-mosque-cisterns.webp`, הקטנה של "Cisterns of the White Mosque, Ramla IMG 5272.JPG" מאת Deror_avi, ויקישיתוף, CC BY-SA 3.0. לא ידוע איזה משלושת המאגרים צולם, והכיתוב אומר זאת.
+- ארבעת המאגרים האחרים מ-Toueg et al. 2025 ודוח B365 עדיין בלי תמונה.
