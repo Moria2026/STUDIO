@@ -81,7 +81,10 @@
       stage=i;
       images.forEach((im,j)=>im.classList.toggle("is-active",j===0 ? stage===0 : j<=stage));
       buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===Math.min(stage,3))));
-      legendRows.forEach(row=>{row.hidden=Number(row.dataset.from)>stage;});
+      // Reserve the full legend layout even before later layers appear.
+      legendRows.forEach(row=>{
+        row.style.visibility=Number(row.dataset.from)>stage?"hidden":"";
+      });
 
       representation.classList.toggle("is-visible",stage>=3);
       representation.setAttribute("aria-hidden",String(stage<3));
