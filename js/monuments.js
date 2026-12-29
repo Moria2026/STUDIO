@@ -29,9 +29,16 @@
   Promise.all(["ramla-monuments.geojson", "ramla-monument-parcels.geojson", "ramla-monuments-info.json"].map(load))
     .then(([points, parcels, info]) => {
       const layer = L.layerGroup();
+      const size = { maxWidth: 280, minWidth: 240, maxHeight: 460 };
+      const byNum = new Map(points.features.map((f) => [f.properties.num, f.properties]));
+      // לחיצה על שטח החלקה פותחת את אותה חלונית כמו לחיצה על הנקודה
       L.geoJSON(parcels, {
-        pane: "monument-parcels", renderer: L.svg({ pane: "monument-parcels" }), interactive: false,
+        pane: "monument-parcels", renderer: L.svg({ pane: "monument-parcels" }),
         style: { color: PLAN, weight: 2, fillColor: PLAN, fillOpacity: 0.2 },
+        onEachFeature: (f, area) => {
+          const p = byNum.get(f.properties.num);
+          if (p) area.bindTooltip(esc(p.name), { sticky: true }).bindPopup(popup(p, info[p.num] || {}), size);
+        },
       }).addTo(layer);
       points.features.forEach((f) => {
         const p = f.properties, [lng, lat] = f.geometry.coordinates;
@@ -39,7 +46,7 @@
         L.marker([lat, lng], { pane: "monuments", icon })
           .on("add", (e) => e.target.getElement().setAttribute("aria-label", p.name))
           .bindTooltip(esc(p.name), { direction: "top", offset: [0, -10] })
-          .bindPopup(popup(p, info[p.num] || {}), { maxWidth: 280, minWidth: 240, maxHeight: 460 })
+          .bindPopup(popup(p, info[p.num] || {}), size)
           .addTo(layer);
       });
       legend.innerHTML = [["מונומנט לשימור בתכנית", PLAN], ["אתר מאתר התיירות", TOURISM]]

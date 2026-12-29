@@ -59,6 +59,7 @@
   const lines = []; // { id, sys, name, group, orig, stations:[], layer, ... }
   const openGroups = new Set();
   const openSystems = new Set(); // רשימות הקווים סגורות כברירת מחדל
+  let railOpen = false; // כרטיסיית "רכבות" סגורה כברירת מחדל
   let selected = null;
   let adding = false;
   let seq = 0;
@@ -281,7 +282,7 @@
       ? "לחצו על המפה במקום התחנה החדשה. היא תיכנס לקו הנבחר במקום המתאים לפי הקרבה."
       : editRoute
         ? "גררו נקודה בקו כדי לעוות אותו. לחיצה על הקו מוסיפה נקודה, ולחיצה כפולה על נקודה מוחקת אותה."
-        : "גררו תחנה כדי להזיז אותה. לחיצה על תחנה פותחת שינוי שם ומחיקה.";
+        : "";
   }
 
   function resetLine(line) {
@@ -485,7 +486,7 @@
 
   // ---------- שכבת ממצאים ארכיאולוגיים ----------
   map.createPane("finds").style.zIndex = 450; // מעל הקווים, מתחת לתחנות
-  const findsLayer = L.layerGroup().addTo(map);
+  const findsLayer = L.layerGroup(); // כבויה כברירת מחדל, מדליקים בתיבת הסימון
   const findsRenderer = L.svg({ pane: "finds" });
 
   const FIND_POPUP = { maxWidth: Math.min(300, mapEl.clientWidth - 70), maxHeight: Math.max(200, Math.min(480, mapEl.clientHeight - 70)) };
@@ -717,8 +718,10 @@
       box.onchange = () => { box.checked ? typeOn.add(box.value) : typeOn.delete(box.value); renderTypes(); };
     });
     renderMarks();
-    setTypes(typeCats.map((c) => c.key));
+    // ברירת המחדל: רק בורות מים, מאגרים ובריכות, שבהם מתמקד הפרויקט
+    setTypes(["water"]);
     $("#show-types").disabled = false;
+    if (!$("#show-types").checked) $("#show-types").click();
     SharedMarks.load().then(applyMarks).then(() => { if (SharedMarks.editMode) startEditing(); });
   }).catch(() => {
     $("#show-types").disabled = true;
@@ -795,9 +798,24 @@
     $("#types-panel").hidden = !e.target.checked;
   };
 
+  // החץ בשורת השכבה סוגר ופותח את התוכן שלה, בלי לשנות את מה שמוצג במפה
+  document.querySelectorAll(".pl-fold").forEach((b) => {
+    b.onclick = () => {
+      const folder = document.getElementById(b.getAttribute("aria-controls"));
+      folder.hidden = !folder.hidden;
+      b.setAttribute("aria-expanded", String(!folder.hidden));
+    };
+  });
+
   function renderPanel() {
     const host = $("#planner-layers");
     host.innerHTML = "";
+    const rail = document.createElement("details");
+    rail.className = "pl-rail";
+    rail.open = railOpen;
+    rail.ontoggle = () => (railOpen = rail.open);
+    rail.innerHTML = "<summary>רכבות</summary>";
+    host.appendChild(rail);
     SYSTEMS.forEach((sys) => {
       const sl = lines.filter((l) => l.sys === sys).sort((x, y) => x.group.localeCompare(y.group, "he"));
       const box = document.createElement("div");
@@ -863,7 +881,7 @@
         });
       });
       box.appendChild(list);
-      host.appendChild(box);
+      rail.appendChild(box);
     });
   }
 
