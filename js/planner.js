@@ -488,10 +488,10 @@
   const findsLayer = L.layerGroup().addTo(map);
   const findsRenderer = L.svg({ pane: "finds" });
 
-  function findDot(latlng, color, title, html) {
+  function findDot(latlng, color, title, html, id) {
     L.circleMarker(latlng, { renderer: findsRenderer, pane: "finds", radius: 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1, bubblingMouseEvents: false })
       .bindTooltip(esc(title), { direction: "top", offset: [0, -6] })
-      .bindPopup(html, { maxWidth: 300, maxHeight: 280 })
+      .bindPopup(id ? () => popupEl(html, id) : html, { maxWidth: 300, maxHeight: 280 })
       .addTo(findsLayer);
   }
   const link = (url, label) => (safeUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${label}</a>` : "");
@@ -508,7 +508,7 @@
         ${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
         <p class="pl-find-meta">שנת חפירה: ${esc(p.year) || "לא צוין"}<br>דוח: ${esc(p.report)}${p.authors ? `<br>מחברים: ${esc(p.authors)}` : ""}${p.types.length ? `<br>סוג: ${p.types.map(esc).join(", ")}` : ""}</p>
         ${link(p.url, "לדוח המקור")}
-      </div>`);
+      </div>`, String(p.id));
     });
     aqueduct.forEach((f) => {
       const p = f.properties;
@@ -538,9 +538,100 @@
   const KIND_NAMES = { cistern: "בור מים / מאגר", pool: "בריכה", well: "באר", pit: "בור ספיגה, שיקוע או אשפה" };
   map.createPane("types").style.zIndex = 455; // מעל נקודות הממצאים, מתחת לתחנות
   const typesLayer = L.layerGroup();
+  const ringsLayer = L.layerGroup();
   const typesRenderer = L.svg({ pane: "types" });
   const typeOn = new Set();
   let typeCats = [], typeItems = [];
+
+  // נקודות שסומנו כרלוונטיות, לפי מזהה הממצא. הרשימה משותפת לכל המבקרים (js/shared-marks.js),
+  // ורק עורכות מחוברות יכולות לשנות אותה.
+  const marked = new Set();
+  let markedOnly = false;
+  let store = null; // פעולות העריכה, אחרי שספריית Firebase נטענה
+  let editor = false; // האם מחוברת עורכת
+  const isMarked = (it) => marked.has(String(it.p.id));
+  const markStatus = (text) => { $("#marks-status").textContent = text; $("#marks-status").hidden = !text; };
+  // קבלת רשימה מעודכנת מהשרת וציור של מה שהשתנה בלבד
+  function applyMarks(ids) {
+    const next = new Set(ids.map(String));
+    const changed = typeItems.filter((it) => next.has(String(it.p.id)) !== isMarked(it));
+    marked.clear();
+    next.forEach((id) => marked.add(id));
+    const filtered = markedOnly; // ביטול הסימון האחרון מכבה את הסינון
+    renderMarks();
+    if (!changed.length) return;
+    if (filtered || changed.some((it) => !it.p.cats.some((k) => typeOn.has(k)))) renderTypes();
+    else changed.forEach(drawRing);
+  }
+  async function saveMarks(action, ids) {
+    markStatus("שומר…");
+    try {
+      await store[action](ids);
+      markStatus("נשמר לכל המבקרים.");
+      return true;
+    } catch (e) {
+      markStatus(e.code === "permission-denied" ? "לחשבון הזה אין הרשאה לסמן. הסימון לא נשמר." : "השמירה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.");
+      return false;
+    }
+  }
+  // טבעת ורודה סביב נקודה מסומנת, בלי לצייר מחדש את הנקודה (כדי שהחלון הפתוח לא ייסגר)
+  function drawRing(it) {
+    it.ring?.remove();
+    it.ring = null;
+    if (!it.dot || !isMarked(it)) return;
+    it.ring = L.circleMarker(it.ll, { renderer: typesRenderer, pane: "types", radius: it.dot.options.radius + 5, color: "#F037B0", weight: 4, fillOpacity: 0, bubblingMouseEvents: false })
+      .on("click", () => it.dot?.openPopup()).addTo(ringsLayer).bringToBack(); // כל שטח הטבעת לחיץ, מתחת לנקודה עצמה
+  }
+  function renderMarks() {
+    const items = typeItems.filter(isMarked);
+    $("#marked-count").textContent = items.length;
+    $(".pl-marked").hidden = !items.length && !SharedMarks.editMode; // למבקרים: רק כשיש מה להראות
+    $("#marked-empty").hidden = items.length > 0 || !editor;
+    $("#marked-clear").hidden = !editor;
+    $("#marked-tools").hidden = !items.length;
+    if (!items.length) markedOnly = $("#marked-only").checked = false;
+    const list = $("#marked-list");
+    list.innerHTML = "";
+    items.forEach((it) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<button type="button" class="pl-marked-go">${esc(it.p.title)}${it.p.report ? ` · ${esc(it.p.report)}` : ""}</button>${editor ? `<button type="button" class="pl-marked-x" aria-label="ביטול הסימון: ${esc(it.p.title)}" title="ביטול הסימון">✕</button>` : ""}`;
+      li.querySelector(".pl-marked-go").onclick = () => {
+        map.setView(it.ll, Math.max(map.getZoom(), 16), { animate: false });
+        it.dot?.openPopup();
+        mapEl.scrollIntoView({ block: "nearest" }); // במסך צר המפה נמצאת מעל התפריט
+      };
+      if (editor) li.querySelector(".pl-marked-x").onclick = () => { map.closePopup(); saveMarks("remove", [String(it.p.id)]); };
+      list.appendChild(li);
+    });
+  }
+  // חלון של ממצא, ולעורכת מחוברת גם כפתור סימון וביטול. משמש את שתי שכבות הממצאים
+  function popupEl(html, id) {
+    const el = document.createElement("div");
+    el.innerHTML = html;
+    if (!editor) return el;
+    const row = document.createElement("div");
+    row.className = "pl-mark";
+    row.innerHTML = '<button type="button"></button>';
+    const btn = row.firstChild;
+    const sync = () => {
+      const on = marked.has(id);
+      btn.textContent = on ? "ביטול הסימון" : "סימון כרלוונטי";
+      btn.classList.toggle("on", on);
+    };
+    sync();
+    btn.onclick = async () => {
+      const add = !marked.has(id);
+      btn.disabled = true;
+      btn.textContent = "שומר…";
+      const ok = await saveMarks(add ? "add" : "remove", [id]);
+      btn.disabled = false;
+      sync();
+      if (!ok) btn.textContent = "לא נשמר. לנסות שוב";
+      else if (add && !$("#show-types").checked) $("#show-types").click(); // כדי שהטבעת תיראה
+    };
+    el.querySelector(".pl-find").appendChild(row);
+    return el;
+  }
   const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} ק״מ` : `${m} מ׳`);
 
   function typePopup(p) {
@@ -561,19 +652,23 @@
   }
   function renderTypes() {
     typesLayer.clearLayers();
+    ringsLayer.clearLayers();
     typeItems.forEach((it) => {
-      const on = it.p.cats.filter((k) => typeOn.has(k));
+      it.dot = it.ring = null;
+      // נקודה שסומנה כרלוונטית מוצגת תמיד, גם כשהסוג שלה כבוי
+      const on = isMarked(it) ? it.p.cats : markedOnly ? [] : it.p.cats.filter((k) => typeOn.has(k));
       if (!on.length) return;
       const deep = it.p.depth_m >= 5;
-      L.circleMarker(it.ll, {
+      it.dot = L.circleMarker(it.ll, {
         renderer: typesRenderer, pane: "types", radius: deep ? 10 : it.p.depth_m ? 8 : 6,
         color: it.p.kind ? "#1D1D1B" : "#fff", weight: deep ? 3 : 2, dashArray: it.p.approx ? "3 3" : null,
         fillColor: TYPE_COLORS[on[0]], fillOpacity: 0.9, bubblingMouseEvents: false,
       }).bindTooltip(esc(it.p.title), { direction: "top", offset: [0, -6] })
-        .bindPopup(typePopup(it.p), { maxWidth: 300, maxHeight: 280 })
+        .bindPopup(() => popupEl(typePopup(it.p), String(it.p.id)), { maxWidth: 300, maxHeight: 280 })
         .addTo(typesLayer);
+      drawRing(it);
     });
-    $("#types-count").textContent = typeOn.size ? `מוצגות ${typesLayer.getLayers().length} נקודות מתוך ${typeItems.length}` : "לא נבחר סוג. מסמנים סוג אחד או יותר.";
+    $("#types-count").textContent = typeOn.size || typesLayer.getLayers().length ? `מוצגות ${typesLayer.getLayers().length} נקודות מתוך ${typeItems.length}` : "לא נבחר סוג. מסמנים סוג אחד או יותר.";
   }
   function setTypes(keys) {
     typeOn.clear();
@@ -581,7 +676,7 @@
     document.querySelectorAll("#types-legend input").forEach((box) => { box.checked = typeOn.has(box.value); });
     renderTypes();
   }
-  fetch("data/archaeology-types.geojson").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((g) => {
+  fetch("data/archaeology-types.geojson").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async (g) => {
     typeCats = g.categories;
     typeItems = g.features.filter((f) => f.geometry).map((f) => ({ p: f.properties, ll: latLngOf(f) }));
     $("#types-legend").innerHTML = typeCats.map((c) => {
@@ -591,8 +686,10 @@
     document.querySelectorAll("#types-legend input").forEach((box) => {
       box.onchange = () => { box.checked ? typeOn.add(box.value) : typeOn.delete(box.value); renderTypes(); };
     });
+    renderMarks();
     setTypes(typeCats.map((c) => c.key));
     $("#show-types").disabled = false;
+    SharedMarks.load().then(applyMarks).then(() => { if (SharedMarks.editMode) startEditing(); });
   }).catch(() => {
     $("#show-types").disabled = true;
     $("#types-note").hidden = false;
@@ -600,9 +697,68 @@
   });
   $("#types-all").onclick = () => setTypes(typeCats.map((c) => c.key));
   $("#types-none").onclick = () => setTypes([]);
+  $("#marked-only").onchange = (e) => { markedOnly = e.target.checked; renderTypes(); };
+  $("#marked-clear").onclick = () => {
+    if (!confirm("לבטל את כל הסימונים? הם יימחקו אצל כל המבקרים.")) return;
+    map.closePopup();
+    saveMarks("remove", [...marked]);
+  };
+
+  // מצב עריכה (participate.html?edit): התחברות עם Google וסימון נקודות
+  const LOCAL_KEY = "ramla-relevant-finds"; // סימונים מהגרסה הקודמת, שנשמרו בדפדפן בלבד
+  function localMarks() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(LOCAL_KEY));
+      return Array.isArray(ids) ? ids.map(String) : [];
+    } catch { return []; }
+  }
+  async function startEditing() {
+    $("#marks-edit").hidden = false;
+    // רק שכבת הסוגים, כדי שלא ילחצו בטעות על נקודה מקבילה בשכבת הממצאים
+    if (SharedMarks.editUrl) {
+      if ($("#show-finds").checked) $("#show-finds").click();
+      if (!$("#show-types").checked) $("#show-types").click();
+    }
+    markStatus("מתחבר…");
+    try {
+      store = await SharedMarks.edit({
+        onIds: applyMarks,
+        onError: () => markStatus("אין חיבור לרשימה המשותפת."),
+        onUser: (user) => {
+          editor = !!user;
+          // בכתובת הרגילה, אחרי התנתקות הדף חוזר להיות דף של מבקר
+          SharedMarks.editMode = SharedMarks.editUrl || editor;
+          $("#marks-edit").hidden = !SharedMarks.editMode;
+          map.closePopup();
+          $("#marks-user").textContent = user ? `מחוברת: ${user.displayName || user.email}` : "";
+          $("#marks-signin").hidden = editor;
+          $("#marks-signout").hidden = !editor;
+          const n = localMarks().length;
+          $("#marks-import").hidden = !editor || !n;
+          $("#marks-import").textContent = `הוספת ${n} סימונים ששמורים בדפדפן הזה`;
+          markStatus("");
+          renderMarks();
+        },
+      });
+    } catch {
+      markStatus("מצב העריכה לא נטען. רעננו את הדף.");
+      return;
+    }
+    $("#marks-signin").disabled = false;
+    $("#marks-signin").onclick = () => store.signIn().catch((e) => {
+      if (e.code === "auth/popup-blocked") markStatus("הדפדפן חסם את חלון ההתחברות. אשרו חלונות קופצים לאתר ונסו שוב.");
+      else if (!/popup-closed|cancelled/.test(e.code)) markStatus("ההתחברות נכשלה. נסו שוב.");
+    });
+    $("#marks-signout").onclick = () => store.signOut();
+    $("#marks-import").onclick = async () => {
+      if (!(await saveMarks("add", localMarks()))) return;
+      localStorage.removeItem(LOCAL_KEY);
+      $("#marks-import").hidden = true;
+    };
+  }
   $("#show-types").onchange = (e) => {
-    if (e.target.checked) typesLayer.addTo(map);
-    else { map.closePopup(); map.removeLayer(typesLayer); }
+    if (e.target.checked) { typesLayer.addTo(map); ringsLayer.addTo(map); }
+    else { map.closePopup(); map.removeLayer(typesLayer); map.removeLayer(ringsLayer); }
     $("#types-panel").hidden = !e.target.checked;
   };
 
