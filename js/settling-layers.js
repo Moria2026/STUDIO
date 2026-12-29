@@ -58,7 +58,7 @@
     return section;
   }
   let questionTimer=0; function update(i,writeHash=true){
-    const wasQuestion=current===5; current=i; document.body.classList.toggle("settling-question-focus",i===5); if(i===5&&!wasQuestion){ clearTimeout(questionTimer); document.body.classList.add("settling-question-pause"); questionTimer=setTimeout(()=>document.body.classList.remove("settling-question-pause"),1000); } else if(i!==5){clearTimeout(questionTimer);document.body.classList.remove("settling-question-pause");}
+    const wasQuestion=current===5; current=i; window.StudioMobile?.update(i,6,false,false); document.body.classList.toggle("settling-question-focus",i===5); if(i===5&&!wasQuestion){ clearTimeout(questionTimer); document.body.classList.add("settling-question-pause"); questionTimer=setTimeout(()=>document.body.classList.remove("settling-question-pause"),1000); } else if(i!==5){clearTimeout(questionTimer);document.body.classList.remove("settling-question-pause");}
     if(i<4){
       stage=i;
       images.forEach((im,j)=>im.classList.toggle("is-active",j===Math.min(stage,3)));
@@ -115,7 +115,7 @@
   }
   fetch(deck.dataset.slides).then(r=>{if(!r.ok)throw Error("slides");return r.json()}).then(data=>{
     const mapFrame=createMap(data.slides);const diagramFrame=el("section","deck-slide-frame settling-diagram-frame");const diagram=graphic.querySelector(".settling-diagram-svg");diagramFrame.append(diagram);frames=[mapFrame,diagramFrame,createOriginal(data.slides[5])];
-    deck.append(...frames);deck.tabIndex=-1;
+    deck.append(...frames);deck.tabIndex=-1;window.StudioMobile?.bindNavigation(d=>goTo(current+d));
     breadcrumb=window.createStudioBreadcrumb?.("התמקמות",names.map((title,index)=>({title,index})),goTo);
     const start=Math.min(6,Math.max(1,parseInt(location.hash.slice(1),10)||1))-1;
     update(0,false);requestAnimationFrame(()=>goTo(start,true));

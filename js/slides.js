@@ -107,7 +107,7 @@
         slides.push(wrap);
       } else {
         const frame = tab==="history"&&Number(s.page)===17 ? (()=>{const box=document.createElement("div");box.className="deck-slide-frame history-origin-frame";box.append(img);return box;})() : wrapResearchHeading(img, s.page, tab);
-        deck.appendChild(frame); slides.push(frame);
+        const responsive=tab==="history"&&window.StudioMobile?window.StudioMobile.historyFrame(frame,s,studioSlideTitle(tab,s.page)):frame; deck.appendChild(responsive); slides.push(responsive);
       }
     });
 
@@ -166,6 +166,7 @@
       const items=list.map((slide,i)=>({...studioSlideTitle(tab,slide.page),index:i}));
       chapterBreadcrumb=window.createStudioBreadcrumb(chapterName,items,i=>{goTo(i);deck.focus({preventScroll:true});});
     }
+    window.StudioMobile?.bindNavigation(step);
     deck.tabIndex = 0;
     viewportHeight = deck.clientHeight;
     goTo(start, true, true);
@@ -244,7 +245,7 @@
     if (current === stationIndex && i !== stationIndex) stationMap?.clear();
     if(current===heritageIndex&&i!==heritageIndex)heritageMap?.clear();
     if(current!==i)slides[current]?.querySelector("video")?.pause();
-    current = clamp(i); if(mapStack&&current>=mapIndex&&current<=mapIndex+2){mapView=current;for(let j=mapIndex;j<=mapIndex+2;j++){slides[j].classList.toggle("is-map-view",j===mapView);slides[j].setAttribute("aria-hidden",String(j!==mapView));}}
+    current = clamp(i); window.StudioMobile?.update(current,slides.length,current===0&&location.pathname.endsWith("/metro.html"),false); if(mapStack&&current>=mapIndex&&current<=mapIndex+2){mapView=current;for(let j=mapIndex;j<=mapIndex+2;j++){slides[j].classList.toggle("is-map-view",j===mapView);slides[j].setAttribute("aria-hidden",String(j!==mapView));}}
     chapterBreadcrumb?.update(current);
     if(metroNav)document.body.classList.toggle("metro-cover-theme",current===0);
     if (document.body.dataset.metroNav==="breadcrumb") {
@@ -337,9 +338,10 @@
     const k=((desired[1].x-desired[0].x)*ddx+(desired[1].y-desired[0].y)*ddy)/(ddx*ddx+ddy*ddy);
     const tx=(desired[0].x+desired[1].x-k*(ref[0].x+ref[1].x))/2;
     const ty=(desired[0].y+desired[1].y-k*(ref[0].y+ref[1].y))/2;
-    const baseScale=Math.min(nr.width/2732,nr.height/1536);
+    const originalBox=svg.getAttribute("viewBox").split(/\s+/).map(Number);
+    const baseScale=Math.min(nr.width/originalBox[2],nr.height/originalBox[3]);
     const bw=nr.width/baseScale,bh=nr.height/baseScale;
-    const start=[(2732-bw)/2,(1536-bh)/2,bw,bh],scale=k/baseScale;
+    const start=[originalBox[0]+(originalBox[2]-bw)/2,originalBox[1]+(originalBox[3]-bh)/2,bw,bh],scale=k/baseScale;
     const finalW=nr.width/k,finalH=nr.height/k;
     const end=[(nr.left-tx)/k,(nr.top-ty)/k,finalW,finalH];
     national.classList.add("metro-zooming");
@@ -368,7 +370,7 @@
       const q=Math.min(1,(now-begin)/duration);paint(direction>0?q:1-q);
       if(q<1){raf=requestAnimationFrame(tick);return;}
       if(direction>0){goTo(mapIndex+1,true);city.classList.add("metro-city-copy-reveal");setTimeout(()=>city.classList.remove("metro-city-copy-reveal"),500);}
-      layer.remove();label.remove();originals.forEach(n=>n.style.opacity="");svg.setAttribute("viewBox","0 0 2732 1536");national.classList.remove("metro-zooming");
+      layer.remove();label.remove();originals.forEach(n=>n.style.opacity="");svg.setAttribute("viewBox",originalBox.join(" "));national.classList.remove("metro-zooming");
       if(direction<0)metroMap?.show(2);
       zoomBusy=false;const queued=zoomQueued;zoomQueued=0;if(queued)step(queued);
     };
@@ -386,7 +388,7 @@
     const triggerSite=()=>zoomToSite();
     site.addEventListener("click",e=>{e.stopPropagation();triggerSite();});site.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSite();}});
     const card=station.querySelector(".ramla-overview-card.selected");if(card){card.classList.add("site-zoom-card");card.setAttribute("role","button");card.tabIndex=0;card.setAttribute("aria-label","מעבר להתמקמות");card.addEventListener("click",triggerSite);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSite();}});}
-    const preload=new Image();preload.src="images/slides/settling/09.webp";
+    const phoneRoutes=document.createElement("div");phoneRoutes.className="studio-phone-routebar";phoneRoutes.setAttribute("aria-label","בחירת קו מטרו");["M1","M2","M3"].forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.route=label;b.setAttribute("aria-pressed","false");b.addEventListener("click",e=>{e.stopPropagation();metroMap.show(i,false);});phoneRoutes.append(b);});const rb=document.createElement("button");rb.type="button";rb.textContent="רמלה ↙";rb.addEventListener("click",triggerRamla);phoneRoutes.append(rb);slides[mapIndex].append(phoneRoutes);const mobileSite=station.querySelector(".metro-editorial-row.metro-editorial-emphasis");if(mobileSite){mobileSite.addEventListener("click",()=>{if(window.StudioMobile?.isPortrait())triggerSite();});}const preload=new Image();preload.src="images/slides/settling/09.webp";
   }
   function zoomToSite(direction=1){
     if(zoomBusy)return;
@@ -406,8 +408,8 @@
     const group=make("g",{transform:"translate("+localX+" "+localY+") scale("+localScale+")"});
     const aerial=make("image",{href:"images/slides/settling/09.webp",width:2732,height:1536,"clip-path":"url(#site-zoom-crop)"});
     group.append(aerial);camera.append(defs,city,group);section.append(camera);
-    const gutter=Math.max(20,Math.min(48,innerWidth*.032)),gap=Math.max(22,Math.min(48,innerWidth*.03)),padding=innerHeight*.04;
-    const content=r.width-2*gutter,visualW=innerWidth<=780?content:content*.72-gap,visualH=r.height-2*padding;
+    const phone=window.StudioMobile?.isPortrait();const gutter=phone?12:Math.max(20,Math.min(48,innerWidth*.032)),gap=Math.max(22,Math.min(48,innerWidth*.03)),padding=phone?16:innerHeight*.04;
+    const content=r.width-2*gutter,visualW=phone?content:innerWidth<=780?content:content*.72-gap,visualH=phone?Math.min(innerHeight*.45,innerWidth-24,390):r.height-2*padding;
     const fit=Math.min(visualW/1096,visualH/1064);
     const left=gutter+(visualW-1096*fit)/2,top=padding+(visualH-1064*fit)/2;
     const destScale=fit/localScale, destX=left-destScale*(localX+localScale*860),destY=top-destScale*(localY+localScale*252);
@@ -425,7 +427,7 @@
     paint(direction>0?0:1);requestAnimationFrame(tick);
   }
   function mapClickCue(node,done){
-    if(!node||reducedMotion.matches){done();return;}
+    if(!node||reducedMotion.matches||window.StudioMobile?.isPhone()){done();return;}
     const r=node.getBoundingClientRect(),original=document.querySelector(".metro-demo-cursor");
     if(!original||!r.width){done();return;}
     zoomBusy=true;
@@ -579,7 +581,7 @@ function setupMetroMap(wrap) {
   ];
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("class", "metro-map-hotspots");
-  svg.setAttribute("viewBox", "0 0 2732 1536");
+  const nationalView=()=>window.StudioMobile?.isPortrait()?"850 35 1030 1485":"0 0 2732 1536"; svg.setAttribute("viewBox",nationalView()); window.addEventListener("resize",()=>{if(!wrap.classList.contains("metro-zooming"))svg.setAttribute("viewBox",nationalView());});
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   svg.setAttribute("aria-label", "קווי המטרו M1 M2 M3");
   const mapArt=document.createElementNS(NS,"g");
@@ -650,9 +652,8 @@ function setupMetroMap(wrap) {
   });
 
   function point(anchor) {
-    const scale = Math.min(wrap.clientWidth / 2732, wrap.clientHeight / 1536);
-    return { x: (wrap.clientWidth - 2732 * scale) / 2 + anchor[0] * scale,
-             y: (wrap.clientHeight - 1536 * scale) / 2 + anchor[1] * scale };
+    const p=svg.createSVGPoint();p.x=anchor[0];p.y=anchor[1];const q=p.matrixTransform(svg.getScreenCTM()),r=wrap.getBoundingClientRect();
+    return {x:q.x-r.left,y:q.y-r.top};
   }
   function anchor(i) { return point([445 + 1.14 * (430 + lines[i].anchor[0]), -65 + 1.14 * (120 + lines[i].anchor[1])]); }
   function placeCursor(pos) {
@@ -684,7 +685,7 @@ function setupMetroMap(wrap) {
     const top = pos.y + h + 14 > wrap.clientHeight - 70 ? pos.y - h - 10 : pos.y + 14;
     popup.style.top = Math.max(8, Math.min(top, wrap.clientHeight - h - 8)) + "px";
     groups.forEach((g, k) => {
-      g.setAttribute("aria-pressed", String(k === i));
+      g.setAttribute("aria-pressed", String(k === i));wrap.querySelectorAll(".studio-phone-routebar [data-route]").forEach((btn,n)=>btn.setAttribute("aria-pressed",String(n===i)));
       g.classList.remove("demo-hover");
     });
     if (animate && !reduced.matches) {
@@ -726,7 +727,7 @@ function setupMetroMap(wrap) {
     groups.forEach(g => { g.classList.remove("demo-hover"); g.setAttribute("aria-pressed", "false"); });
     clickPulse.hidden = true;
     const dest = clickPos || anchor(i);
-    if (!animate || reduced.matches) {
+    if (!animate || reduced.matches || window.StudioMobile?.isPhone()) {
       restoreNativeCursor();
       position = dest;
       groups[i].setAttribute("aria-pressed", "true");
@@ -769,7 +770,7 @@ function setupMetroMap(wrap) {
     popup.classList.remove("expanding", "expanded");
     restoreNativeCursor();
     cursor.classList.remove("moving");
-    groups.forEach(g => {g.classList.remove("demo-hover");g.setAttribute("aria-pressed", "false");});
+    groups.forEach(g => {g.classList.remove("demo-hover");g.setAttribute("aria-pressed", "false");});wrap.querySelectorAll(".studio-phone-routebar [data-route]").forEach(btn=>btn.setAttribute("aria-pressed","false"));
   }
   function depart(done) {
     if (departing) return;
@@ -780,7 +781,7 @@ function setupMetroMap(wrap) {
     stage = -1;
     popup.hidden = true;
     clickPulse.hidden = true;
-    groups.forEach(g => {g.classList.remove("demo-hover");g.setAttribute("aria-pressed", "false");});
+    groups.forEach(g => {g.classList.remove("demo-hover");g.setAttribute("aria-pressed", "false");});wrap.querySelectorAll(".studio-phone-routebar [data-route]").forEach(btn=>btn.setAttribute("aria-pressed","false"));
     const dest = realPointer();
     const start = visiblePointer();
     const duration = Math.max(480, Math.min(900, 420 + Math.hypot(dest.x-start.x,dest.y-start.y)*.55));
