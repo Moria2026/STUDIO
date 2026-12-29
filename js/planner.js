@@ -585,7 +585,6 @@
   function renderMarks() {
     const items = typeItems.filter(isMarked);
     $("#marked-count").textContent = items.length;
-    $(".pl-marked").hidden = !items.length && !SharedMarks.editMode; // למבקרים: רק כשיש מה להראות
     $("#marked-empty").hidden = items.length > 0 || !editor;
     $("#marked-clear").hidden = !editor;
     $("#marked-tools").hidden = !items.length;
@@ -704,7 +703,8 @@
     saveMarks("remove", [...marked]);
   };
 
-  // מצב עריכה (participate.html?edit): התחברות עם Google וסימון נקודות
+  // עריכה: התחברות עם Google דרך הכפתור "כניסה לעריכה" וסימון נקודות.
+  // ספריית Firebase נטענת רק בלחיצה, או מיד בכתובת ?edit ולמי שכבר התחברה בדפדפן הזה
   const LOCAL_KEY = "ramla-relevant-finds"; // סימונים מהגרסה הקודמת, שנשמרו בדפדפן בלבד
   function localMarks() {
     try {
@@ -713,7 +713,7 @@
     } catch { return []; }
   }
   async function startEditing() {
-    $("#marks-edit").hidden = false;
+    $("#marks-signin").disabled = true;
     // רק שכבת הסוגים, כדי שלא ילחצו בטעות על נקודה מקבילה בשכבת הממצאים
     if (SharedMarks.editUrl) {
       if ($("#show-finds").checked) $("#show-finds").click();
@@ -726,9 +726,6 @@
         onError: () => markStatus("אין חיבור לרשימה המשותפת."),
         onUser: (user) => {
           editor = !!user;
-          // בכתובת הרגילה, אחרי התנתקות הדף חוזר להיות דף של מבקר
-          SharedMarks.editMode = SharedMarks.editUrl || editor;
-          $("#marks-edit").hidden = !SharedMarks.editMode;
           map.closePopup();
           $("#marks-user").textContent = user ? `מחוברת: ${user.displayName || user.email}` : "";
           $("#marks-signin").hidden = editor;
@@ -742,20 +739,25 @@
       });
     } catch {
       markStatus("מצב העריכה לא נטען. רעננו את הדף.");
-      return;
     }
     $("#marks-signin").disabled = false;
-    $("#marks-signin").onclick = () => store.signIn().catch((e) => {
+  }
+  $("#marks-signin").onclick = async () => {
+    if (!store) await startEditing();
+    if (!store) return; // הטעינה נכשלה, וההודעה כבר מוצגת
+    try {
+      await store.signIn();
+    } catch (e) {
       if (e.code === "auth/popup-blocked") markStatus("הדפדפן חסם את חלון ההתחברות. אשרו חלונות קופצים לאתר ונסו שוב.");
       else if (!/popup-closed|cancelled/.test(e.code)) markStatus("ההתחברות נכשלה. נסו שוב.");
-    });
-    $("#marks-signout").onclick = () => store.signOut();
-    $("#marks-import").onclick = async () => {
-      if (!(await saveMarks("add", localMarks()))) return;
-      localStorage.removeItem(LOCAL_KEY);
-      $("#marks-import").hidden = true;
-    };
-  }
+    }
+  };
+  $("#marks-signout").onclick = () => store.signOut();
+  $("#marks-import").onclick = async () => {
+    if (!(await saveMarks("add", localMarks()))) return;
+    localStorage.removeItem(LOCAL_KEY);
+    $("#marks-import").hidden = true;
+  };
   $("#show-types").onchange = (e) => {
     if (e.target.checked) { typesLayer.addTo(map); ringsLayer.addTo(map); }
     else { map.closePopup(); map.removeLayer(typesLayer); map.removeLayer(ringsLayer); }
