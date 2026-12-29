@@ -29,7 +29,7 @@
 html:not(.springs) #motion button:active,html:not(.springs) .enter:active{transform:scale(.96)}
 
 /* --- הפנורמה --- */
-#world{position:relative;background:#FFFFFF;overflow:hidden}
+#world{position:relative;background:#FFFFFF;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #cut{height:clamp(320px,59svh,610px);width:100%;touch-action:none;cursor:grab}
 #cut:active{cursor:grabbing}
 /* שרטוטי הרצף: עובי הקו נשאר קבוע על המסך בכל זום, דרך המשתנה --k (cover/section.js, applyView) */
