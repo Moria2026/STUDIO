@@ -468,7 +468,7 @@
     site.classList.add("metro-site-zoom-target");site.setAttribute("role","button");site.setAttribute("tabindex","0");site.setAttribute("aria-label","התמקמות במתחם רמלה מרכז");
     const triggerSite=()=>zoomToSite();
     site.addEventListener("click",e=>{e.stopPropagation();triggerSite();});site.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSite();}});
-    const phoneRoutes=document.createElement("div");phoneRoutes.className="studio-phone-routebar";phoneRoutes.setAttribute("aria-label","בחירת קו מטרו");["M1","M2","M3"].forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.route=label;b.setAttribute("aria-pressed","false");b.addEventListener("click",e=>{e.stopPropagation();metroMap.show(i,false);});phoneRoutes.append(b);});const rb=document.createElement("button");rb.type="button";rb.textContent="רמלה ↙";rb.addEventListener("click",triggerRamla);phoneRoutes.append(rb);slides[mapIndex].append(phoneRoutes);const preload=new Image();preload.src="images/slides/settling/09.webp";
+    const phoneRoutes=document.createElement("div");phoneRoutes.className="studio-phone-routebar";phoneRoutes.setAttribute("aria-label","בחירת קו מטרו");["M1","M2","M3"].forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.route=label;b.setAttribute("aria-pressed","false");b.addEventListener("click",e=>{e.stopPropagation();metroMap.show(i,false);});phoneRoutes.append(b);});const rb=document.createElement("button");rb.type="button";rb.textContent="רמלה ↙";rb.addEventListener("click",triggerRamla);phoneRoutes.append(rb);slides[mapIndex].append(phoneRoutes);for(const file of ["registered-aerial.webp","transport.png"]){const preload=new Image();preload.src="images/slides/settling/"+file;}
   }
   function zoomToSite(direction=1){
     if(zoomBusy)return;
@@ -486,7 +486,7 @@
     const localScale=dot/den,localX=ax-localScale*bx,localY=ay-localScale*by;
     const defs=make("defs"),cp=make("clipPath",{id:"site-zoom-crop"});cp.append(make("rect",{x:860,y:252,width:1096,height:1064}));defs.append(cp);
     const group=make("g",{transform:"translate("+localX+" "+localY+") scale("+localScale+")"});
-    const aerial=make("image",{href:"images/slides/settling/09.webp",width:2732,height:1536,"clip-path":"url(#site-zoom-crop)"});
+    const aerial=make("image",{href:"images/slides/settling/registered-aerial.webp",x:860,y:252,width:1096,height:1064,"clip-path":"url(#site-zoom-crop)"});
     // Blend from the station outwards before revealing the final rectangular crop.
     const blend=make("radialGradient",{id:"site-blend",gradientUnits:"userSpaceOnUse",cx:1305,cy:787,r:900});
     blend.append(make("stop",{offset:".52","stop-color":"white"}),make("stop",{offset:1,"stop-color":"black"}));
@@ -494,7 +494,8 @@
     mask.append(make("rect",{x:860,y:252,width:1096,height:1064,fill:"url(#site-blend)"}));
     defs.append(blend,mask);
     aerial.setAttribute("mask","url(#site-soft-edge)");
-    group.append(aerial);camera.append(defs,city,group);section.append(camera);
+    const routes=make("image",{href:"images/slides/settling/transport.png",x:860,y:252,width:1096,height:1064,mask:"url(#site-soft-edge)"});
+    group.append(aerial,routes);camera.append(defs,city,group);section.append(camera);
     const phone=window.StudioMobile?.isPortrait();const gutter=phone?12:Math.max(20,Math.min(48,innerWidth*.032)),gap=Math.max(22,Math.min(48,innerWidth*.03)),padding=phone?16:innerHeight*.04;
     const content=r.width-2*gutter,visualW=phone?content:innerWidth<=780?content:content*.72-gap,visualH=phone?Math.min(innerHeight*.45,innerWidth-24,390):r.height-2*padding;
     const fit=Math.min(visualW/1096,visualH/1064);
@@ -529,7 +530,7 @@
   function step(d) {
     if(introBusy){queuedIntroStep=d;return;}
     if(zoomBusy){zoomQueued=d;return;}
-    const at = target ?? nearest(); if(d<0&&at===0&&target===null&&location.pathname.endsWith("/history.html")){window.navigateStudioChapter("settling.html#6");return;}
+    const at = target ?? nearest(); if(d<0&&at===0&&target===null&&location.pathname.endsWith("/history.html")){window.navigateStudioChapter("settling.html#5");return;}
     if(metroNav&&at===0&&d>0&&target===null){enterMetroSite();return;}
     if(at===tamaIndex&&tama&&target===null&&tama.step(d))return;
     if (at === mapIndex && metroMap) {

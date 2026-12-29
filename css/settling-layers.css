@@ -115,3 +115,6 @@ body.settling-question-focus.settling-question-pause .site-header .container {op
 .settling-key-row[hidden] {display:none;}
 .settling-map-aside {justify-content:center;}
 @media(max-width:780px){.settling-map-key{position:absolute;left:0;bottom:25%;display:flex;width:135px;gap:3px;}.settling-key-row{font-size:10px;}}
+.settling-key-swatch.site {border-top:2px solid #151515;}
+.settling-key-swatch.light {border-color:#714824;}
+.settling-key-swatch.rail {border-color:#212121;}
