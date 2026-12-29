@@ -10,7 +10,7 @@ M = 40; G = 520; GAP = 3.0                                            # units pe
 # left to right on the screen: file, name on the page, pixels per metre (estimated from storeys, doors and the White Tower, 30 m)
 FRONTS = [
     ('hagana-north', 'רחוב ההגנה, צד צפוני', 6.8),
-    (None, 'שדרות הרצל, ליד מצודת טיגארט', 64),                       # no picture of this part: an empty stretch, 64 m wide, positions in metres
+    ('herzl-tegart', 'שדרות הרצל, ליד מצודת טיגארט', 8.2),
     ('herzl-north', 'רחוב הרצל, צד צפוני', 14.5),
     ('sadeh-north-west', 'רחוב יצחק שדה, צד צפון־מערבי', 11),
     ('station', 'תחנת הרכבת רמלה', 55),
@@ -28,16 +28,18 @@ AXIS = {'hagana-south': (1, 0), 'dani-mas': (1, 0), 'sadeh-north-west': (.7071, 
 ANCHORS = {
     'hagana-south': [(308, 1843), (453, 1402), (502, 1268), (535, 1218), (655, 825), (692, 728), (706, 675)],   # corner of Herzl ... the garden ... Trumpeldor
     'dani-mas': [(350, 1900), (430, 1608), (598, 957), (692, 640), (865, 0)],                                    # the kiosk, the White Tower, two buildings, the roundabout
+    'herzl-tegart': [(85, 180), (155, 755), (230, 1350)],                                                        # HaShomer, Golomb, David Marcus; the street bends, so in metres along it from the corner of HaHagana
     'sadeh-north-west': [(21.2, 1335), (183.8, 1955)]}                                                           # HaAtzel, Shpinoza
 # The water finds of data/archaeology-types.geojson that lie along the fronts. Sizes and depths in metres.
 # The top of every find is drawn .4 m below the street, and its height is its full depth. 2 m is assumed where a size is unknown (dashed).
-# id, front, place (None: by the map; a number: metres in the empty stretch; 'e14': metres east of the map point), title, note, width, depth or None,
+# id, front, place (None: by the map; a number: metres along Herzl from the corner of HaHagana; 'e14': metres east of the map point), title, note, width, depth or None,
 # picture, card: None = the picture fills the true outline, (width, height, shift) = the find is too small to show one, so it stands enlarged below it
 WATER = [
-    ('25732', None, 7.5, 'בור מים, רחוב גולומב', 'לפחות 2.5 מ׳ · לא נחפר עד הסוף', 2, 2.5, 'golomb-cistern', (12, 10.5, 0)),
-    ('25064', None, 22.5, 'בריכה ובור, דוד מרכוס', 'הבריכה: לפחות 0.8 מ׳', 2, .8, 'marcus-pool', (14, 10.5, 0)),
-    ('1810', None, 38.5, 'בור מים בהרצל (א)', 'עומק לא ידוע', 2, None, 'herzl-cistern-1', (14, 10.5, 0)),
-    ('1810', None, 54.5, 'בור מים בהרצל (ב)', 'עומק לא ידוע', 2, None, 'herzl-cistern-2', (14, 10.5, 0)),
+    ('25732', 'herzl-tegart', 145, 'בור מים, רחוב גולומב', 'לפחות 2.5 מ׳ · לא נחפר עד הסוף', 2, 2.5, 'golomb-cistern', (12, 10.5, 0)),
+    ('25064', 'herzl-tegart', 260, 'בריכה ובור, דוד מרכוס', 'הבריכה: לפחות 0.8 מ׳', 2, .8, 'marcus-pool', (14, 10.5, 0)),
+    # the two cisterns of 1810 share one point of the map, at 281 m: they stand side by side near it, clear of the picture before them
+    ('1810', 'herzl-tegart', 277, 'בור מים בהרצל (א)', 'עומק לא ידוע', 2, None, 'herzl-cistern-1', (14, 10.5, 0)),
+    ('1810', 'herzl-tegart', 293, 'בור מים בהרצל (ב)', 'עומק לא ידוע', 2, None, 'herzl-cistern-2', (14, 10.5, 0)),
     ('25765', 'sadeh-north-west', None, 'בור מים, יצחק שדה 15', 'עומק לא ידוע · הבור לא צולם. בצילום: · קשת מאותה חפירה', 2, None, 'sadeh-courtyard', (14, 10.5, 0)),
     ('26032', 'dani-mas', None, 'מאגר מים, רחוב דני מס', 'עומק כ־7 מ׳ · הקיר יושר, וקצהו הושלם', 24.5, 7, 'dani-mas-reservoir', None),
     ('wm-east', 'dani-mas', None, 'המסגד הלבן, המאגר המזרחי', 'עומק כ־8 מ׳ · הדמיה מצילום אחד לשלושת המאגרים', 25, 8, 'white-mosque-arcade-25', None),
@@ -50,9 +52,9 @@ WATER_CREDITS = {
     'dani-mas': [('מאגר דני מס: ט׳ רוגובסקי, רשות העתיקות', IAA + '26032&mag_id=133')],
     'hagana-south': [('הבור ליד הבריכה: אסף פרץ, רשות העתיקות', IAA + '25741&mag_id=128')],
     'sadeh-north-west': [('צילום: אסף פרץ, רשות העתיקות', IAA + '25765&mag_id=128')],
-    None: [('גולומב: אסף פרץ, רשות העתיקות', IAA + '25732&mag_id=128'),
-           ('דוד מרכוס: רון טואג ואחרים, רשות העתיקות', IAA + '25064&mag_id=124'),
-           ('הרצל: צ׳ שגיב, רשות העתיקות', IAA + '1810&mag_id=118')]}
+    'herzl-tegart': [('רשות העתיקות: אסף פרץ (גולומב)', IAA + '25732&mag_id=128'),
+           ('רון טואג ואחרים (מרכוס)', IAA + '25064&mag_id=124'),
+           ('צ׳ שגיב (הרצל)', IAA + '1810&mag_id=118')]}
 DISTRICT = ((25511, 31511), 'station', 1000)                          # the planned district (pink), above the ground
 
 def size(path):
@@ -80,15 +82,14 @@ POINTS = {f['properties']['id']: f['geometry']['coordinates'] for f in json.load
 PPM = {f: p for f, _, p in FRONTS}
 def along(f, id):                                                     # a point of the map -> pixel in the picture of front f
     lon, lat = POINTS[id]; n = 2**18; tx, ty = TILE[f]; ax, ay = AXIS[f]
-    q = ((lon + 180)/360*n - tx)*256*ax + ((1 - math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n - ty)*256*ay
+    return on_picture(f, ((lon + 180)/360*n - tx)*256*ax + ((1 - math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n - ty)*256*ay)
+def on_picture(f, q):                                                 # a position along the street -> pixel in the picture
     A = ANCHORS[f]
     i = max(0, min(len(A) - 2, sum(q > a[0] for a in A) - 1)); (a, pa), (b, pb) = A[i], A[i + 1]
     return pa + (q - a)*(pb - pa)/(b - a)
 
 at = {}; segs = []; imgs = []; x = float(x0)
 for f, name, ppm in FRONTS:
-    if f is None:                                                     # the stretch without a picture
-        at[f] = (x, M); segs.append([name, U(x), U(x + ppm*M), 0]); x += ppm*M + GAP*M; continue
     w, h = size(f'{ROOT}/cover/fronts/{f}.webp'); k = M/ppm; at[f] = (x, k)
     imgs.append(f'<image class="photo" href="cover/fronts/{f}.webp" x="{x:.1f}" y="{G - h*k:.1f}" width="{w*k:.1f}" height="{h*k:.1f}" preserveAspectRatio="none"/>')
     segs.append([name, U(x), U(x + w*k), round(h/ppm, 1)]); x += w*k + GAP*M
@@ -117,7 +118,7 @@ def text(x, y, t, size, weight): return f'<text x="{x:.1f}" y="{y:.1f}" directio
 def picture(n, x, y, w, h): return f'<g class="find-photo"><image href="cover/underground/{n}.webp" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" preserveAspectRatio="xMidYMid slice"/><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="none" {line(False)}/></g>'
 for id, f, place, title, note, w, d, pic, card in WATER:
     X, k = at[f]
-    if isinstance(place, (int, float)): c = X + place*k
+    if isinstance(place, (int, float)): c = X + on_picture(f, place)*k
     else: c = X + along(f, id)*k - (float(place[1:])*M if place else 0)   # on a south side east is to the left
     top = G + .4*M; w *= M; bottom = top + (d or 2)*M; g = ''
     dots.append(f'<circle class="water-point" cx="{c:.1f}" cy="{G - 24}" r="24" fill="{BLUE}" stroke="#fff" stroke-width="6"/>')
@@ -138,7 +139,7 @@ spans.sort()
 for p, q in zip(spans, spans[1:]):
     if p[1] > q[0] and (p[2] in dict((w[3], 1) for w in WATER) or q[2] in dict((w[3], 1) for w in WATER)): print('WATER OVERLAP', p, q)
 fut = next(e for e in children(over[len('<g id="ps_photos">'):over.rindex('</g>')]) if 'ps_fut_above' in e[:200])
-over = f'<g id="ps_photos"><g transform="translate({shift(*DISTRICT):.1f} 0)">{fut}</g>' + ''.join(imgs) + text(at[None][0] + 32*M, G - 90, 'אין צילום של הקטע הזה', 60, 400) + ''.join(dots) + '</g>'
+over = f'<g id="ps_photos"><g transform="translate({shift(*DISTRICT):.1f} 0)">{fut}</g>' + ''.join(imgs) + ''.join(dots) + '</g>'
 defs = re.sub(r'(<clipPath id="ps_below">\s*<rect[^>]*? width=")([\d.]+)"', lambda q: f'{q.group(1)}{max(float(q.group(2)), WORLD + 400):.0f}"', defs)
 
 names = {f: n for f, n, _ in FRONTS}
