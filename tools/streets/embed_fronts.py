@@ -20,22 +20,7 @@ FRONTS = [
     ('hagana-south', 'רחוב ההגנה, ליד בריכת הקשתות', 6.4)]
 START = ('hagana-south', 1040)                                        # the page opens here: front, pixel in its picture
 # the underground: x of the sheet in BASE -> (left, right) of its drawing there, front, pixel of its middle in that front's picture
-FINDS = {
-    '1381.6': ((1426, 2358), 'hagana-south', '1575'),                 # the Pool of the Arches, by its point on the map (its later finds are drawn to its right)
-    '11416.0': ((11416, 12260), 'herzl-north', 170),                  # Herzl 79
-    '12005.8': ((12006, 12806), 'herzl-north', 1080),                 # St Joseph
-    '20504.4': ((20504, 21804), 'herzl-north', 1750),                 # the museum
-    '12599.2': ((12461, 13617), 'herzl-south', 190),                  # the market
-    '15593.6': ((15594, 16914), 'herzl-south', 640),                  # the Great Mosque
-    '17057.6': ((17058, 17466), 'herzl-south', 950),
-    '14301.6': ((14302, 14630), 'herzl-south', 1120),                 # the minaret
-    '14549.6': ((14550, 15014), 'herzl-south', 1300),
-    '14933.6': ((14914, 15594), 'herzl-south', 1550),
-    '5838.4': ((5818, 6578), 'sadeh-south-east', 1150),               # places whose position is not documented
-    '25090.8': ((25091, 25851), 'sadeh-south-east', 1440),
-    '25758.8': ((25759, 26879), 'sadeh-south-east', 1790),
-    '25490.8': ((26171, 27451), 'station', 1000)}                     # the metro station: its box
-OLD = {'-1616.0'}                                                     # the single White Mosque cistern: replaced by the three of the map (WATER)
+FINDS = {'25490.8': ((26171, 27451), 'station', 1000)}                # the metro station: its box. The other sheets of BASE were finds known only as drawings: left out
 # The map: along each front, street-map pixels (zoom 18, counted from tile TILE) -> pixels of the picture. Read off corners, buildings and the tower.
 # The point is measured along the axis of the street, (dx, dy) on the map.
 TILE = {'hagana-south': (156462, 106512), 'dani-mas': (156459, 106516), 'sadeh-north-west': (156466, 106515)}
@@ -45,6 +30,7 @@ ANCHORS = {
     'dani-mas': [(350, 1900), (430, 1608), (598, 957), (692, 640), (865, 0)],                                    # the kiosk, the White Tower, two buildings, the roundabout
     'sadeh-north-west': [(21.2, 1335), (183.8, 1955)]}                                                           # HaAtzel, Shpinoza
 # The water finds of data/archaeology-types.geojson that lie along the fronts. Sizes and depths in metres.
+# The top of every find is drawn .4 m below the street, and its height is its full depth. 2 m is assumed where a size is unknown (dashed).
 # id, front, place (None: by the map; a number: metres in the empty stretch; 'e14': metres east of the map point), title, note, width, depth or None,
 # picture, card: None = the picture fills the true outline, (width, height, shift) = the find is too small to show one, so it stands enlarged below it
 WATER = [
@@ -54,11 +40,11 @@ WATER = [
     ('1810', None, 54.5, 'בור מים בהרצל (ב)', 'עומק לא ידוע', 2, None, 'herzl-cistern-2', (14, 10.5, 0)),
     ('25765', 'sadeh-north-west', None, 'בור מים, יצחק שדה 15', 'עומק לא ידוע · הבור לא צולם. בצילום: · קשת מאותה חפירה', 2, None, 'sadeh-courtyard', (14, 10.5, 0)),
     ('26032', 'dani-mas', None, 'מאגר מים, רחוב דני מס', 'עומק כ־7 מ׳', 24.5, 7, 'dani-mas-reservoir', None),
-    ('wm-east', 'dani-mas', None, 'המסגד הלבן, המאגר המזרחי', 'עומק כ־8 מ׳', 25, 8, None, None),
-    ('wm-south', 'dani-mas', None, 'המסגד הלבן, המאגר הדרומי', 'עומק כ־8 מ׳ · לא ידוע איזה מהמאגרים צולם', 38, 8, 'white-mosque-cisterns', None),
-    ('wm-west', 'dani-mas', None, 'המסגד הלבן, המאגר המערבי', 'עומק כ־8 מ׳', 25, 8, None, None),
-    ('25741', 'hagana-south', 'e14', 'בור מים ליד הבריכה', 'לפחות 1.6 מ׳', 3, 1.6, 'arches-yard-cistern', (14, 10.5, -7.5)),
-    ('1575', 'hagana-south', None, 'בריכת הקשתות', 'עומק כ־8 מ׳', 0, 9.9, None, None)]                  # drawn by its sheet: only the name and the point
+    ('wm-east', 'dani-mas', None, 'המסגד הלבן, המאגר המזרחי', 'עומק כ־8 מ׳ · צילום אחד לשלושת המאגרים', 25, 8, 'white-mosque-cisterns', None),
+    ('wm-south', 'dani-mas', None, 'המסגד הלבן, המאגר הדרומי', 'עומק כ־8 מ׳ · צילום אחד לשלושת המאגרים', 38, 8, 'white-mosque-cisterns', None),
+    ('wm-west', 'dani-mas', None, 'המסגד הלבן, המאגר המערבי', 'עומק כ־8 מ׳ · צילום אחד לשלושת המאגרים', 25, 8, 'white-mosque-cisterns', None),
+    ('25741', 'hagana-south', 'e14', 'בור מים ליד הבריכה', 'לפחות 1.6 מ׳', 3, 1.6, 'arches-yard-cistern', (14, 10.5, -7.6)),
+    ('1575', 'hagana-south', None, 'בריכת הקשתות', 'עומק כ־8 מ׳', 24, 8, 'pool-of-arches', None)]
 IAA = 'https://hadashot.iaa.org.il/report_detail.aspx?id='
 WATER_CREDITS = {
     'dani-mas': [('מאגר דני מס: ט׳ רוגובסקי, רשות העתיקות', IAA + '26032&mag_id=133')],
@@ -110,13 +96,14 @@ WORLD = x - x0
 
 i = body.index('<g id="ps_photos">'); under, over = body[:i], body[i:]
 head = re.match(r'\s*<g\b[^>]*>', under).group(0); sheets = {}; key = None
+KEYS = ['-1616.0', '1381.6', '5838.4', '11416.0', '12005.8', '12599.2', '14301.6', '14549.6', '14933.6', '15593.6', '17057.6', '20504.4', '25090.8', '25490.8', '25758.8']   # the sheets of BASE
 for el in children(under[len(head):under.rindex('</g>')]):
     m = re.search(r'<g transform="translate\(([-\d.]+) ', el)
     # a photograph stands after the drawing it belongs to; the clip of the cisterns stands before it
     if el.startswith('<clipPath id="st_cistern"'): key = '-1616.0'
-    elif m and (m.group(1) in FINDS or m.group(1) in OLD): key = m.group(1)
+    elif m and m.group(1) in KEYS: key = m.group(1)
     sheets.setdefault(key, []).append(el)
-assert set(sheets) == set(FINDS) | OLD, set(sheets) ^ set(FINDS)
+assert set(FINDS) <= set(sheets), set(FINDS) - set(sheets)
 moved = []; spans = []; shift = lambda span, f, px: at[f][0] + (along(f, px) if isinstance(px, str) else px)*at[f][1] - sum(span)/2
 for key, ((a, b), f, px) in FINDS.items():
     dx = shift((a, b), f, px); spans.append((a + dx, b + dx, key))
@@ -132,11 +119,11 @@ for id, f, place, title, note, w, d, pic, card in WATER:
     X, k = at[f]
     if isinstance(place, (int, float)): c = X + place*k
     else: c = X + along(f, id)*k - (float(place[1:])*M if place else 0)   # on a south side east is to the left
-    top = G + .4*M; w *= M; bottom = G + (d or 2.4)*M; g = ''
+    top = G + .4*M; w *= M; bottom = top + (d or 2)*M; g = ''
     dots.append(f'<circle class="water-point" cx="{c:.1f}" cy="{G - 24}" r="24" fill="{BLUE}" stroke="#fff" stroke-width="6"/>')
     if card:                                                          # small: its true size, a line, and the picture enlarged below
         cw, ch, dx = card[0]*M, card[1]*M, card[2]*M; y = G + 4.2*M; cc = c + dx
-        g += f'<path d="M{c - w/2:.1f} {bottom:.1f}V{top:.1f}H{c + w/2:.1f}V{bottom:.1f}" fill="#f3eee6" {line(d is None)}/><path d="M{c - w/2:.1f} {bottom:.1f}H{c + w/2:.1f}" fill="none" {line(True)}/>'
+        g += f'<path d="M{c - w/2:.1f} {bottom:.1f}V{top:.1f}H{c + w/2:.1f}V{bottom:.1f}" fill="#f3eee6" {line(d is None or id == '25732')}/><path d="M{c - w/2:.1f} {bottom:.1f}H{c + w/2:.1f}" fill="none" {line(True)}/>'
         g += f'<path d="M{c:.1f} {bottom:.1f}L{max(cc - cw/2, min(cc + cw/2, c)):.1f} {y:.1f}" fill="none" stroke="{BLUE}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>' + picture(pic, cc - cw/2, y, cw, ch)
         spans.append((cc - cw/2, cc + cw/2, title)); y += ch
     elif w:
