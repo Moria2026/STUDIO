@@ -24,8 +24,8 @@ function walker(x,i){
 let walkerN=0;
 const crowd=SECTION.segs.map(([name,a,b])=>{const n=Math.max(1,Math.round((b-a)/(name.includes('שוק')?45:200)));return many(n,j=>walker(a+(j+.5)*(b-a)/n-30,walkerN++));}).join('');
 const exhibits=['jug','bowl','disc','weight0','plaque','weight1','shell','weight2','weight3'];
-// The Israel Railways train is a photo, straightened and cut out by tools/streets/align_train.py: an engine and two coaches, 75 m at the scale of the section.
-const RAIL=618,railcars='<image href="cover/israel-railways.webp" x="0" y="-20" width="'+RAIL+'" height="38" preserveAspectRatio="none"/>';
+// The Israel Railways train is a photo, straightened and cut out by tools/streets/align_train.py: an engine and four coaches, 129.3 m at the scale of the section.
+const RAIL=1058,railcars='<image href="cover/israel-railways.webp?v=4" x="0" y="-20" width="'+RAIL+'" height="38" preserveAspectRatio="none"/>';
 // The section below the street, drawn to the documented depths (תיק התיעוד, עמ׳ 105):
 // fill to 3 m, sand and clay to the bottom of the boreholes at ~12 m, kurkar 18–25 m, kurkar and clay below. The metro runs at 37.5 m (station section 1-1, תת״ל 101/א).
 // The patterns tile on their own widths; the loop's seam is a few units of pattern phase and does not show.
@@ -93,6 +93,8 @@ function metroCar(cab){
 }
 const metro='<g transform="translate(0 365)">'+[CAR,CAR*2+4].map(x=>ink(box(x-.5,2.5,5,22)+'M'+(x+1)+' 2.5v22M'+(x+3)+' 2.5v22',.7,'#FFFFFF')).join('')+
  '<g transform="translate('+CAR+' 0) scale(-1 1)">'+metroCar(true)+'</g><g transform="translate('+(CAR+4)+' 0)">'+metroCar(false)+'</g><g transform="translate('+(CAR*2+8)+' 0)">'+metroCar(true)+'</g></g>';
+// Both trains run at one speed, in units a second: about 63 km/h at the scale of the section.
+const SPEED=142.8;
 // Depth marks on the right wall of the cut (Hebrew reads from the right), placed every frame.
 const marks=[[3,'3 מ׳',1],[12,'12 מ׳',1],[18,'18 מ׳',1],[25,'25 מ׳',1],[37.5,'37.5 מ׳ · המטרו',2],[1.5,'שכבת מילוי',0],[7.5,'חול וחרסית',0],[15,'מתחת לקידוחים',0],[21.5,'כורכר',0],[28.7,'כורכר וחרסית',0]];
 const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order="stroke" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round">'+
@@ -217,10 +219,10 @@ function draw(ms){
   const y=194+shownDepth*(12+i%6*8)-Math.sin(age*Math.PI)*(15+i%19)*(1+burst*1.6)+age*age*51;
   el.setAttribute('transform','translate('+x+' '+y+') rotate('+(i*41+age*230)+') scale('+(Math.max(shownDepth,burst*.5)*Math.min(1,(1-age)*4)*(.17+i%5*.22)*(1+burst*.8))+')');
  });}else if(gritShown){gritShown=false;grit.forEach(el=>el.setAttribute('transform','scale(0)'));}
- const pace=4*(span+RAIL+27)/(span+180),rail=(t%(pace+4))/pace; // the same speed at every width, then four seconds of quiet
+ const pace=(span+RAIL+27)/SPEED,rail=(t%(pace+4))/pace; // the time to cross the view, then four seconds of quiet
  passing.setAttribute('visibility',rail<=1?'visible':'hidden');
  passing.setAttribute('transform','translate('+(center-span/2-RAIL-11+rail*(span+RAIL+27))+' 172)');
- const pass=(t*142.8/(METRO+640))%1;train.setAttribute('transform','translate('+(focus-200-METRO+pass*(METRO+640))+' 102)');
+ const pass=(t*SPEED/(METRO+640))%1;train.setAttribute('transform','translate('+(focus-200-METRO+pass*(METRO+640))+' 102)');
  if(!document.hidden)timer=requestAnimationFrame(draw);
 }
 function wake(){if(!timer)timer=requestAnimationFrame(draw);}
