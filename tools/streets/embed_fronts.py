@@ -31,9 +31,9 @@ ANCHORS = {
     'herzl-tegart': [(85, 180), (155, 755), (230, 1350)],                                                        # HaShomer, Golomb, David Marcus; the street bends, so in metres along it from the corner of HaHagana
     'sadeh-north-west': [(21.2, 1335), (183.8, 1955)]}                                                           # HaAtzel, Shpinoza
 # The water finds of data/archaeology-types.geojson that lie along the fronts. Sizes and depths in metres.
-# The top of every find is drawn .4 m below the street, and its height is its full depth. 2 m is assumed where a size is unknown (dashed).
+# The top of every find is drawn .4 m below the street, and its height is its full depth. 2 m is assumed where a size is unknown.
 # id, front, place (None: by the map; a number: metres along Herzl from the corner of HaHagana; 'e14': metres east of the map point), title, note, width, depth or None,
-# picture, card: None = the picture fills the true outline, (width, height, shift) = the find is too small to show one, so it stands enlarged below it
+# picture, card: None = the picture fills the true size of the find, (width, height, shift) = the find is too small to show one, so it stands enlarged below its place
 WATER = [
     ('25732', 'herzl-tegart', 145, 'בור מים, רחוב גולומב', 'לפחות 2.5 מ׳ · לא נחפר עד הסוף', 2, 2.5, 'golomb-cistern', (12, 10.5, 0)),
     ('25064', 'herzl-tegart', 260, 'בריכה ובור, דוד מרכוס', 'הבריכה: לפחות 0.8 מ׳', 2, .8, 'marcus-pool', (14, 10.5, 0)),
@@ -112,24 +112,22 @@ for key, ((a, b), f, px) in FINDS.items():
 spans.sort()
 for p, q in zip(spans, spans[1:]):
     if p[1] > q[0]: print('OVERLAP', p, q)
-# the water finds: true outline at its depth, picture, name; a blue point on the street line, the color of the map layer
-BLUE = '#2F6DA8'; dots = []; line = lambda dash: f'stroke="#3a2e26" stroke-width="1.6" vector-effect="non-scaling-stroke"{" stroke-dasharray=" + chr(34) + "7 5" + chr(34) if dash else ""}'
+# the water finds: picture and name at the place. No outlines, frames or markers: the photographs stand in the ground itself
 def text(x, y, t, size, weight): return f'<text x="{x:.1f}" y="{y:.1f}" direction="rtl" text-anchor="middle" font-size="{size}" font-weight="{weight}" fill="#000" paint-order="stroke" stroke="#fff" stroke-width="11" stroke-linejoin="round">{t}</text>'
-def picture(n, x, y, w, h): return f'<g class="find-photo"><image href="cover/underground/{n}.webp" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" preserveAspectRatio="xMidYMid slice"/><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="none" {line(False)}/></g>'
+def picture(n, x, y, w, h): return f'<g class="find-photo"><image href="cover/underground/{n}.webp" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" preserveAspectRatio="xMidYMid slice"/></g>'
 for id, f, place, title, note, w, d, pic, card in WATER:
     X, k = at[f]
+    if card: note += ' · מוגדל'                                       # not to the scale of the street and the layers: say so
     if isinstance(place, (int, float)): c = X + on_picture(f, place)*k
     else: c = X + along(f, id)*k - (float(place[1:])*M if place else 0)   # on a south side east is to the left
     top = G + .4*M; w *= M; bottom = top + (d or 2)*M; g = ''
-    dots.append(f'<circle class="water-point" cx="{c:.1f}" cy="{G - 24}" r="24" fill="{BLUE}" stroke="#fff" stroke-width="6"/>')
     if card:                                                          # small: its true size, a line, and the picture enlarged below
         cw, ch, dx = card[0]*M, card[1]*M, card[2]*M; y = G + 4.2*M; cc = c + dx
-        g += f'<path d="M{c - w/2:.1f} {bottom:.1f}V{top:.1f}H{c + w/2:.1f}V{bottom:.1f}" fill="#f3eee6" {line(d is None or id == '25732')}/><path d="M{c - w/2:.1f} {bottom:.1f}H{c + w/2:.1f}" fill="none" {line(True)}/>'
-        g += f'<path d="M{c:.1f} {bottom:.1f}L{max(cc - cw/2, min(cc + cw/2, c)):.1f} {y:.1f}" fill="none" stroke="{BLUE}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>' + picture(pic, cc - cw/2, y, cw, ch)
+        g += picture(pic, cc - cw/2, y, cw, ch)
         spans.append((cc - cw/2, cc + cw/2, title)); y += ch
     elif w:
         cc = c; y = bottom; spans.append((c - w/2, c + w/2, title))
-        g += picture(pic, c - w/2, top, w, bottom - top) if pic else f'<rect x="{c - w/2:.1f}" y="{top:.1f}" width="{w:.1f}" height="{bottom - top:.1f}" fill="#f3eee6" {line(True)}/>' + text(c, (top + bottom)/2 + 12, 'אין צילום', 52, 400)
+        g += picture(pic, c - w/2, top, w, bottom - top) if pic else text(c, (top + bottom)/2 + 12, 'אין צילום', 52, 400)
     else: cc = c; y = bottom
     lines = note.split(' · ')
     g += text(cc, y + 60, title, 52, 700) + ''.join(text(cc, y + 116 + 50*i, n, 44, 400) for i, n in enumerate(lines))
@@ -139,7 +137,7 @@ spans.sort()
 for p, q in zip(spans, spans[1:]):
     if p[1] > q[0] and (p[2] in dict((w[3], 1) for w in WATER) or q[2] in dict((w[3], 1) for w in WATER)): print('WATER OVERLAP', p, q)
 fut = next(e for e in children(over[len('<g id="ps_photos">'):over.rindex('</g>')]) if 'ps_fut_above' in e[:200])
-over = f'<g id="ps_photos"><g transform="translate({shift(*DISTRICT):.1f} 0)">{fut}</g>' + ''.join(imgs) + ''.join(dots) + '</g>'
+over = f'<g id="ps_photos"><g transform="translate({shift(*DISTRICT):.1f} 0)">{fut}</g>' + ''.join(imgs) + '</g>'
 defs = re.sub(r'(<clipPath id="ps_below">\s*<rect[^>]*? width=")([\d.]+)"', lambda q: f'{q.group(1)}{max(float(q.group(2)), WORLD + 400):.0f}"', defs)
 
 names = {f: n for f, n, _ in FRONTS}
