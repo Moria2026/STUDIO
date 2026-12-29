@@ -65,7 +65,7 @@ html:not(.springs) #motion button:active,html:not(.springs) .enter:active{transf
 #gauge .core::after{content:"";position:absolute;inset-inline:0;bottom:0;top:var(--d,0%);background:#FFFFFFd0;border-top:2px solid #000}
 
 /* רמז לתנועה בקצוות: מופיע כשהסמן מתקרב לשוליים */
-.pan-edge{position:absolute;z-index:1;top:0;bottom:0;width:11%;display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(60px,17%,140px);color:#fff;pointer-events:none;opacity:var(--o,0);transition:opacity .25s}
+.pan-edge{position:absolute;z-index:1;top:0;bottom:0;width:11%;display:none;align-items:flex-start;justify-content:center;padding-top:clamp(60px,17%,140px);color:#fff;pointer-events:none;opacity:var(--o,0);transition:opacity .25s}
 .pan-edge[data-side=left]{left:0;background:linear-gradient(to right,#0d0d0d99,#0d0d0d00)}
 .pan-edge[data-side=right]{right:0;background:linear-gradient(to left,#0d0d0d99,#0d0d0d00)}
 .pan-edge .ic{width:30px;height:30px;filter:drop-shadow(0 2px 6px #000a)}

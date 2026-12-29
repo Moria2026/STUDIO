@@ -89,6 +89,7 @@
       metroNav.setAttribute("aria-label", "נושאי פרק המטרו");
       const names = ["פתיחה","נושא המחקר","תמ״א 70 ועקרונותיה","הדמיית המטרו","התנגדויות לתכנית","השפעה","התמקמות","תחנת רמלה מרכז"];
       names.forEach((name,i) => {
+        if (i === 0) return; // no menu item for the opening cover; slide indices stay as they are
         const button = document.createElement("button");
         button.type = "button"; button.textContent = name;
         button.addEventListener("click", () => { metroMap?.clear(); stationMap?.clear(); goTo(i); deck.focus({preventScroll:true}); });
@@ -192,7 +193,7 @@
     current = clamp(i);
     if(metroNav)document.body.classList.toggle("metro-cover-theme",current===0);
     metroNav?.querySelectorAll("button").forEach((button,k) => {
-      if (k === current) button.setAttribute("aria-current","location");
+      if (k + 1 === current) button.setAttribute("aria-current","location");
       else button.removeAttribute("aria-current");
     });
 

@@ -97,7 +97,7 @@ const metro='<g transform="translate(0 365)">'+[CAR,CAR*2+4].map(x=>ink(box(x-.5
 const SPEED=142.8;
 // Depth marks on the right wall of the cut (Hebrew reads from the right), placed every frame.
 const marks=[[3,'3 מ׳',1],[12,'12 מ׳',1],[18,'18 מ׳',1],[25,'25 מ׳',1],[37.5,'37.5 מ׳ · המטרו',2],[1.5,'שכבת מילוי',0],[7.5,'חול וחרסית',0],[15,'מתחת לקידוחים',0],[21.5,'כורכר',0],[28.7,'כורכר וחרסית',0]];
-const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order="stroke" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round">'+
+const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif">'+
  marks.map(([m,text,kind])=>'<g data-y="'+metre(m)+'" opacity="0">'+(kind===1?'<path d="M0 0h-9" stroke="#543B2B" stroke-width="1"/>':'')+
  '<text x="'+(kind===1?-13:-4)+'" y="3" direction="rtl" text-anchor="start" font-size="'+(kind===1?8.5:7.5)+'" fill="'+['#543B2B','#000','#F037B0'][kind]+'">'+text+'</text></g>').join('')+'</g>';
 const surfaceRail='<g id="passing">'+railcars+'</g>';

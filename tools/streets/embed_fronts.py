@@ -113,7 +113,7 @@ spans.sort()
 for p, q in zip(spans, spans[1:]):
     if p[1] > q[0]: print('OVERLAP', p, q)
 # the water finds: picture and name at the place. No outlines, frames or markers: the photographs stand in the ground itself
-def text(x, y, t, size, weight): return f'<text x="{x:.1f}" y="{y:.1f}" direction="rtl" text-anchor="middle" font-size="{size}" font-weight="{weight}" fill="#000" paint-order="stroke" stroke="#fff" stroke-width="11" stroke-linejoin="round">{t}</text>'
+def text(x, y, t, size, weight): return f'<text x="{x:.1f}" y="{y:.1f}" direction="rtl" text-anchor="middle" font-size="{size}" font-weight="{weight}" fill="#000">{t}</text>'
 def picture(n, x, y, w, h): return f'<g class="find-photo"><image href="cover/underground/{n}.webp" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" preserveAspectRatio="xMidYMid slice"/></g>'
 for id, f, place, title, note, w, d, pic, card in WATER:
     X, k = at[f]
@@ -129,7 +129,7 @@ for id, f, place, title, note, w, d, pic, card in WATER:
         cc = c; y = bottom; spans.append((c - w/2, c + w/2, title))
         g += picture(pic, c - w/2, top, w, bottom - top) if pic else text(c, (top + bottom)/2 + 12, 'אין צילום', 52, 400)
     else: cc = c; y = bottom
-    lines = note.split(' · ')
+    lines = note.split(' · ')[:1]                                  # depth only, no remarks under it
     g += text(cc, y + 60, title, 52, 700) + ''.join(text(cc, y + 116 + 50*i, n, 44, 400) for i, n in enumerate(lines))
     moved.append(f'<g class="water-find">{g}</g>')
     print(f'{id:9} {title:28} pixel {(c - X)/k:6.0f}  screen {U(c):8.1f}')
