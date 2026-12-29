@@ -89,6 +89,8 @@ python3 -m http.server 8000
 - לפי הכיול, החזיתות של יצחק שדה כנראה ארוכות במציאות יותר מקנה המידה שנקבע להן. המיקום לאורכן מתוקן בהתאם.
 - התמונות `golomb-cistern`, `marcus-pool`, `herzl-cistern-1`, `herzl-cistern-2`, `sadeh-courtyard`, `dani-mas-reservoir` ו-`arches-yard-cistern` ב-`cover/underground/` הן מדוחות "חדשות ארכיאולוגיות" ושייכות לרשות העתיקות. **יש לקבל אישור שימוש לפני פרסום.**
 
+**רכבת המטרו** (`cover/lab.js`) היא שרטוט קווי ורוד, כמו התחנה והבינוי המתוכננים: שלושה קרונות של 18 מ׳ בקנה המידה של החתך. זו המחשה, ודגם הרכבת האמיתי לא ידוע לנו.
+
 בנייה: `python3 tools/streets/embed_fronts.py`. הסקריפט מתחיל מהחתך של commit `1c96d3b`. סדר החזיתות, קנה המידה ומיקום הממצאים נמצאים בראש הקובץ. הסעיפים הבאים מתארים גרסאות קודמות של מה שמעל הקרקע, והקבצים שלהן נשארו בריפו.
 
 These notes used to sit under the panorama in the page ("מה מתועד בחתך?"). They are kept here.

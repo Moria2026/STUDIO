@@ -32,12 +32,28 @@ const metre=m=>190+m*8.18;
 const wave=(y,amp,tone,weight)=>path('M0 '+y+many(Math.ceil(circuit/100),i=>'q50 '+(i%2?-amp:amp)+' 100 0'),'none',tone,weight);
 const textures='<pattern id="rubble" width="50" height="25" patternUnits="userSpaceOnUse">'+path('M6 8l4-2 3 2-1 3h-5zM29 17l5-1 2 3-3 2-4-1zM40 5h3l1 2-2 2-2-1z','#543B2B')+'</pattern>'+
  '<pattern id="sand" width="20" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".8" fill="#543B2B"/><circle cx="12" cy="9" r=".7" fill="#543B2B"/><circle cx="16" cy="2" r=".5" fill="#543B2B"/></pattern>'+
- '<pattern id="kurkar" width="39" height="22" patternUnits="userSpaceOnUse"><ellipse cx="10" cy="7" rx="6" ry="3.4" fill="none" stroke="#543B2B"/><ellipse cx="29" cy="16" rx="5" ry="3" fill="none" stroke="#543B2B"/></pattern>'+
- '<linearGradient id="beam"><stop stop-color="#fff1d2" stop-opacity=".5"/><stop offset="1" stop-color="#fff1d2" stop-opacity="0"/></linearGradient>';
+ '<pattern id="kurkar" width="39" height="22" patternUnits="userSpaceOnUse"><ellipse cx="10" cy="7" rx="6" ry="3.4" fill="none" stroke="#543B2B"/><ellipse cx="29" cy="16" rx="5" ry="3" fill="none" stroke="#543B2B"/></pattern>';
 const layered=rect(0,0,circuit,metre(50),'#CFB59B')+[3,12,18,25].map(m=>path('M0 '+metre(m)+'h'+circuit,'none','#543B2B',1.3)).join('');
 // The metro tunnel: segment rings, a lit strip and ceiling lamps that come up as the cut reaches it.
 const tunnel=rect(0,337,circuit,68,'#000')+many(Math.ceil(circuit/39),i=>rect(i*39,343,1,53,'#2a2a2a42a'))+path('M0 342h'+circuit+'M0 397h'+circuit,'none','#918b85',2)+
  '<path id="strip" d="M0 345h'+circuit+'" stroke="#F037B0" stroke-width="1.4" opacity="0"/>'+'<g id="lamps" opacity=".25">'+many(Math.ceil(circuit/78),i=>rect(i*78+30,343.6,7,1.8,'#fff'))+'</g>';
+// The metro train, a planned thing: a pink line drawing like the planned station and district. Side elevation at the scale of the section:
+// three cars of 18 m, 3.2 m high above the rail, two of them with a cab. An illustration: the rolling stock has not been chosen.
+const CAR=147,METRO=CAR*3+8;
+const ink=(d,w=.9,fill='none')=>'<path d="'+d+'" fill="'+fill+'" stroke="#F037B0" stroke-width="'+w+'" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+const box=(x,y,w,h,r=0)=>r?'M'+(x+r)+' '+y+'h'+(w-2*r)+'q'+r+' 0 '+r+' '+r+'v'+(h-2*r)+'q0 '+r+' '+-r+' '+r+'h'+-(w-2*r)+'q'+-r+' 0 '+-r+' '+-r+'v'+-(h-2*r)+'q0 '+-r+' '+r+' '+-r+'z':'M'+x+' '+y+'h'+w+'v'+h+'h'+-w+'z';
+function metroCar(cab){
+ const doors=cab?[24,66,108]:[26,73.5,121],panes=cab?[[4,12],[34,11],[46,11],[76,11],[88,11]]:[[4,14],[36,14],[51,12.5],[83.5,13],[97.5,13],[131,12]];
+ const wheels=[20,CAR-22].map(x=>ink(box(x-10,26.4,20,1.8),.7,'#FFFFFF')+[x-6,x+6].map(c=>ink('M'+(c-2.7)+' 29.3a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0M'+(c-.8)+' 29.3h1.6',.7,'#FFFFFF')).join('')).join('');
+ return ink(box(38,-2.2,22,2.4)+box(86,-2.2,22,2.4)+'M42 -1h14M90 -1h14',.7,'#FFFFFF')+wheels+ink(box(46,26,20,4)+box(70,26,24,3.4)+'M50 28h12M74 27.7h16',.6,'#FFFFFF')+
+  ink(cab?'M0 26V1.5Q0 0 1.5 0H124C135 0 140 6 143.5 14.5L146.5 22.5Q147 26 143.5 26Z':'M0 26V1.5Q0 0 1.5 0H'+(CAR-1.5)+'Q'+CAR+' 0 '+CAR+' 1.5V26Z',1.1,'#FFFFFF')+
+  '<path d="M0 19H'+(cab?145:CAR)+'v2.2H0z" fill="#F037B0"/>'+ink('M0 2.6H'+(cab?128:CAR),.5)+ink('M0 23.6H'+(cab?146:CAR),.5)+
+  panes.map(([x,w])=>ink(box(x,7,w,8.4,1.4),.7,'#FBD3EE')).join('')+
+  doors.map(x=>ink(box(x-6,4.4,12,20),.9,'#FFFFFF')+ink('M'+x+' 4.4v20',.7)+ink(box(x-4.8,6.6,3.6,9.4,.8)+box(x+1.2,6.6,3.6,9.4,.8),.6,'#FBD3EE')).join('')+
+  (cab?ink('M129 4C134.5 4.6 137.5 8.5 140 14.6H129Z',.9,'#FBD3EE')+ink(box(119,5,6.4,19.4,.6)+box(120.2,7,4,7,.6),.6,'#FFFFFF')+ink('M141 17.4l3 0',1.4):'');
+}
+const metro='<g transform="translate(0 365)">'+[CAR,CAR*2+4].map(x=>ink(box(x-.5,2.5,5,22)+'M'+(x+1)+' 2.5v22M'+(x+3)+' 2.5v22',.7,'#FFFFFF')).join('')+
+ '<g transform="translate('+CAR+' 0) scale(-1 1)">'+metroCar(true)+'</g><g transform="translate('+(CAR+4)+' 0)">'+metroCar(false)+'</g><g transform="translate('+(CAR*2+8)+' 0)">'+metroCar(true)+'</g></g>';
 // Depth marks on the right wall of the cut (Hebrew reads from the right), placed every frame.
 const marks=[[3,'3 מ׳',1],[12,'12 מ׳',1],[18,'18 מ׳',1],[25,'25 מ׳',1],[37.5,'37.5 מ׳ · המטרו',2],[1.5,'שכבת מילוי',0],[7.5,'חול וחרסית',0],[15,'מתחת לקידוחים',0],[21.5,'כורכר',0],[30,'לא ידוע',0]];
 const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order="stroke" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round">'+
@@ -46,7 +62,7 @@ const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order=
 const surfaceRail='<g id="passing">'+railcars+'<text x="74" y="10" text-anchor="middle" font-size="4" fill="#203956">רכבת ישראל</text></g>';
 svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="-.6" y="-600" width="'+(circuit+1.2)+'" height="1200"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#282729"/><stop offset="1" stop-color="#595455"/></linearGradient><pattern id="earth" width="110" height="38" patternUnits="userSpaceOnUse"><rect width="110" height="38" fill="#543B2B"/>'+'</pattern>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g id="quake">'+
 '<defs><g id="surface">'+rect(0,-400,circuit,590,'#FFFFFF')+'<use href="#ramla" clip-path="url(#world-width)"/>'+rect(-1,191,circuit+2,BELOW,'url(#earth)')+rect(-1,189.6,circuit+2,1.6,'#000')+crowd+'</g></defs>'+tiles('surface')+surfaceRail+
-'<g clip-path="url(#opening)"><defs><g id="below">'+layered+'<g transform="translate(0 102)">'+tunnel+'</g><use href="#ramla"/></g></defs>'+tiles('below')+'<g id="train">'+path('M302 368l78 -10v30l-78 -8z','url(#beam)')+many(4,i=>rect(i*76,362,72,25,'#FFFFFF')+rect(i*76,380,72,4,'#F037B0')+many(7,j=>rect(i*76+4+j*9,366,6,8,'#f2dcb2'))+'<circle cx="'+(i*76+11)+'" cy="391" r="4" fill="#9a9690"/><circle cx="'+(i*76+59)+'" cy="391" r="4" fill="#9a9690"/>')+'</g>'+'<g id="shade" fill="none" stroke="#543B2B" stroke-linejoin="round">'+[34,20,9].map(w=>'<use href="#hole" stroke-width="'+w+'" stroke-opacity=".16"/>').join('')+'</g>'+ruler+'</g>'+'<path id="lip" fill="#543B2B" stroke="#000" stroke-width="1"/><g id="beds">'+many(3,i=>'<path fill="none" stroke="'+['#C69C6A','#B67B5B','#8C8B87'][i]+'" stroke-width="'+(2+i)+'"/>')+'</g>'+'<g id="grit">'+many(52,i=>path('M-3 -2l4 -1 3 3 -2 3 -5 -1Z',['#b48962','#d5ba93','#715544','#c29879'][i%4]))+'</g><g id="finds">'+many(10,i=>'<g opacity="0">'+photo(exhibits[i%exhibits.length],-24,-24,48,48)+'</g>')+'</g></g>';
+'<g clip-path="url(#opening)"><defs><g id="below">'+layered+'<g transform="translate(0 102)">'+tunnel+'</g><use href="#ramla"/></g></defs>'+tiles('below')+'<g id="train">'+metro+'</g>'+'<g id="shade" fill="none" stroke="#543B2B" stroke-linejoin="round">'+[34,20,9].map(w=>'<use href="#hole" stroke-width="'+w+'" stroke-opacity=".16"/>').join('')+'</g>'+ruler+'</g>'+'<path id="lip" fill="#543B2B" stroke="#000" stroke-width="1"/><g id="beds">'+many(3,i=>'<path fill="none" stroke="'+['#C69C6A','#B67B5B','#8C8B87'][i]+'" stroke-width="'+(2+i)+'"/>')+'</g>'+'<g id="grit">'+many(52,i=>path('M-3 -2l4 -1 3 3 -2 3 -5 -1Z',['#b48962','#d5ba93','#715544','#c29879'][i%4]))+'</g><g id="finds">'+many(10,i=>'<g opacity="0">'+photo(exhibits[i%exhibits.length],-24,-24,48,48)+'</g>')+'</g></g>';
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 // A smooth minimum: the floor eases onto a level instead of stopping at a hard corner.
 const smin=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k,0,1);return b+(a-b)*h-k*h*(1-h);};
@@ -159,7 +175,7 @@ function draw(ms){
  const rail=(t%8)/4;
  passing.setAttribute('visibility',rail<=1?'visible':'hidden');
  passing.setAttribute('transform','translate('+(center-span/2-164+rail*(span+180))+' 172)');
- const pass=(t*.14)%1;train.setAttribute('transform','translate('+(focus-580+pass*1020)+' 102)');
+ const pass=(t*142.8/(METRO+640))%1;train.setAttribute('transform','translate('+(focus-200-METRO+pass*(METRO+640))+' 102)');
  if(!document.hidden)timer=requestAnimationFrame(draw);
 }
 function wake(){if(!timer)timer=requestAnimationFrame(draw);}
