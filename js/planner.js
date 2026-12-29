@@ -585,7 +585,6 @@
   function renderMarks() {
     const items = typeItems.filter(isMarked);
     $("#marked-count").textContent = items.length;
-    $(".pl-marked").hidden = !items.length && !SharedMarks.editMode; // למבקרים: רק כשיש מה להראות
     $("#marked-empty").hidden = items.length > 0 || !editor;
     $("#marked-clear").hidden = !editor;
     $("#marked-tools").hidden = !items.length;
@@ -634,10 +633,18 @@
   }
   const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} ק״מ` : `${m} מ׳`);
 
+  // רמת הוודאות של העומק (depth_certainty): מדוד, מינימום או הנחה. בנקודות בלי השדה מוצג העומק בלבד
+  const DEPTH_CERTAINTY = { measured: "מדוד", minimum: "מינימום", assumed: "הנחה" };
+  function depthText(p) {
+    if (!p.depth_m) return "עומק: לא מופיע בנתונים";
+    const level = DEPTH_CERTAINTY[p.depth_certainty];
+    return `עומק: ${p.depth_certainty === "minimum" ? "לפחות " : ""}${esc(p.depth_m)} מ׳${level ? ` (${level})` : ""}`;
+  }
+
   function typePopup(p) {
     const cats = p.cats.map((k) => typeCats.find((c) => c.key === k)?.name).filter(Boolean);
     const water = p.kind
-      ? `<p class="pl-find-meta">${esc(KIND_NAMES[p.kind] || "")}${p.what ? `: ${esc(p.what)}` : ""}<br>${p.depth_m ? `עומק: ${esc(p.depth_m)} מ׳` : "עומק: לא מופיע בנתונים"}${p.size ? `<br>מידות: ${esc(p.size)}` : ""}${p.depth_m && p.depth_source ? `<br>מקור המידות: ${esc(p.depth_source)}` : ""}${p.section ? `<br>${p.approx ? "במאמר" : "בדוח"} יש חתך` : ""}${p.dist_station_m != null ? `<br>מרחק מתחנת רמלה מרכז: ${fmtDist(p.dist_station_m)}` : ""}${p.approx ? `<br>מיקום משוער: ${esc(p.precision)}` : ""}</p>`
+      ? `<p class="pl-find-meta">${esc(KIND_NAMES[p.kind] || "")}${p.what ? `: ${esc(p.what)}` : ""}<br>${depthText(p)}${p.size ? `<br>מידות: ${esc(p.size)}` : ""}${p.depth_m && p.depth_source ? `<br>מקור המידות: ${esc(p.depth_source)}` : ""}${p.section ? `<br>${p.approx ? "במאמר" : "בדוח"} יש חתך` : ""}${p.dist_station_m != null ? `<br>מרחק מתחנת רמלה מרכז: ${fmtDist(p.dist_station_m)}` : ""}${p.approx ? `<br>מיקום משוער: ${esc(p.precision)}` : ""}</p>`
       : "";
     return `<div class="pl-find">
       <h4>${esc(p.title)}</h4>
@@ -704,7 +711,8 @@
     saveMarks("remove", [...marked]);
   };
 
-  // מצב עריכה (participate.html?edit): התחברות עם Google וסימון נקודות
+  // עריכה: התחברות עם Google דרך הכפתור "כניסה לעריכה" וסימון נקודות.
+  // ספריית Firebase נטענת רק בלחיצה, או מיד בכתובת ?edit ולמי שכבר התחברה בדפדפן הזה
   const LOCAL_KEY = "ramla-relevant-finds"; // סימונים מהגרסה הקודמת, שנשמרו בדפדפן בלבד
   function localMarks() {
     try {
@@ -713,7 +721,7 @@
     } catch { return []; }
   }
   async function startEditing() {
-    $("#marks-edit").hidden = false;
+    $("#marks-signin").disabled = true;
     // רק שכבת הסוגים, כדי שלא ילחצו בטעות על נקודה מקבילה בשכבת הממצאים
     if (SharedMarks.editUrl) {
       if ($("#show-finds").checked) $("#show-finds").click();
@@ -726,9 +734,6 @@
         onError: () => markStatus("אין חיבור לרשימה המשותפת."),
         onUser: (user) => {
           editor = !!user;
-          // בכתובת הרגילה, אחרי התנתקות הדף חוזר להיות דף של מבקר
-          SharedMarks.editMode = SharedMarks.editUrl || editor;
-          $("#marks-edit").hidden = !SharedMarks.editMode;
           map.closePopup();
           $("#marks-user").textContent = user ? `מחוברת: ${user.displayName || user.email}` : "";
           $("#marks-signin").hidden = editor;
@@ -742,20 +747,25 @@
       });
     } catch {
       markStatus("מצב העריכה לא נטען. רעננו את הדף.");
-      return;
     }
     $("#marks-signin").disabled = false;
-    $("#marks-signin").onclick = () => store.signIn().catch((e) => {
+  }
+  $("#marks-signin").onclick = async () => {
+    if (!store) await startEditing();
+    if (!store) return; // הטעינה נכשלה, וההודעה כבר מוצגת
+    try {
+      await store.signIn();
+    } catch (e) {
       if (e.code === "auth/popup-blocked") markStatus("הדפדפן חסם את חלון ההתחברות. אשרו חלונות קופצים לאתר ונסו שוב.");
       else if (!/popup-closed|cancelled/.test(e.code)) markStatus("ההתחברות נכשלה. נסו שוב.");
-    });
-    $("#marks-signout").onclick = () => store.signOut();
-    $("#marks-import").onclick = async () => {
-      if (!(await saveMarks("add", localMarks()))) return;
-      localStorage.removeItem(LOCAL_KEY);
-      $("#marks-import").hidden = true;
-    };
-  }
+    }
+  };
+  $("#marks-signout").onclick = () => store.signOut();
+  $("#marks-import").onclick = async () => {
+    if (!(await saveMarks("add", localMarks()))) return;
+    localStorage.removeItem(LOCAL_KEY);
+    $("#marks-import").hidden = true;
+  };
   $("#show-types").onchange = (e) => {
     if (e.target.checked) { typesLayer.addTo(map); ringsLayer.addTo(map); }
     else { map.closePopup(); map.removeLayer(typesLayer); map.removeLayer(ringsLayer); }
