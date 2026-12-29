@@ -9,6 +9,7 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let viewportHeight = 0;
   let metroMap = null, mapIndex = -1, restoreStage = null;
+  let tama=null,tamaIndex=-1;
   let chapterBreadcrumb = null, researchRevealUntil = 0, zoomBusy = false, zoomQueued = 0, mapView=-1, mapStack=null, mapWheelUntil=0;
   let metroNav = null, stationMap = null, stationIndex = -1, heritageMap = null, heritageIndex = -1, openingLayer=null, openingWord=null, introBusy=false, openingCursor=null, openingPointer=null, queuedIntroStep=0;
 
@@ -166,6 +167,8 @@
       const items=list.map((slide,i)=>({...studioSlideTitle(tab,slide.page),index:i}));
       chapterBreadcrumb=window.createStudioBreadcrumb(chapterName,items,i=>{goTo(i);deck.focus({preventScroll:true});});
     }
+    tamaIndex=slides.findIndex(s=>s.classList.contains("metro-editorial-3"));
+    if(tab==="metro"&&tamaIndex>=0)tama=setupTama(slides[tamaIndex]);
     window.StudioMobile?.bindNavigation(step);
     deck.tabIndex = 0;
     viewportHeight = deck.clientHeight;
@@ -241,6 +244,8 @@
   }
   function update(i, noHash = false) {
     coverMotion();
+    if(current===tamaIndex&&i!==current)tama?.clear();
+    if(i===tamaIndex&&current===i+1&&!noHash)tama?.last();
     if (current === mapIndex && i !== mapIndex) metroMap?.clear();
     if (current === stationIndex && i !== stationIndex) stationMap?.clear();
     if(current===heritageIndex&&i!==heritageIndex)heritageMap?.clear();
@@ -376,6 +381,80 @@
     };
     paint(direction>0?0:1);raf=requestAnimationFrame(tick);
   }
+  function setupTama(section){
+    const svg=section.querySelector(".metro-graphic");
+    svg.setAttribute("role","group");
+    const cursor=document.querySelector(".metro-demo-cursor").cloneNode(true);
+    cursor.hidden=true;
+    cursor.style.setProperty("--cursor-travel","320ms");
+    document.body.append(cursor);
+    // Trace the original dashed boundaries and the dimension lines below them.
+    const contours=[
+      "M434 308L444 312 451 307 483 308 504 317 495 338 495 345 504 350 503 375 476 376 476 380 451 379 451 370 427 365 428 350 434 349Z",
+      "M398 263L477 254 529 264 540 292 550 299 548 312 555 315 555 350 567 353 566 371 546 370 534 407 516 406 511 417 502 417 501 429 444 428 400 407 390 398 379 363 380 335 367 334 368 302 384 304 385 288 394 278Z",
+      "M314 182L340 181 341 171 371 174 372 163 445 150 446 155 511 164 514 137 551 156 570 159 569 177 597 178 610 186 606 208 623 213 617 248 645 251 645 274 637 276 635 292 653 296 651 430 641 432 637 460 626 484 590 476 585 493 572 490 567 505 560 507 549 495 537 511 517 516 481 507 476 519 446 521 389 506 362 490 351 495 332 486 311 465 311 447 296 430 298 415 288 411 285 387 274 369 275 326 281 290 293 270 302 237 315 215Z"
+    ];
+    const points=[[466,322],[467,279],[468,211]];
+    const bands=["M435 622H495V694H435Z","M375 592H435V694H375Z M495 592H554V694H495Z","M275 609H375V694H275Z M554 609H655V694H554Z"];
+    const layer=document.createElementNS(svg.namespaceURI,"g");
+    layer.setAttribute("transform","scale(1.0691) translate(52.75 -75.19)");
+    svg.append(layer);
+    let stage=-1,timer;
+    const zones=contours.map((d,i)=>{
+      const path=document.createElementNS(svg.namespaceURI,"path");
+      path.setAttribute("d",d+(i?contours[i-1]:"")+bands[i]);
+      path.setAttribute("fill-rule","evenodd");
+      path.setAttribute("tabindex","0");
+      path.setAttribute("role","button");
+      path.setAttribute("aria-label",["ליבה","טבעת ראשונה","טבעת שנייה"][i]);
+      path.setAttribute("aria-pressed","false");
+      path.classList.add("tama-zone");
+      layer.append(path);
+      path.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"&&cursor.hidden&&target===null&&current===tamaIndex)show(i)});
+      path.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&cursor.hidden)clear()});
+      path.addEventListener("click",()=>show(i));
+      path.addEventListener("focus",()=>show(i));
+      path.addEventListener("blur",clear);
+      path.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show(i)}});
+      return path;
+    });
+    function mark(i){zones.forEach((z,k)=>z.setAttribute("aria-pressed",String(i===k)))}
+    function stop(){
+      clearTimeout(timer);
+      if(!cursor.hidden){cursor.hidden=true;document.body.classList.remove("metro-cursor-simulated")}
+    }
+    function clear(){stop();stage=-1;mark(-1)}
+    function show(i,animate=false){
+      stage=i;
+      clearTimeout(timer);
+      if(!animate||reducedMotion.matches||window.StudioMobile?.isPhone()){stop();mark(i);return}
+      const to=new DOMPoint(...points[i]).matrixTransform(layer.getScreenCTM());
+      if(cursor.hidden){
+        cursor.classList.remove("moving");
+        cursor.style.left=(openingPointer?.x??to.x+85)+"px";
+        cursor.style.top=(openingPointer?.y??to.y+50)+"px";
+        cursor.hidden=false;
+        cursor.getBoundingClientRect();
+        cursor.classList.add("moving");
+        document.body.classList.add("metro-cursor-simulated");
+      }
+      cursor.style.left=to.x+"px";
+      cursor.style.top=to.y+"px";
+      timer=setTimeout(()=>mark(i),320);
+    }
+    document.addEventListener("pointermove",e=>{
+      if(cursor.hidden||e.pointerType!=="mouse")return;
+      clear();
+      const i=zones.indexOf(e.target);
+      if(i>=0)show(i);
+    },{passive:true});
+    window.addEventListener("resize",clear);
+    return {clear,last:()=>show(2,true),step(d){
+      const next=stage+d;
+      if(next<0||next>=zones.length){clear();return false}
+      show(next,true);return true;
+    }};
+  }
   function installMapTargets(){
     const NS="http://www.w3.org/2000/svg",makePath=(attrs)=>{const n=document.createElementNS(NS,"path");for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
     const national=slides[mapIndex].querySelector(".metro-map-hotspots");
@@ -452,6 +531,7 @@
     if(zoomBusy){zoomQueued=d;return;}
     const at = target ?? nearest(); if(d<0&&at===0&&target===null&&location.pathname.endsWith("/history.html")){window.navigateStudioChapter("settling.html#6");return;}
     if(metroNav&&at===0&&d>0&&target===null){enterMetroSite();return;}
+    if(at===tamaIndex&&tama&&target===null&&tama.step(d))return;
     if (at === mapIndex && metroMap) {
       if (target !== null || metroMap.departing) return;
       if (d > 0 && metroMap.stage < 2) {

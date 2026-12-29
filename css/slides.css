@@ -548,3 +548,7 @@ body[data-metro-nav="breadcrumb"] .site-nav a[aria-current="page"] {background:n
 .metro-site-camera {position:absolute;inset:0;width:100%;height:100%;z-index:12;background:white;overflow:hidden;pointer-events:none;}
 .metro-map-click-cursor {z-index:15000!important;}
 .metro-zooming .metro-map-zoom-target {pointer-events:none;visibility:hidden;}
+
+.tama-zone {fill:transparent;stroke:transparent;pointer-events:visibleFill;outline:none;cursor:pointer;transition:fill .14s,stroke .14s;-webkit-tap-highlight-color:transparent;}
+.tama-zone[aria-pressed="true"] {fill:rgba(123,16,72,.12);stroke:#842458;stroke-width:1.35;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
+@media(prefers-reduced-motion:reduce){.tama-zone{transition:none}}
