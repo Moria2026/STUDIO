@@ -540,11 +540,11 @@ body[data-metro-nav="breadcrumb"] .site-nav a[aria-current="page"] {background:n
 .metro-map-stack .metro-map-hotspots {overflow:hidden;}
 .metro-city-copy-reveal .metro-editorial-copy {animation:ramla-copy-in .48s ease both;}
 @keyframes ramla-copy-in {from{opacity:0;}to{opacity:1;}}
-.metro-map-zoom-target {fill:transparent;stroke:transparent;pointer-events:all;cursor:pointer;outline:none;stroke-linejoin:round;}
-.metro-map-zoom-target:is(:hover,:focus-visible,.map-clicking) {stroke:black;stroke-width:2;vector-effect:non-scaling-stroke;}
+.metro-map-zoom-target {fill:transparent;-webkit-tap-highlight-color:transparent;stroke:transparent;pointer-events:all;cursor:pointer;outline:none;stroke-linejoin:round;}
+.metro-map-zoom-target:is(:hover,:focus,:active,.map-clicking,[aria-pressed=true]) {stroke:black;stroke-width:2;vector-effect:non-scaling-stroke;}
 .ramla-overview-ring.metro-site-zoom-target {pointer-events:all;cursor:pointer;outline:none;}
 .ramla-overview-ring.metro-site-zoom-target:is(:hover,:focus-visible,.map-clicking) {stroke:#222;stroke-width:4;fill:transparent;}
 @media (pointer:coarse) { .ramla-overview-ring.metro-site-zoom-target {r:15px;} }
 .metro-site-camera {position:absolute;inset:0;width:100%;height:100%;z-index:12;background:white;overflow:hidden;pointer-events:none;}
 .metro-map-click-cursor {z-index:15000!important;}
-.metro-zooming .metro-map-zoom-target {pointer-events:none;stroke:transparent;}
+.metro-zooming .metro-map-zoom-target {pointer-events:none;visibility:hidden;}

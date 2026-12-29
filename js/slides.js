@@ -503,14 +503,19 @@
       else if (e.key === "End") { e.preventDefault(); goTo(slides.length - 1); }
     });
 
-    // The opening uses the same reveal for click, keyboard, and downward wheel.
+    // Let the deck scroll natively. Forward wheel input over the fixed cover controls.
     window.addEventListener("wheel",e=>{
       if(!metroNav)return;
       if(introBusy||zoomBusy){e.preventDefault();e.stopPropagation();return;}
       if(mapStack&&current>=mapIndex&&current<=mapIndex+2&&target===null){e.preventDefault();e.stopPropagation();if(Math.abs(e.deltaY)>3&&performance.now()>mapWheelUntil){mapWheelUntil=performance.now()+650;step(e.deltaY>0?1:-1);}return;}
       if(performance.now()<researchRevealUntil&&e.deltaY>0){e.preventDefault();e.stopPropagation();return;}
       if(e.deltaY>0&&target===null&&slides[current]?.classList.contains("metro-research-film")&&slides[current+1]?.classList.contains("metro-research-description")&&Math.abs(deck.scrollTop-slideTop(current))<18){e.preventDefault();e.stopPropagation();goTo(current+1,true);return;}
-      if(current===0&&deck.scrollTop<12&&e.deltaY>0){e.preventDefault();e.stopPropagation();enterMetroSite();}
+      if(openingLayer && !openingLayer.hidden && !deck.contains(e.target) && !e.ctrlKey && e.deltaY){
+        e.preventDefault();
+        manual();
+        const unit=e.deltaMode===1?16:e.deltaMode===2?deck.clientHeight:1;
+        deck.scrollBy({top:e.deltaY*unit,behavior:"instant"});
+      }
     },{passive:false,capture:true});
     // Mouse wheel, touch gestures, and dragging the scrollbar remain native.
     const manual = () => { cancelAnimationFrame(scrollAnimation); scrollAnimation = 0; target = null; restoreStage = null; if (metroMap?.departing) metroMap.clear(); };
