@@ -48,6 +48,7 @@ html:not(.springs) #motion button:active,html:not(.springs) .enter:active{transf
 #credit a{color:#543B2B;text-decoration:underline;text-underline-offset:2px}
 #credit[hidden]{display:none}
 #train-credit{position:absolute;z-index:2;bottom:8px;right:5%;padding:0 6px;background:#543B2B;font-size:10px;color:#fff;text-decoration:underline;text-underline-offset:2px}
+#street-credit{position:absolute;z-index:2;bottom:26px;right:5%;padding:0 6px;background:#543B2B;font-size:10px;color:#fff}
 
 /* קישור רשמי לאותו מקום ב-Google Street View, מתחת לשם המקום */
 
