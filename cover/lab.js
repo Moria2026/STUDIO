@@ -101,9 +101,9 @@ const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order=
  marks.map(([m,text,kind])=>'<g data-y="'+metre(m)+'" opacity="0">'+(kind===1?'<path d="M0 0h-9" stroke="#543B2B" stroke-width="1"/>':'')+
  '<text x="'+(kind===1?-13:-4)+'" y="3" direction="rtl" text-anchor="start" font-size="'+(kind===1?8.5:7.5)+'" fill="'+['#543B2B','#000','#F037B0'][kind]+'">'+text+'</text></g>').join('')+'</g>';
 const surfaceRail='<g id="passing">'+railcars+'</g>';
-svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="-.6" y="-600" width="'+(circuit+1.2)+'" height="1200"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#282729"/><stop offset="1" stop-color="#595455"/></linearGradient>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g>'+
+svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="-.6" y="-600" width="'+(circuit+1.2)+'" height="1200"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#282729"/><stop offset="1" stop-color="#595455"/></linearGradient>'+textures+'<path id="hole"/><path id="wall"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g>'+
 '<defs><g id="surface">'+rect(0,-400,circuit,590,'#FFFFFF')+'<use href="#ramla" clip-path="url(#world-width)"/>'+rect(-1,191,circuit+2,BELOW,'#543B2B')+closed+rect(-1,189.6,circuit+2,1.6,'#000')+crowd+'</g></defs>'+tiles('surface')+surfaceRail+
-'<g clip-path="url(#opening)"><defs><g id="below">'+layered+'<g transform="translate(0 102)">'+tunnel+'</g><use href="#ramla"/></g></defs>'+tiles('below')+'<g id="train">'+metro+'</g>'+'<g id="shade" fill="none" stroke="#543B2B" stroke-linejoin="round">'+[34,20,9].map(w=>'<use href="#hole" stroke-width="'+w+'" stroke-opacity=".16"/>').join('')+'</g>'+ruler+'</g>'+'<path id="lip" fill="#543B2B" stroke="#000" stroke-width="1"/><g id="beds">'+many(3,i=>'<path fill="none" stroke="'+['#C69C6A','#B67B5B','#8C8B87'][i]+'" stroke-width="'+(2+i)+'"/>')+'</g>'+'<g id="grit">'+many(52,i=>path('M-3 -2l4 -1 3 3 -2 3 -5 -1Z',['#b48962','#d5ba93','#715544','#c29879'][i%4]))+'</g><g id="finds">'+many(10,i=>'<g opacity="0">'+photo(exhibits[i%exhibits.length],-24,-24,48,48)+'</g>')+'</g></g>';
+'<g clip-path="url(#opening)"><defs><g id="below">'+layered+'<g transform="translate(0 102)">'+tunnel+'</g><use href="#ramla"/></g></defs>'+tiles('below')+'<g id="train">'+metro+'</g>'+'<g id="shade" fill="none" stroke="#543B2B" stroke-linejoin="round">'+[34,20,9].map(w=>'<use href="#wall" stroke-width="'+w+'" stroke-opacity=".16"/>').join('')+'</g>'+ruler+'</g>'+'<g id="beds">'+many(3,i=>'<path fill="none" stroke="'+['#C69C6A','#B67B5B','#8C8B87'][i]+'" stroke-width="'+(2+i)+'"/>')+'</g>'+'<g id="grit">'+many(52,i=>path('M-3 -2l4 -1 3 3 -2 3 -5 -1Z',['#b48962','#d5ba93','#715544','#c29879'][i%4]))+'</g><g id="finds">'+many(10,i=>'<g opacity="0">'+photo(exhibits[i%exhibits.length],-24,-24,48,48)+'</g>')+'</g></g>';
 // On wide screens (a TV at a presentation) the captions of the finds grow around the start of their first line, so they read from afar.
 {const wide=matchMedia('(min-width:1200px)'),CAPTION=1.25;
  const grow=()=>svg.querySelectorAll('.water-find').forEach(g=>{const top={};
@@ -129,7 +129,7 @@ function applyView(){span=world.clientWidth/Math.max(1,svg.clientHeight)*VH;svg.
  const want=(center-span/2<0?'1':'0')+(center+span/2>circuit?'1':'0');
  if(want!==tilesOn){tilesOn=want;svg.querySelectorAll('.tile0').forEach(u=>u.style.display=want[0]==='1'?'':'none');svg.querySelectorAll('.tile2').forEach(u=>u.style.display=want[1]==='1'?'':'none');}}
 function resize(){applyView();svg.setAttribute('preserveAspectRatio','none');wake();}
-const lip=document.querySelector('#lip'), beds=[...document.querySelector('#beds').children];
+const wall=document.querySelector('#wall'), beds=[...document.querySelector('#beds').children];
 const spread=.3; // one fixed width for the opening: only the depth follows the pointer
 let shownDepth=0, shownSpread=.3, head=focus, tail=focus, hoverAnchor=null;
 const flights=Array(10).fill(null);let nextBirth=0,birth=0;
@@ -155,24 +155,24 @@ function draw(ms){
  kick*=Math.exp(-dt*3);if(speed>0)kick=Math.max(kick,Math.min(1,speed*.12));
  if(Math.abs(focus-head)>circuit/2){const shift=Math.sign(focus-head)*circuit;head+=shift;tail+=shift;flights.forEach(f=>{if(f)f.x+=shift;});}head+=(focus-head)*ease;tail+=(head-tail)*(1-Math.exp(-dt*4));
  const width=span*(.095+.43*shownSpread), lag=clamp(head-tail,-width*.65,width*.65);
- const upper=[],underside=[],lower=[],lines=[[],[],[]],fx=[],fy=[];
+ const upper=[],lower=[],lines=[[],[],[]],fx=[],fy=[];
  for(let i=0;i<=54;i++){
   const u=i/27-1, side=u<0?-1:1;
   const x=head+u*(width-side*lag*.65);
   const envelope=(1-Math.pow(Math.abs(u),3))**2;
-  // A broad swell shapes the floor and the bands under it; the spoil heap on top keeps a finer rubble.
-  const swell=0,rubble=0; // smooth walls and floor
+  // A broad swell shapes the floor and the bands under it.
+  const swell=0; // smooth walls and floor
   const pull=envelope*shownDepth;
   const top=190; // the opening starts at the street line: the ground never rises above it
   // The floor settles just under the tunnel instead of running out of the frame.
   const floor=smin(190+pull*(DEEP),540,10);
-  upper.push([x,top]);underside.push([x,190+pull*(5+rubble*1.7)]);
+  upper.push([x,top]);
   lower.push([x,floor]);fx.push(x);fy.push(floor);
   // The bands under the floor stay parallel and never cross.
   lines.forEach((l,k)=>l.push([x,floor+pull*(3+k*4.5+swell*(.6+k*.3))]));
  }
  aperture.setAttribute('d',curve(upper,true)+curve(lower.slice().reverse(),false)+'Z');
- lip.setAttribute('d',curve(upper,true)+curve(underside.reverse(),false)+'Z');
+ wall.setAttribute('d',curve(lower,true)); // the shade follows the walls and floor only, not the street line
  beds.forEach((el,i)=>el.setAttribute('d',shownDepth>.004?curve(lines[i],true):''));
  // Each depth mark sits on the right wall at its depth, and shows once the cut has gone past it.
  const bottom=Math.max(...fy);
