@@ -31,19 +31,6 @@
       slides.push(img);
     });
 
-    const hud = document.createElement("div");
-    hud.className = "deck-hud";
-    hud.innerHTML =
-      '<button class="deck-btn" data-d="-1" aria-label="שקופית קודמת">›</button>' +
-      '<span class="deck-count" dir="ltr" aria-live="polite"></span>' +
-      '<button class="deck-btn" data-d="1" aria-label="שקופית הבאה">‹</button>';
-    deck.appendChild(hud);
-
-    hud.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-d]");
-      if (b) step(+b.dataset.d);
-    });
-
     deck.tabIndex = 0;
     const fromHash = parseInt(location.hash.slice(1), 10);
     show(fromHash >= 1 && fromHash <= slides.length ? fromHash - 1 : 0, true);
@@ -62,12 +49,6 @@
     [i - 1, i, i + 1, i + 2].forEach(load);
     current = i;
     deck.style.backgroundColor = slides[i].dataset.bg;
-    deck.querySelector(".deck-count").textContent = i + 1 + " / " + slides.length;
-    const last = i === slides.length - 1;
-    const nextBtn = deck.querySelector('[data-d="1"]');
-    nextBtn.disabled = last && !nextTab;
-    nextBtn.setAttribute("aria-label", last && nextTab ? "לטאב הבא: " + nextTab.textContent : "שקופית הבאה");
-    deck.querySelector('[data-d="-1"]').disabled = i === 0;
     if (!noHash) history.replaceState(null, "", "#" + (i + 1));
   }
 
