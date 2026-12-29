@@ -14,8 +14,19 @@
 .planner-btns .btn.on { background: var(--accent); color: var(--paper); }
 .planner-field { display: block; font-weight: 500; margin-bottom: 8px; }
 .planner-field input { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.pl-all, .pl-rail { border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; }
+.pl-rail { margin-bottom: 8px; }
+.pl-all > summary, .pl-rail > summary { display: flex; align-items: center; justify-content: space-between; font-weight: 700; padding: 8px 0; cursor: pointer; list-style: none; }
+.pl-all > summary h3 { margin: 0; }
+.pl-all > summary::-webkit-details-marker, .pl-rail > summary::-webkit-details-marker { display: none; }
+.pl-all > summary::after, .pl-rail > summary::after { content: ""; width: 7px; height: 7px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.pl-all[open] > summary::after, .pl-rail[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 .pl-system { border-top: 1px solid var(--line); padding: 8px 0; }
-.pl-system:first-child { border-top: 0; }
+.pl-rail .pl-system-head label, .pl-rail .pl-sys-toggle { white-space: nowrap; }
+.pl-all, .pl-rail { padding-inline: 6px; }
+.pl-rail .pl-system-head, .pl-rail .pl-system-head label { gap: 5px; }
+.pl-rail .pl-system-head { flex-wrap: wrap; }
+.pl-rail .pl-sys-toggle { gap: 5px; padding-inline: 6px; margin-inline-start: auto; }
 .pl-system-head { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 4px 0; }
 .pl-system-head label { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
 .pl-sys-toggle { display: flex; align-items: center; gap: 8px; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: .85rem; font-weight: 500; color: var(--accent); cursor: pointer; }
@@ -53,6 +64,7 @@
 #planner-map.pencil .leaflet-marker-pane .leaflet-marker-icon,
 #planner-map.pencil .leaflet-monuments-pane .leaflet-marker-icon,
 #planner-map.adding .leaflet-monuments-pane .leaflet-marker-icon,
+#planner-map.pencil .leaflet-monument-parcels-pane path, #planner-map.adding .leaflet-monument-parcels-pane path,
 #planner-map.pencil .leaflet-renewal-pane path, #planner-map.adding .leaflet-renewal-pane path { pointer-events: none !important; }
 /* שכבת ממצאים */
 .pl-finds-toggle { border-top: 1px solid var(--line); padding-top: 8px; font-weight: 700; }
@@ -117,6 +129,7 @@
 #planner-map.measuring .leaflet-overlay-pane path,
 #planner-map.measuring .leaflet-finds-pane path,
 #planner-map.measuring .leaflet-renewal-pane path,
+#planner-map.measuring .leaflet-monument-parcels-pane path,
 #planner-map.measuring .leaflet-marker-pane .leaflet-marker-icon,
 #planner-map.measuring .leaflet-monuments-pane .leaflet-marker-icon { pointer-events: none !important; }
 #planner-map .leaflet-measure-points-pane .leaflet-marker-icon { cursor: grab; }
@@ -152,3 +165,11 @@
 #marked-list .pl-marked-go { flex: 1; text-align: start; }
 #marked-list .pl-marked-go:hover { text-decoration: underline; }
 #marked-list .pl-marked-x { padding-inline: 8px; color: var(--muted); }
+/* שורת שכבה עם חץ שסוגר ופותח את התוכן שלה, בלי לכבות אותה במפה */
+.pl-row { display: flex; align-items: center; gap: 6px; }
+.pl-row > label, .pl-row > #census-title { flex: 1; }
+.pl-fold { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; background: none; border: 0; cursor: pointer; }
+.pl-fold::before { content: ""; width: 7px; height: 7px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.pl-fold[aria-expanded="true"]::before { transform: translateY(2px) rotate(225deg); }
+.pl-row:has(input:not(:checked)) .pl-fold { visibility: hidden; }
+.pl-all[open] { padding-bottom: 8px; }

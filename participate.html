@@ -7,7 +7,7 @@
   <title>השתתפות | המטרו ברמלה</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/planner.css?v=23">
+  <link rel="stylesheet" href="css/planner.css?v=29">
 </head>
 <body class="planner-page">
   <header class="site-header">
@@ -34,21 +34,15 @@
         <div id="planner-status" class="note" hidden></div>
         <div class="planner-wrap">
           <aside class="map-panel card" id="planner-panel">
-            <div>
-              <h3>מדידה</h3>
-              <div class="btn-row planner-btns">
-                <button type="button" class="btn secondary" id="btn-ruler" aria-pressed="false">📏 סרגל</button>
-                <button type="button" class="btn secondary" id="btn-ruler-undo" disabled>ביטול נקודה</button>
-                <button type="button" class="btn secondary" id="btn-ruler-clear" disabled>ניקוי</button>
-              </div>
-              <div id="ruler-result" aria-live="polite"></div>
-            </div>
-            <div>
-              <h3>שכבות וקווים</h3>
+            <details class="pl-all">
+              <summary><h3>שכבות</h3></summary>
               <div id="planner-layers"></div>
-              <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-finds" checked>ממצאים ארכיאולוגיים</label>
-              <ul class="pl-legend" id="finds-legend"></ul>
-              <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-types" disabled>ניתוח סוגי ממצאים</label>
+              <div class="pl-row pl-finds-toggle"><label class="layer-toggle"><input type="checkbox" id="show-finds" autocomplete="off">ממצאים ארכיאולוגיים</label><button type="button" class="pl-fold" aria-controls="fold-finds" aria-expanded="false" aria-label="פתיחה וסגירה: ממצאים ארכיאולוגיים"></button></div>
+              <div class="pl-folder" id="fold-finds" hidden>
+              <ul class="pl-legend" id="finds-legend" hidden></ul>
+              </div>
+              <div class="pl-row pl-finds-toggle"><label class="layer-toggle"><input type="checkbox" id="show-types" disabled autocomplete="off">ניתוח סוגי ממצאים</label><button type="button" class="pl-fold" aria-controls="fold-types" aria-expanded="false" aria-label="פתיחה וסגירה: ניתוח סוגי ממצאים"></button></div>
+              <div class="pl-folder" id="fold-types" hidden>
               <div id="types-panel" hidden>
                 <div class="btn-row pl-types-btns">
                   <button type="button" class="btn secondary" id="types-all">בחירת הכול</button>
@@ -73,16 +67,22 @@
                   </div>
                 </div>
               </div>
+              </div>
               <p class="planner-hint" id="types-note" hidden></p>
               <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-neighborhoods" disabled>שכונות</label>
-              <p class="planner-hint" id="neighborhoods-note" hidden>שמות השכונות מופיעים כשמתקרבים במפה.</p>
-              <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-monuments" disabled>מבנים מונומנטליים</label>
+              <p class="planner-hint" id="neighborhoods-note" hidden></p>
+              <div class="pl-row pl-finds-toggle"><label class="layer-toggle"><input type="checkbox" id="show-monuments" disabled>מבנים מונומנטליים</label><button type="button" class="pl-fold" aria-controls="fold-monuments" aria-expanded="false" aria-label="פתיחה וסגירה: מבנים מונומנטליים"></button></div>
+              <div class="pl-folder" id="fold-monuments" hidden>
               <ul class="pl-legend" id="monuments-legend" hidden></ul>
+              </div>
               <p class="planner-hint" id="monuments-note" hidden></p>
-              <label class="layer-toggle pl-finds-toggle"><input type="checkbox" id="show-renewal" disabled>התחדשות עירונית</label>
+              <div class="pl-row pl-finds-toggle"><label class="layer-toggle"><input type="checkbox" id="show-renewal" disabled>התחדשות עירונית</label><button type="button" class="pl-fold" aria-controls="fold-renewal" aria-expanded="false" aria-label="פתיחה וסגירה: התחדשות עירונית"></button></div>
+              <div class="pl-folder" id="fold-renewal" hidden>
               <ul class="pl-legend" id="renewal-legend" hidden></ul>
               <p class="planner-hint" id="renewal-note" hidden>לחיצה על מתחם פותחת את פרטי התכנית. השמות מופיעים כשמתקרבים במפה.</p>
-              <div class="pl-finds-toggle" id="census-title">אוכלוסייה (למ״ס)</div>
+              </div>
+              <div class="pl-row pl-finds-toggle"><div id="census-title">אוכלוסייה (למ״ס)</div><button type="button" class="pl-fold" aria-controls="fold-census" aria-expanded="false" aria-label="פתיחה וסגירה: אוכלוסייה"></button></div>
+              <div class="pl-folder" id="fold-census" hidden>
               <ul class="pl-census-picker" id="census-picker" aria-labelledby="census-title"></ul>
               <div class="pl-view" role="radiogroup" aria-label="תצוגת השכבות">
                 תצוגה:
@@ -92,9 +92,19 @@
               <p class="planner-hint" id="census-stack-hint" hidden>השכבה הראשונה ברשימה היא העליונה במפה. גוררים כדי לשנות את הסדר.</p>
               <ul class="pl-census-stack" id="census-stack" aria-label="שכבות אוכלוסייה דלוקות"></ul>
               <p class="planner-hint" id="census-note" hidden></p>
-            </div>
-            <div>
-              <h3>עריכה</h3>
+              </div>
+            </details>
+            <details class="pl-all">
+              <summary><h3>מדידה</h3></summary>
+              <div class="btn-row planner-btns">
+                <button type="button" class="btn secondary" id="btn-ruler" aria-pressed="false">📏 סרגל</button>
+                <button type="button" class="btn secondary" id="btn-ruler-undo" disabled>ביטול נקודה</button>
+                <button type="button" class="btn secondary" id="btn-ruler-clear" disabled>ניקוי</button>
+              </div>
+              <div id="ruler-result" aria-live="polite"></div>
+            </details>
+            <details class="pl-all">
+              <summary><h3>עריכה</h3></summary>
               <p id="planner-selected" class="planner-hint">בחרו קו כדי לערוך אותו.</p>
               <div class="btn-row planner-btns">
                 <button type="button" class="btn secondary" id="btn-add" disabled>הוספת תחנה</button>
@@ -104,17 +114,17 @@
                 <button type="button" class="btn secondary" id="btn-reset-line" disabled>איפוס הקו</button>
               </div>
               <label class="layer-toggle"><input type="checkbox" id="follow-stations" checked disabled>התוואי עוקב אחרי התחנות (הזזת תחנה מזיזה גם את הקו)</label>
-              <p id="planner-hint" class="planner-hint">גררו תחנה כדי להזיז אותה. לחיצה על תחנה פותחת שינוי שם ומחיקה.</p>
-            </div>
-            <div>
-              <h3>חלופה</h3>
+              <p id="planner-hint" class="planner-hint"></p>
+            </details>
+            <details class="pl-all">
+              <summary><h3>חלופה</h3></summary>
               <label class="planner-field">שם החלופה <input type="text" id="alt-name" value="חלופה 1"></label>
               <label class="layer-toggle"><input type="checkbox" id="show-original" checked>הצגת התוואי המקורי להשוואה</label>
               <div class="btn-row planner-btns">
                 <button type="button" class="btn" id="btn-export">ייצוא חלופה</button>
                 <button type="button" class="btn secondary" id="btn-reset-all">איפוס הכול</button>
               </div>
-            </div>
+            </details>
           </aside>
           <div id="planner-map" role="region" aria-label="מפת כלי התכנון"></div>
         </div>
@@ -136,11 +146,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="js/arch-common.js"></script>
   <script src="js/shared-marks.js?v=19"></script>
-  <script src="js/planner.js?v=23"></script>
+  <script src="js/planner.js?v=27"></script>
   <script src="js/measure.js?v=7"></script>
   <script src="js/census.js?v=12"></script>
-  <script src="js/neighborhoods.js?v=12"></script>
-  <script src="js/monuments.js?v=13"></script>
+  <script src="js/neighborhoods.js?v=13"></script>
+  <script src="js/monuments.js?v=14"></script>
   <script src="js/renewal.js?v=14"></script>
 </body>
 </html>

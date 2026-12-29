@@ -542,8 +542,14 @@
     "url": "https://hadashot.iaa.org.il/report_detail.aspx?id=389&mag_id=111",
     "desc": "",
     "cats": [
+     "water",
      "finds"
-    ]
+    ],
+    "kind": "cistern",
+    "kind_he": "בור מים / מאגר",
+    "what": "בור מים עגול מקורה בקמרון, מהתקופה העבאסית",
+    "depth_m": null,
+    "depth_source": null
    },
    "geometry": {
     "type": "Point",
@@ -1031,8 +1037,15 @@
     "url": "https://hadashot.iaa.org.il/report_detail.aspx?id=882&mag_id=114",
     "desc": "",
     "cats": [
+     "water",
      "finds"
-    ]
+    ],
+    "kind": "cistern",
+    "kind_he": "בור מים / מאגר",
+    "what": "בור מים מלבני מקורה בקמרון, מהתקופה העבאסית",
+    "depth_m": 1.9,
+    "depth_source": "דוח החפירה",
+    "depth_certainty": "minimum"
    },
    "geometry": {
     "type": "Point",
@@ -3192,8 +3205,14 @@
     "url": "https://hadashot.iaa.org.il/report_detail.aspx?id=2068&mag_id=119",
     "desc": "",
     "cats": [
+     "water",
      "finds"
-    ]
+    ],
+    "kind": "cistern",
+    "kind_he": "בור מים / מאגר",
+    "what": "חלק מבור מים מטויח",
+    "depth_m": null,
+    "depth_source": null
    },
    "geometry": {
     "type": "Point",
@@ -5767,8 +5786,15 @@
     "url": "https://hadashot.iaa.org.il/report_detail.aspx?id=26261&mag_id=135",
     "desc": "",
     "cats": [
+     "water",
      "building"
-    ]
+    ],
+    "kind": "well",
+    "kind_he": "באר",
+    "what": "באר ובית באר מימי המנדט הבריטי",
+    "depth_m": 1.5,
+    "depth_source": "דוח החפירה",
+    "depth_certainty": "minimum"
    },
    "geometry": {
     "type": "Point",
@@ -5990,9 +6016,15 @@
     "url": "https://hadashot.iaa.org.il/report_detail.aspx?id=26637&mag_id=139",
     "desc": "",
     "cats": [
+     "water",
      "kiln",
      "building"
-    ]
+    ],
+    "kind": "cistern",
+    "kind_he": "בור מים / מאגר",
+    "what": "בור מים מטויח שלא נחפר עד קרקעיתו",
+    "depth_m": null,
+    "depth_source": null
    },
    "geometry": {
     "type": "Point",
