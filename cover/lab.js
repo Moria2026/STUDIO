@@ -27,14 +27,36 @@ const exhibits=['jug','bowl','disc','weight0','plaque','weight1','shell','weight
 // The Israel Railways train is a photo, straightened and cut out by tools/streets/align_train.py: an engine and two coaches, 75 m at the scale of the section.
 const RAIL=618,railcars='<image href="cover/israel-railways.webp" x="0" y="-20" width="'+RAIL+'" height="38" preserveAspectRatio="none"/>';
 // The section below the street, drawn to the documented depths (תיק התיעוד, עמ׳ 105):
-// fill to 3 m, sand and clay to the bottom of the boreholes at ~12 m, kurkar 18–25 m, unknown below. The metro runs at 37.5 m (station section 1-1, תת״ל 101/א).
+// fill to 3 m, sand and clay to the bottom of the boreholes at ~12 m, kurkar 18–25 m, kurkar and clay below. The metro runs at 37.5 m (station section 1-1, תת״ל 101/א).
 // The patterns tile on their own widths; the loop's seam is a few units of pattern phase and does not show.
 const metre=m=>190+m*8.18;
 const wave=(y,amp,tone,weight)=>path('M0 '+y+many(Math.ceil(circuit/100),i=>'q50 '+(i%2?-amp:amp)+' 100 0'),'none',tone,weight);
-const textures='<pattern id="rubble" width="50" height="25" patternUnits="userSpaceOnUse">'+path('M6 8l4-2 3 2-1 3h-5zM29 17l5-1 2 3-3 2-4-1zM40 5h3l1 2-2 2-2-1z','#543B2B')+'</pattern>'+
- '<pattern id="sand" width="20" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".8" fill="#543B2B"/><circle cx="12" cy="9" r=".7" fill="#543B2B"/><circle cx="16" cy="2" r=".5" fill="#543B2B"/></pattern>'+
- '<pattern id="kurkar" width="39" height="22" patternUnits="userSpaceOnUse"><ellipse cx="10" cy="7" rx="6" ry="3.4" fill="none" stroke="#543B2B"/><ellipse cx="29" cy="16" rx="5" ry="3" fill="none" stroke="#543B2B"/></pattern>';
-const layered=rect(0,0,circuit,metre(50),'#CFB59B')+[3,12,18,25].map(m=>path('M0 '+metre(m)+'h'+circuit,'none','#543B2B',1.3)).join('');
+// Each layer has its own texture, drawn twice in palette colours: light marks on the closed brown ground, brown marks on the sand of the open cut.
+// The marks are faint and of one weight, so the layers read as one ground and do not draw the eye. The last layer is not described in the file:
+// its name rests on the regional geology of the coastal plain, not on a borehole in Ramla.
+const beds5=[['fill',0,3],['sand',3,12],['deep',12,18],['kurkar',18,25],['base',25,46]];
+// A tile is as tall as its layer and its marks are scattered by a seeded jitter inside it, so nothing is cut at a seam and no grid shows.
+const soil=(kind,tones)=>beds5.map(([id,m,n],layer)=>{
+ const h=(n-m)*8.18,[w,dx,dy]={fill:[230,17,8],sand:[210,13,9],deep:[220,17,11],kurkar:[250,25,12],base:[310,31,15]}[id];
+ let seed=layer*97+11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<5;i++)rnd();
+ const cols=Math.floor(w/dx),rows=Math.max(1,Math.floor((h-6)/dy)),f=v=>v.toFixed(1),strokes=['','',''],fills=['','',''];
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const x=(c+.5+(r%2-.5)*.4+(rnd()-.5)*.5)*w/cols,y=3+(r+.5+(rnd()-.5)*.5)*(h-6)/rows,k=Math.floor(rnd()*3),s=.7+rnd()*.6,kindOf=rnd();
+  if(rnd()<.12)continue;
+  const oval=(rx,ry)=>{strokes[k]+='M'+f(x-rx)+' '+f(y)+'a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(2*rx)+' 0a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(-2*rx)+' 0';},dash=l=>{strokes[k]+='M'+f(x-l/2)+' '+f(y)+'h'+f(l);};
+  if(id==='fill')fills[k]+='M'+f(x-2.4*s)+' '+f(y)+'l'+f(2*s)+' '+f(-1.7*s)+' '+f(2.6*s)+' '+f(.8*s)+' '+f(-.6*s)+' '+f(2.2*s)+' '+f(-2.8*s)+' '+f(.4*s)+'z';
+  else if(id==='sand')kindOf<.2?dash(7*s):fills[k]+='M'+f(x)+' '+f(y)+'h'+f(1.2*s)+'v'+f(1.2*s)+'h'+f(-1.2*s)+'z';
+  else if(id==='deep')strokes[k]+='M'+f(x-2.4*s)+' '+f(y+1.7*s)+'l'+f(4.8*s)+' '+f(-3.4*s);
+  else if(id==='kurkar')oval(5*s,2.7*s);
+  else kindOf<.5?dash(12*s):oval(5*s,2.7*s);
+ }
+ return '<pattern id="'+kind+'-'+id+'" y="'+f(metre(m))+'" width="'+w+'" height="'+f(h)+'" patternUnits="userSpaceOnUse">'+tones.map((c,i)=>path(fills[i],c)+path(strokes[i],'none',c,.7)).join('')+'</pattern>';
+}).join('');
+const textures=soil('shut',['#B67B5B','#C69C6A','#CFB59B'])+soil('open',['#543B2B','#B67B5B','#8C8B87']);
+const bedded=(kind,o)=>beds5.map(([id,m,n])=>'<rect y="'+metre(m).toFixed(1)+'" width="'+circuit+'" height="'+((n-m)*8.18).toFixed(1)+'" fill="url(#'+kind+'-'+id+')" fill-opacity="'+o+'"/>').join('');
+const seams=(tone,w,o)=>[3,12,18,25].map(m=>'<path d="M0 '+metre(m)+'h'+circuit+'" stroke="'+tone+'" stroke-width="'+w+'" stroke-opacity="'+o+'"/>').join('');
+const closed=bedded('shut',.34)+seams('#B67B5B',.9,.45);
+const layered=rect(0,0,circuit,metre(50),'#CFB59B')+bedded('open',.24)+seams('#543B2B',1.3,1);
 // The metro tunnel: segment rings, a lit strip and ceiling lamps that come up as the cut reaches it.
 const tunnel=rect(0,337,circuit,68,'#000')+many(Math.ceil(circuit/39),i=>rect(i*39,343,1,53,'#2a2a2a42a'))+path('M0 342h'+circuit+'M0 397h'+circuit,'none','#918b85',2)+
  '<path id="strip" d="M0 345h'+circuit+'" stroke="#F037B0" stroke-width="1.4" opacity="0"/>'+'<g id="lamps" opacity=".25">'+many(Math.ceil(circuit/78),i=>rect(i*78+30,343.6,7,1.8,'#fff'))+'</g>';
@@ -56,13 +78,13 @@ function metroCar(cab){
 const metro='<g transform="translate(0 365)">'+[CAR,CAR*2+4].map(x=>ink(box(x-.5,2.5,5,22)+'M'+(x+1)+' 2.5v22M'+(x+3)+' 2.5v22',.7,'#FFFFFF')).join('')+
  '<g transform="translate('+CAR+' 0) scale(-1 1)">'+metroCar(true)+'</g><g transform="translate('+(CAR+4)+' 0)">'+metroCar(false)+'</g><g transform="translate('+(CAR*2+8)+' 0)">'+metroCar(true)+'</g></g>';
 // Depth marks on the right wall of the cut (Hebrew reads from the right), placed every frame.
-const marks=[[3,'3 מ׳',1],[12,'12 מ׳',1],[18,'18 מ׳',1],[25,'25 מ׳',1],[37.5,'37.5 מ׳ · המטרו',2],[1.5,'שכבת מילוי',0],[7.5,'חול וחרסית',0],[15,'מתחת לקידוחים',0],[21.5,'כורכר',0],[28.7,'לא ידוע',0]];
+const marks=[[3,'3 מ׳',1],[12,'12 מ׳',1],[18,'18 מ׳',1],[25,'25 מ׳',1],[37.5,'37.5 מ׳ · המטרו',2],[1.5,'שכבת מילוי',0],[7.5,'חול וחרסית',0],[15,'מתחת לקידוחים',0],[21.5,'כורכר',0],[28.7,'כורכר וחרסית',0]];
 const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order="stroke" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round">'+
  marks.map(([m,text,kind])=>'<g data-y="'+metre(m)+'" opacity="0">'+(kind===1?'<path d="M0 0h-9" stroke="#543B2B" stroke-width="1"/>':'')+
  '<text x="'+(kind===1?-13:-4)+'" y="3" direction="rtl" text-anchor="start" font-size="'+(kind===1?8.5:7.5)+'" fill="'+['#543B2B','#000','#F037B0'][kind]+'">'+text+'</text></g>').join('')+'</g>';
 const surfaceRail='<g id="passing">'+railcars+'</g>';
-svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="-.6" y="-600" width="'+(circuit+1.2)+'" height="1200"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#282729"/><stop offset="1" stop-color="#595455"/></linearGradient><pattern id="earth" width="110" height="38" patternUnits="userSpaceOnUse"><rect width="110" height="38" fill="#543B2B"/>'+'</pattern>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g id="quake">'+
-'<defs><g id="surface">'+rect(0,-400,circuit,590,'#FFFFFF')+'<use href="#ramla" clip-path="url(#world-width)"/>'+rect(-1,191,circuit+2,BELOW,'url(#earth)')+rect(-1,189.6,circuit+2,1.6,'#000')+crowd+'</g></defs>'+tiles('surface')+surfaceRail+
+svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="-.6" y="-600" width="'+(circuit+1.2)+'" height="1200"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#282729"/><stop offset="1" stop-color="#595455"/></linearGradient>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g id="quake">'+
+'<defs><g id="surface">'+rect(0,-400,circuit,590,'#FFFFFF')+'<use href="#ramla" clip-path="url(#world-width)"/>'+rect(-1,191,circuit+2,BELOW,'#543B2B')+closed+rect(-1,189.6,circuit+2,1.6,'#000')+crowd+'</g></defs>'+tiles('surface')+surfaceRail+
 '<g clip-path="url(#opening)"><defs><g id="below">'+layered+'<g transform="translate(0 102)">'+tunnel+'</g><use href="#ramla"/></g></defs>'+tiles('below')+'<g id="train">'+metro+'</g>'+'<g id="shade" fill="none" stroke="#543B2B" stroke-linejoin="round">'+[34,20,9].map(w=>'<use href="#hole" stroke-width="'+w+'" stroke-opacity=".16"/>').join('')+'</g>'+ruler+'</g>'+'<path id="lip" fill="#543B2B" stroke="#000" stroke-width="1"/><g id="beds">'+many(3,i=>'<path fill="none" stroke="'+['#C69C6A','#B67B5B','#8C8B87'][i]+'" stroke-width="'+(2+i)+'"/>')+'</g>'+'<g id="grit">'+many(52,i=>path('M-3 -2l4 -1 3 3 -2 3 -5 -1Z',['#b48962','#d5ba93','#715544','#c29879'][i%4]))+'</g><g id="finds">'+many(10,i=>'<g opacity="0">'+photo(exhibits[i%exhibits.length],-24,-24,48,48)+'</g>')+'</g></g>';
 // On wide screens (a TV at a presentation) the captions of the finds grow around the start of their first line, so they read from afar.
 {const wide=matchMedia('(min-width:1200px)'),CAPTION=1.25;
@@ -98,7 +120,7 @@ const quake=document.querySelector('#quake'),strip=document.querySelector('#stri
 let edge=0,broken=false,kick=0,gritShown=true,lastCrack=-9,shownLit='';
 const placeText=document.querySelector('#place span'),credit=document.querySelector('#credit'),edges=[...document.querySelectorAll('.pan-edge')];
 const gauge=document.querySelector('#gauge'),metresText=document.querySelector('#metres'),layerText=document.querySelector('#layer'),core=gauge.querySelector('.core');
-const layers=['שכבת מילוי','חול וחרסית','מתחת לקידוחים','כורכר','לא ידוע','המטרו · 37.5 מ׳'];
+const layers=['שכבת מילוי','חול וחרסית','מתחת לקידוחים','כורכר','כורכר וחרסית','המטרו · 37.5 מ׳'];
 let gaugeOn=false,shownMetres=-1,shownLayer=-1,shownCore='',shownPlace='',digState=-1;
 if(still)svg.pauseAnimations();
 // The moment the ground gives way: a jolt, a thud and, on phones, a short buzz.
