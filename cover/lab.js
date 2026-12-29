@@ -31,31 +31,47 @@ const RAIL=618,railcars='<image href="cover/israel-railways.webp" x="0" y="-20" 
 // The patterns tile on their own widths; the loop's seam is a few units of pattern phase and does not show.
 const metre=m=>190+m*8.18;
 const wave=(y,amp,tone,weight)=>path('M0 '+y+many(Math.ceil(circuit/100),i=>'q50 '+(i%2?-amp:amp)+' 100 0'),'none',tone,weight);
-// Each layer has its own texture, drawn twice in palette colours: light marks on the closed brown ground, brown marks on the sand of the open cut.
-// The marks are faint and of one weight, so the layers read as one ground and do not draw the eye. The last layer is not described in the file:
-// its name rests on the regional geology of the coastal plain, not on a borehole in Ramla.
+// Each layer is drawn after the real structure of its ground, in faint marks of one colour, so the layers differ without drawing the eye:
+// fill: field stones, sherds and grit in no order (the IAA excavation reports in Ramla: hadashot 25741, 25765, 26032).
+// sand and clay: bands as thick as in the file (p. 105, reading its dark bands as the clay). Fat clay shrinks and cracks into blocks, with lime nodules.
+// below the boreholes: no data, so almost plain. Kurkar: wind-laid sets of dipping laminae that cut each other, with root casts.
+// The last layer is not described in the file: its name and texture rest on the regional geology of the coastal plain, not on a borehole in Ramla.
 const beds5=[['fill',0,3],['sand',3,12],['deep',12,18],['kurkar',18,25],['base',25,46]];
-// A tile is as tall as its layer and its marks are scattered by a seeded jitter inside it, so nothing is cut at a seam and no grid shows.
-const soil=(kind,tones)=>beds5.map(([id,m,n],layer)=>{
- const h=(n-m)*8.18,[w,dx,dy]={fill:[230,17,8],sand:[210,13,9],deep:[220,17,11],kurkar:[250,25,12],base:[310,31,15]}[id];
- let seed=layer*97+11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<5;i++)rnd();
- const cols=Math.floor(w/dx),rows=Math.max(1,Math.floor((h-6)/dy)),f=v=>v.toFixed(1),strokes=['','',''],fills=['','',''];
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-  const x=(c+.5+(r%2-.5)*.4+(rnd()-.5)*.5)*w/cols,y=3+(r+.5+(rnd()-.5)*.5)*(h-6)/rows,k=Math.floor(rnd()*3),s=.7+rnd()*.6,kindOf=rnd();
-  if(rnd()<.12)continue;
-  const oval=(rx,ry)=>{strokes[k]+='M'+f(x-rx)+' '+f(y)+'a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(2*rx)+' 0a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(-2*rx)+' 0';},dash=l=>{strokes[k]+='M'+f(x-l/2)+' '+f(y)+'h'+f(l);};
-  if(id==='fill')fills[k]+='M'+f(x-2.4*s)+' '+f(y)+'l'+f(2*s)+' '+f(-1.7*s)+' '+f(2.6*s)+' '+f(.8*s)+' '+f(-.6*s)+' '+f(2.2*s)+' '+f(-2.8*s)+' '+f(.4*s)+'z';
-  else if(id==='sand')kindOf<.2?dash(5.5*s):fills[k]+='M'+f(x)+' '+f(y)+'h'+f(1.2*s)+'v'+f(1.2*s)+'h'+f(-1.2*s)+'z';
-  else if(id==='deep')strokes[k]+='M'+f(x-2.4*s)+' '+f(y+1.7*s)+'l'+f(4.8*s)+' '+f(-3.4*s);
-  else if(id==='kurkar')oval(3.8*s,2*s);
-  else kindOf<.5?dash(9*s):oval(3.8*s,2*s);
- }
- return '<pattern id="'+kind+'-'+id+'" y="'+f(metre(m))+'" width="'+w+'" height="'+f(h)+'" patternUnits="userSpaceOnUse">'+tones.map((c,i)=>path(fills[i],c)+path(strokes[i],'none',c,.45)).join('')+'</pattern>';
-}).join('');
-const textures=soil('shut',['#B67B5B','#C69C6A','#CFB59B'])+soil('open',['#543B2B','#B67B5B','#8C8B87']);
+const soilMarks=(id,w,h,layer)=>{
+ let seed=(layer+3)*97+11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<5;i++)rnd();
+ const f=v=>v.toFixed(1);let lines='',solids='';
+ const grain=(x,y,r)=>solids+='M'+f(x-r)+' '+f(y)+'a'+f(r)+' '+f(r)+' 0 1 0 '+f(2*r)+' 0a'+f(r)+' '+f(r)+' 0 1 0 '+f(-2*r)+' 0';
+ const sand=(y0,y1,density)=>{for(let i=0,n=w*(y1-y0)*density;i<n;i++)grain(rnd()*w,y0+rnd()*(y1-y0),.3+rnd()*.3);};
+ const clay=(y0,y1)=>{const H=y1-y0,rows=Math.max(1,Math.round(H/6.5)),rh=H/rows;
+  for(let r=0;r<rows;r++){const y=y0+(r+.5)*rh,start=rnd()*20;let x=start;
+   while(true){const l=9+rnd()*12;if(x+l>w+start-3)break;
+    lines+='M'+f(x)+' '+f(y+(rnd()-.5)*2)+'q'+f(l/2)+' '+f((rnd()-.5)*3.5)+' '+f(l)+' '+f((rnd()-.5)*2);
+    if(rnd()<.6)lines+='M'+f(x+l*.9)+' '+f(y)+'l'+f((rnd()-.5)*4)+' '+f((rnd()<.5?-1:1)*rh*(.45+rnd()*.35));
+    x+=l+3+rnd()*7;}}
+  for(let i=0;i<w*H*.0012;i++)grain(rnd()*w,y0+2+rnd()*(H-4),.8+rnd()*.5);};
+ const kurkar=(y0,y1,setHeight,roots)=>{const sets=Math.max(1,Math.round((y1-y0)/setHeight)),sh=(y1-y0)/sets;
+  const face=(k,x)=>k===0?y0:k===sets?y1:y0+k*sh+Math.sin(x/w*Math.PI*4+k*2.1)*sh*.2; // whole waves, so the tile repeats without a step
+  for(let k=0;k<sets;k++){const dir=k%2?-1:1;
+   if(k){lines+='M0 '+f(face(k,0));for(let x=10;x<=w;x+=10)lines+='L'+x+' '+f(face(k,x));}
+   for(let x=0;x<w-3;x+=rnd()<.25?3:6+rnd()*4)for(let s=0;s<=8;s++){const u=s/8,px=x+dir*sh*2.1*(u-.5),top=face(k,px);lines+=(s?'L':'M')+f(px)+' '+f(top+(face(k+1,px)-top)*Math.pow(u,.72)*.97);}}
+  for(let i=0;i<w*roots;i++){const l=(y1-y0)*(.25+rnd()*.3);solids+='M'+f(rnd()*w)+' '+f(y0+3+rnd()*(y1-y0)*.35)+'q1.4 '+f(l*.5)+' .4 '+f(l)+'l.5 0q1.2 '+f(-l*.5)+' .3 '+f(-l)+'z';}};
+ if(id==='fill'){for(let i=0;i<w/8;i++){const x=rnd()*w,y=2.5+rnd()*(h-6),k=rnd(),z=.7+rnd()*1.1;
+   if(k<.55){const m=5+Math.floor(rnd()*2);for(let j=0;j<m;j++){const a=j/m*6.283+rnd()*.5,r=(1.3+rnd()*.9)*z;lines+=(j?'L':'M')+f(x+Math.cos(a)*r*1.35)+' '+f(y+Math.sin(a)*r);}lines+='Z';}
+   else if(k<.85){const a=(rnd()-.5)*3;lines+='M'+f(x)+' '+f(y)+'q'+f(2.4*z)+' '+f(-1.8*z+a*.3)+' '+f(4.6*z)+' '+f(a);}
+   else solids+='M'+f(x)+' '+f(y)+'l'+f(1.8*z)+' -.5 .4 '+f(1.1*z)+' '+f(-1.7*z)+' .5z';}
+  sand(1,h-1,.03);}
+ if(id==='sand')[[0,2.1],[2.1,3.6,1],[3.6,3.9],[3.9,4.7,1],[4.7,5.9],[5.9,8.4,1],[8.4,9]].forEach(([a,c,isClay])=>isClay?clay(a*8.18+.6,c*8.18-.6):sand(a*8.18+.4,c*8.18-.4,.1));
+ if(id==='deep')sand(1,h-1,.02);
+ if(id==='kurkar')kurkar(0,h,19,.012);
+ if(id==='base')for(let y=0,k=0;y<h-1;k++){const step=Math.min(h-y,k%2?13:21);k%2?clay(y+1,y+step-1):kurkar(y,y+step,21,.006);y+=step;}
+ return [lines,solids];};
+const soil=(kind,tone)=>beds5.map(([id,m,n],layer)=>{const w=[430,530,470,610,570][layer],h=(n-m)*8.18,[lines,solids]=soilMarks(id,w,h,layer);
+ // Marks that run past the tile's side come back in on the other side.
+ return '<pattern id="'+kind+'-'+id+'" y="'+metre(m).toFixed(1)+'" width="'+w+'" height="'+h.toFixed(1)+'" patternUnits="userSpaceOnUse">'+[-w,0,w].map(x=>'<g transform="translate('+x+' 0)">'+path(lines,'none',tone,.45)+path(solids,tone)+'</g>').join('')+'</pattern>';}).join('');
+const textures=soil('shut','#C69C6A')+soil('open','#543B2B');
 const bedded=(kind,o)=>beds5.map(([id,m,n])=>'<rect y="'+metre(m).toFixed(1)+'" width="'+circuit+'" height="'+((n-m)*8.18).toFixed(1)+'" fill="url(#'+kind+'-'+id+')" fill-opacity="'+o+'"/>').join('');
 const seams=(tone,w,o)=>[3,12,18,25].map(m=>'<path d="M0 '+metre(m)+'h'+circuit+'" stroke="'+tone+'" stroke-width="'+w+'" stroke-opacity="'+o+'"/>').join('');
-const closed=bedded('shut',.24)+seams('#B67B5B',.6,.32);
+const closed=bedded('shut',.27)+seams('#B67B5B',.6,.32);
 const layered=rect(0,0,circuit,metre(50),'#CFB59B')+bedded('open',.18)+seams('#543B2B',1.3,1);
 // The metro tunnel: segment rings, a lit strip and ceiling lamps that come up as the cut reaches it.
 const tunnel=rect(0,337,circuit,68,'#000')+many(Math.ceil(circuit/39),i=>rect(i*39,343,1,53,'#2a2a2a42a'))+path('M0 342h'+circuit+'M0 397h'+circuit,'none','#918b85',2)+
