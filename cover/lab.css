@@ -113,6 +113,12 @@ summary:hover span{color:#F037B0}
 
 /* במסך רחב הפנורמה ממלאת את כל מה שסרגל הניווט והכותרת משאירים (נמדד ב־lab.js) */
 @media(min-width:700px){#cut{height:clamp(320px,calc(100svh - var(--chrome,192px)),2000px)}}
+/* מסך רחב, כמו טלוויזיה בהצגה: כיתובי העומק, השכבות והמקום גדלים כדי שייקראו מרחוק */
+@media(min-width:1200px){#ruler text{font-size:13px;transform:translateY(1.5px)}
+  #place{font-size:20px}#credit,#train-credit{font-size:14px}
+  #gauge .reading{min-width:132px}#gauge small{font-size:16px}#gauge .reading>span:first-of-type{font-size:18px}#metres{font-size:36px}#layer{font-size:17px}
+  #cue{font-size:18px}
+}
 @media(max-width:860px){.dock{justify-content:center}#hint{max-width:none}}
 @media(max-width:540px){#credit{flex-flow:row wrap;column-gap:8px;padding:1px 6px;font-size:11px;line-height:1.3}
   .breadth{order:4;justify-content:center;width:100%}

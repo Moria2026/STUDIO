@@ -56,7 +56,7 @@ function metroCar(cab){
 const metro='<g transform="translate(0 365)">'+[CAR,CAR*2+4].map(x=>ink(box(x-.5,2.5,5,22)+'M'+(x+1)+' 2.5v22M'+(x+3)+' 2.5v22',.7,'#FFFFFF')).join('')+
  '<g transform="translate('+CAR+' 0) scale(-1 1)">'+metroCar(true)+'</g><g transform="translate('+(CAR+4)+' 0)">'+metroCar(false)+'</g><g transform="translate('+(CAR*2+8)+' 0)">'+metroCar(true)+'</g></g>';
 // Depth marks on the right wall of the cut (Hebrew reads from the right), placed every frame.
-const marks=[[3,'3 מ׳',1],[12,'12 מ׳',1],[18,'18 מ׳',1],[25,'25 מ׳',1],[37.5,'37.5 מ׳ · המטרו',2],[1.5,'שכבת מילוי',0],[7.5,'חול וחרסית',0],[15,'מתחת לקידוחים',0],[21.5,'כורכר',0],[30,'לא ידוע',0]];
+const marks=[[3,'3 מ׳',1],[12,'12 מ׳',1],[18,'18 מ׳',1],[25,'25 מ׳',1],[37.5,'37.5 מ׳ · המטרו',2],[1.5,'שכבת מילוי',0],[7.5,'חול וחרסית',0],[15,'מתחת לקידוחים',0],[21.5,'כורכר',0],[28.7,'לא ידוע',0]];
 const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order="stroke" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round">'+
  marks.map(([m,text,kind])=>'<g data-y="'+metre(m)+'" opacity="0">'+(kind===1?'<path d="M0 0h-9" stroke="#543B2B" stroke-width="1"/>':'')+
  '<text x="'+(kind===1?-13:-4)+'" y="3" direction="rtl" text-anchor="start" font-size="'+(kind===1?8.5:7.5)+'" fill="'+['#543B2B','#000','#F037B0'][kind]+'">'+text+'</text></g>').join('')+'</g>';
@@ -64,6 +64,12 @@ const surfaceRail='<g id="passing">'+railcars+'</g>';
 svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="-.6" y="-600" width="'+(circuit+1.2)+'" height="1200"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#282729"/><stop offset="1" stop-color="#595455"/></linearGradient><pattern id="earth" width="110" height="38" patternUnits="userSpaceOnUse"><rect width="110" height="38" fill="#543B2B"/>'+'</pattern>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g id="quake">'+
 '<defs><g id="surface">'+rect(0,-400,circuit,590,'#FFFFFF')+'<use href="#ramla" clip-path="url(#world-width)"/>'+rect(-1,191,circuit+2,BELOW,'url(#earth)')+rect(-1,189.6,circuit+2,1.6,'#000')+crowd+'</g></defs>'+tiles('surface')+surfaceRail+
 '<g clip-path="url(#opening)"><defs><g id="below">'+layered+'<g transform="translate(0 102)">'+tunnel+'</g><use href="#ramla"/></g></defs>'+tiles('below')+'<g id="train">'+metro+'</g>'+'<g id="shade" fill="none" stroke="#543B2B" stroke-linejoin="round">'+[34,20,9].map(w=>'<use href="#hole" stroke-width="'+w+'" stroke-opacity=".16"/>').join('')+'</g>'+ruler+'</g>'+'<path id="lip" fill="#543B2B" stroke="#000" stroke-width="1"/><g id="beds">'+many(3,i=>'<path fill="none" stroke="'+['#C69C6A','#B67B5B','#8C8B87'][i]+'" stroke-width="'+(2+i)+'"/>')+'</g>'+'<g id="grit">'+many(52,i=>path('M-3 -2l4 -1 3 3 -2 3 -5 -1Z',['#b48962','#d5ba93','#715544','#c29879'][i%4]))+'</g><g id="finds">'+many(10,i=>'<g opacity="0">'+photo(exhibits[i%exhibits.length],-24,-24,48,48)+'</g>')+'</g></g>';
+// On wide screens (a TV at a presentation) the captions of the finds grow around the start of their first line, so they read from afar.
+{const wide=matchMedia('(min-width:1200px)'),CAPTION=1.25;
+ const grow=()=>svg.querySelectorAll('.water-find').forEach(g=>{const top={};
+  g.querySelectorAll('text').forEach(t=>{const x=+t.getAttribute('x'),y=top[x]??=+t.getAttribute('y')-38;
+   if(wide.matches)t.setAttribute('transform','translate('+x*(1-CAPTION)+' '+y*(1-CAPTION)+') scale('+CAPTION+')');else t.removeAttribute('transform');});});
+ grow();wide.addEventListener('change',grow);}
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 // A smooth minimum: the floor eases onto a level instead of stopping at a hard corner.
 const smin=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k,0,1);return b+(a-b)*h-k*h*(1-h);};
