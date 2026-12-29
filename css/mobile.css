@@ -64,8 +64,8 @@
  .metro-deck .ramla-stations-overview .metro-editorial-copy{display:block;font-size:15px;padding:0 4px}
  .metro-deck .ramla-stations-overview .metro-editorial-row{border-bottom:1px solid #e7e3de;padding:8px 3px}
  .metro-deck .ramla-stations-overview .metro-editorial-row:first-child{border-top:1px solid #e7e3de}
- .metro-deck .ramla-stations-overview .metro-editorial-row.metro-editorial-emphasis{border-bottom-color:#c52689;color:#543b2b;border-inline-start:3px solid #c52689;padding-inline-start:9px;cursor:pointer}
- .metro-deck .ramla-stations-overview .metro-editorial-row.metro-editorial-emphasis strong{color:#c52689}
+
+
  .ramla-overview-card,.ramla-overview-connectors{display:none!important}
  .metro-deck .ramla-stations-overview .metro-map-label,.metro-deck .metro-research-map-label{top:12px;right:12px;left:12px;font-size:13px;line-height:1.3;text-align:center}
  .metro-national-map-only .metro-title-mask{display:none}
