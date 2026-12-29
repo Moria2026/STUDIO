@@ -4,7 +4,6 @@
 # It always starts from the strip of commit BASE, so it can be run again.
 # Usage: python3 tools/streets/embed_fronts.py
 import hashlib, json, math, os, re, struct, subprocess
-from blend_underground import blend
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE = '1c96d3b'
 M = 40; G = 520; GAP = 3.0                                            # units per metre; ground line; metres between two fronts
@@ -115,7 +114,7 @@ for p, q in zip(spans, spans[1:]):
     if p[1] > q[0]: print('OVERLAP', p, q)
 # the water finds: picture and name at the place. No outlines, frames or markers: the photographs stand in the ground itself
 def text(x, y, t, size, weight): return f'<text x="{x:.1f}" y="{y:.1f}" direction="rtl" text-anchor="middle" font-size="{size}" font-weight="{weight}" fill="#000" paint-order="stroke" stroke="#fff" stroke-width="11" stroke-linejoin="round">{t}</text>'
-photos = []                                                           # joined into the ground after all are placed (blend_underground.py)
+def picture(n, x, y, w, h): return f'<g class="find-photo"><image href="cover/underground/{n}.webp" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" preserveAspectRatio="xMidYMid slice"/></g>'
 for id, f, place, title, note, w, d, pic, card in WATER:
     X, k = at[f]
     if card: note += ' · מוגדל'                                       # not to the scale of the street and the layers: say so
@@ -124,18 +123,16 @@ for id, f, place, title, note, w, d, pic, card in WATER:
     top = G + .4*M; w *= M; bottom = top + (d or 2)*M; g = ''
     if card:                                                          # small: its true size, a line, and the picture enlarged below
         cw, ch, dx = card[0]*M, card[1]*M, card[2]*M; y = G + 4.2*M; cc = c + dx
-        photos.append((pic, cc - cw/2, y, cw, ch))
+        g += picture(pic, cc - cw/2, y, cw, ch)
         spans.append((cc - cw/2, cc + cw/2, title)); y += ch
     elif w:
         cc = c; y = bottom; spans.append((c - w/2, c + w/2, title))
-        if pic: photos.append((pic, c - w/2, top, w, bottom - top))
-        else: g += text(c, (top + bottom)/2 + 12, 'אין צילום', 52, 400)
+        g += picture(pic, c - w/2, top, w, bottom - top) if pic else text(c, (top + bottom)/2 + 12, 'אין צילום', 52, 400)
     else: cc = c; y = bottom
     lines = note.split(' · ')
     g += text(cc, y + 60, title, 52, 700) + ''.join(text(cc, y + 116 + 50*i, n, 44, 400) for i, n in enumerate(lines))
     moved.append(f'<g class="water-find">{g}</g>')
     print(f'{id:9} {title:28} pixel {(c - X)/k:6.0f}  screen {U(c):8.1f}')
-moved.insert(1, '<g class="find-photos">' + ''.join(f'<image href="cover/underground/{n}.webp" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" preserveAspectRatio="none"/>' for n, x, y, w, h in blend(photos, G)) + '</g>')   # over the station drawing, under the captions
 spans.sort()
 for p, q in zip(spans, spans[1:]):
     if p[1] > q[0] and (p[2] in dict((w[3], 1) for w in WATER) or q[2] in dict((w[3], 1) for w in WATER)): print('WATER OVERLAP', p, q)
