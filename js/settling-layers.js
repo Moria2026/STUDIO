@@ -28,8 +28,26 @@
     graphic=el("div","settling-map-graphic");
 
     const svg=document.createElementNS(ns,"svg");svg.setAttribute("class","settling-plan-svg");svg.setAttribute("viewBox","860 252 1096 1064");svg.setAttribute("aria-label","מפת ההתמקמות");svg.setAttribute("role","img");
-    const clipDefs=document.createElementNS(ns,"defs"),clip=document.createElementNS(ns,"clipPath"),crop=document.createElementNS(ns,"rect");clip.id="settling-exact-map-crop";crop.setAttribute("x","860");crop.setAttribute("y","252");crop.setAttribute("width","1096");crop.setAttribute("height","1064");clip.append(crop);clipDefs.append(clip);svg.append(clipDefs);list.slice(0,4).forEach((s,i)=>{
-      const im=document.createElementNS(ns,"image");im.setAttribute("href",s.src);im.setAttribute("x","0");im.setAttribute("y","0");im.setAttribute("width","2732");im.setAttribute("height","1536");im.setAttribute("class","settling-map-layer");im.setAttribute("data-layer",i);im.setAttribute("clip-path","url(#settling-exact-map-crop)");svg.append(im);images.push(im);
+    const clipDefs=document.createElementNS(ns,"defs"),clip=document.createElementNS(ns,"clipPath"),crop=document.createElementNS(ns,"rect");clip.id="settling-exact-map-crop";crop.setAttribute("x","860");crop.setAttribute("y","252");crop.setAttribute("width","1096");crop.setAttribute("height","1064");clip.append(crop);clipDefs.append(clip);svg.append(clipDefs);
+    // The aerial is the introduction. From building plan onward, keep 10.webp
+    // mounted at its original scale. Both transparent layers use the exact crop.
+    const layers=[
+      [list[0].src,0,0,2732,1536],
+      [list[1].src,0,0,2732,1536],
+      ["images/slides/settling/rail-overlay.png",860,252,1096,1064],
+      ["images/slides/settling/zones-overlay.png",860,252,1096,1064]
+    ];
+    svg.style.isolation="isolate";
+    layers.forEach(([href,x,y,width,height],i)=>{
+      const im=document.createElementNS(ns,"image");
+      for(const [key,value] of Object.entries({href,x,y,width,height}))
+        im.setAttribute(key,value);
+      im.setAttribute("class","settling-map-layer");
+      im.setAttribute("data-layer",i);
+      im.setAttribute("clip-path","url(#settling-exact-map-crop)");
+      if(i===3)im.style.mixBlendMode="multiply";
+      svg.append(im);
+      images.push(im);
     });
         const diagram=document.createElementNS(ns,"svg");diagram.setAttribute("class","settling-diagram-svg");diagram.setAttribute("viewBox","130 140 2382 1396");diagram.setAttribute("role","img");diagram.setAttribute("aria-label","המחשה תלת־ממדית של המטרו בהתמקמות");
     const dimg=document.createElementNS(ns,"image");dimg.setAttribute("href",list[4].src);dimg.setAttribute("width","2732");dimg.setAttribute("height","1536");
@@ -61,7 +79,7 @@
     const wasQuestion=current===5; current=i; window.StudioMobile?.update(i,6,false,false); document.body.classList.toggle("settling-question-focus",i===5); if(i===5&&!wasQuestion){ clearTimeout(questionTimer); document.body.classList.add("settling-question-pause"); questionTimer=setTimeout(()=>document.body.classList.remove("settling-question-pause"),1000); } else if(i!==5){clearTimeout(questionTimer);document.body.classList.remove("settling-question-pause");}
     if(i<4){
       stage=i;
-      images.forEach((im,j)=>im.classList.toggle("is-active",j===Math.min(stage,3)));
+      images.forEach((im,j)=>im.classList.toggle("is-active",j===0 ? stage===0 : j<=stage));
       buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===Math.min(stage,3))));
       legendRows.forEach(row=>{row.hidden=Number(row.dataset.from)>stage;});
 
