@@ -488,10 +488,10 @@
   const findsLayer = L.layerGroup().addTo(map);
   const findsRenderer = L.svg({ pane: "finds" });
 
-  function findDot(latlng, color, title, html) {
+  function findDot(latlng, color, title, html, id) {
     L.circleMarker(latlng, { renderer: findsRenderer, pane: "finds", radius: 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1, bubblingMouseEvents: false })
       .bindTooltip(esc(title), { direction: "top", offset: [0, -6] })
-      .bindPopup(html, { maxWidth: 300, maxHeight: 280 })
+      .bindPopup(id ? () => popupEl(html, id) : html, { maxWidth: 300, maxHeight: 280 })
       .addTo(findsLayer);
   }
   const link = (url, label) => (safeUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${label}</a>` : "");
@@ -508,7 +508,7 @@
         ${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
         <p class="pl-find-meta">שנת חפירה: ${esc(p.year) || "לא צוין"}<br>דוח: ${esc(p.report)}${p.authors ? `<br>מחברים: ${esc(p.authors)}` : ""}${p.types.length ? `<br>סוג: ${p.types.map(esc).join(", ")}` : ""}</p>
         ${link(p.url, "לדוח המקור")}
-      </div>`);
+      </div>`, String(p.id));
     });
     aqueduct.forEach((f) => {
       const p = f.properties;
@@ -579,7 +579,8 @@
     it.ring?.remove();
     it.ring = null;
     if (!it.dot || !isMarked(it)) return;
-    it.ring = L.circleMarker(it.ll, { renderer: typesRenderer, pane: "types", radius: it.dot.options.radius + 5, color: "#F037B0", weight: 4, fill: false, interactive: false }).addTo(ringsLayer);
+    it.ring = L.circleMarker(it.ll, { renderer: typesRenderer, pane: "types", radius: it.dot.options.radius + 5, color: "#F037B0", weight: 4, fillOpacity: 0, bubblingMouseEvents: false })
+      .on("click", () => it.dot?.openPopup()).addTo(ringsLayer).bringToBack(); // כל שטח הטבעת לחיץ, מתחת לנקודה עצמה
   }
   function renderMarks() {
     const items = typeItems.filter(isMarked);
@@ -603,20 +604,32 @@
       list.appendChild(li);
     });
   }
-  function typePopupEl(it) {
+  // חלון של ממצא, ולעורכת מחוברת גם כפתור סימון וביטול. משמש את שתי שכבות הממצאים
+  function popupEl(html, id) {
     const el = document.createElement("div");
-    el.innerHTML = typePopup(it.p);
+    el.innerHTML = html;
     if (!editor) return el;
-    const label = document.createElement("label");
-    label.className = "pl-mark";
-    label.innerHTML = '<input type="checkbox">רלוונטי';
-    const box = label.querySelector("input");
-    box.checked = isMarked(it);
-    box.onchange = async () => {
-      await saveMarks(box.checked ? "add" : "remove", [String(it.p.id)]);
-      box.checked = isMarked(it); // אם השמירה נכשלה, הסימון חוזר למצב הקודם
+    const row = document.createElement("div");
+    row.className = "pl-mark";
+    row.innerHTML = '<button type="button"></button>';
+    const btn = row.firstChild;
+    const sync = () => {
+      const on = marked.has(id);
+      btn.textContent = on ? "ביטול הסימון" : "סימון כרלוונטי";
+      btn.classList.toggle("on", on);
     };
-    el.querySelector(".pl-find").appendChild(label);
+    sync();
+    btn.onclick = async () => {
+      const add = !marked.has(id);
+      btn.disabled = true;
+      btn.textContent = "שומר…";
+      const ok = await saveMarks(add ? "add" : "remove", [id]);
+      btn.disabled = false;
+      sync();
+      if (!ok) btn.textContent = "לא נשמר. לנסות שוב";
+      else if (add && !$("#show-types").checked) $("#show-types").click(); // כדי שהטבעת תיראה
+    };
+    el.querySelector(".pl-find").appendChild(row);
     return el;
   }
   const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} ק״מ` : `${m} מ׳`);
@@ -651,7 +664,7 @@
         color: it.p.kind ? "#1D1D1B" : "#fff", weight: deep ? 3 : 2, dashArray: it.p.approx ? "3 3" : null,
         fillColor: TYPE_COLORS[on[0]], fillOpacity: 0.9, bubblingMouseEvents: false,
       }).bindTooltip(esc(it.p.title), { direction: "top", offset: [0, -6] })
-        .bindPopup(() => typePopupEl(it), { maxWidth: 300, maxHeight: 280 })
+        .bindPopup(() => popupEl(typePopup(it.p), String(it.p.id)), { maxWidth: 300, maxHeight: 280 })
         .addTo(typesLayer);
       drawRing(it);
     });

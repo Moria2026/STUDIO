@@ -113,10 +113,13 @@
 #marks-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .85rem; }
 #marks-edit[hidden], #marks-edit [hidden], .pl-marked[hidden], .pl-marked [hidden] { display: none; }
 .pl-marked h4 { margin: 0; font-size: .95rem; }
-.pl-marked-only, .pl-mark { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; }
+.pl-marked-only { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; }
 .pl-marked-only { font-size: .88rem; margin: 6px 0; }
 .pl-mark { border-top: 1px solid var(--line); margin-top: 8px; padding: 8px 0; position: sticky; bottom: 0; background: #fff; }
-.pl-mark input, .pl-marked-only input { accent-color: var(--magenta); }
+.pl-mark button { width: 100%; padding: 6px 10px; border: 2px solid var(--magenta); border-radius: 8px; background: var(--magenta); color: #1d1d1b; font: inherit; font-weight: 700; cursor: pointer; }
+.pl-mark button.on { background: #fff; }
+.pl-mark button:disabled { opacity: .6; cursor: default; }
+.pl-marked-only input { accent-color: var(--magenta); }
 #marked-list { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow-y: auto; font-size: .85rem; }
 #marked-list li { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); }
 #marked-list button { background: none; border: 0; padding: 5px 2px; font: inherit; color: inherit; cursor: pointer; }
