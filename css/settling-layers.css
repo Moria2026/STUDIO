@@ -10,7 +10,9 @@
 .settling-map-graphic {flex:1; min-height:0; width:100%; max-width:100%; position:relative; display:flex; align-items:center; justify-content:center; }
 .settling-map-graphic svg {display:block;width:100%;height:100%;overflow:hidden;}
 .settling-map-label {position:absolute;top:14px;right:14px;padding:5px 10px; background:#fffffff0;border:1px solid #dedbd5; color:#534f4a;font:500 clamp(12px,1.9vh,15px)/1.35 SouthWest,system-ui,sans-serif; pointer-events:none;}
-.settling-map-layer {opacity:0;transition:opacity .35s ease;}
+/* Switch layers in one paint. Cross-fading the SVG exposes the white page
+   and can resample the base map while the transparent overlays animate. */
+.settling-map-layer {opacity:0;transition:none;}
 .settling-map-layer.is-active {opacity:1;}
 .settling-map-aside {align-self:stretch;display:flex;flex-direction:column;justify-content:center; gap:clamp(20px,6vh,55px); min-width:0;}
 .settling-map-key {align-self:flex-start; display:flex;flex-direction:column;gap:12px;max-width:100%; }
@@ -40,7 +42,7 @@
   .settling-map-conclusion {max-width:36%;font-size:12px;}
   .settling-map-label {font-size:11px;top:4px;right:4px;}
 }
-@media(prefers-reduced-motion:reduce){.settling-map-layer,.settling-map-conclusion{transition:none;}}
+@media(prefers-reduced-motion:reduce){.settling-map-conclusion{transition:none;}}
 /* Last atlas state: switch between the original plan and the architectural illustration. */
 .settling-map-aside {position:relative;}
 .settling-view-toggle {position:absolute;top:12px;right:0;display:flex;align-items:center;gap:0;border:1px solid #dedbd5;border-radius:5px;background:white;opacity:0;visibility:hidden;}
