@@ -408,6 +408,13 @@
     const defs=make("defs"),cp=make("clipPath",{id:"site-zoom-crop"});cp.append(make("rect",{x:860,y:252,width:1096,height:1064}));defs.append(cp);
     const group=make("g",{transform:"translate("+localX+" "+localY+") scale("+localScale+")"});
     const aerial=make("image",{href:"images/slides/settling/09.webp",width:2732,height:1536,"clip-path":"url(#site-zoom-crop)"});
+    // Blend from the station outwards before revealing the final rectangular crop.
+    const blend=make("radialGradient",{id:"site-blend",gradientUnits:"userSpaceOnUse",cx:1305,cy:787,r:900});
+    blend.append(make("stop",{offset:".52","stop-color":"white"}),make("stop",{offset:1,"stop-color":"black"}));
+    const mask=make("mask",{id:"site-soft-edge",maskUnits:"userSpaceOnUse",x:860,y:252,width:1096,height:1064});
+    mask.append(make("rect",{x:860,y:252,width:1096,height:1064,fill:"url(#site-blend)"}));
+    defs.append(blend,mask);
+    aerial.setAttribute("mask","url(#site-soft-edge)");
     group.append(aerial);camera.append(defs,city,group);section.append(camera);
     const phone=window.StudioMobile?.isPortrait();const gutter=phone?12:Math.max(20,Math.min(48,innerWidth*.032)),gap=Math.max(22,Math.min(48,innerWidth*.03)),padding=phone?16:innerHeight*.04;
     const content=r.width-2*gutter,visualW=phone?content:innerWidth<=780?content:content*.72-gap,visualH=phone?Math.min(innerHeight*.45,innerWidth-24,390):r.height-2*padding;
@@ -422,7 +429,9 @@
       const t=smooth(0,1,p),z=Math.pow(destScale/m.a,t),w=start[2]/z,h=start[3]/z;
       const fx=747,fy=330,ax=(fx-start[0])/start[2],ay=(fy-start[1])/start[3],bx=(fx-end[0])/end[2],by=(fy-end[1])/end[3];
       camera.setAttribute("viewBox",[fx-(ax+(bx-ax)*t)*w,fy-(ay+(by-ay)*t)*h,w,h].join(" "));
-      city.style.opacity=String(1-smooth(.38,.85,p));group.style.opacity=String(smooth(.35,.88,p));
+      blend.setAttribute("r",350+1300*smooth(.65,.97,p));
+      group.style.opacity=String(smooth(.35,.72,p));
+      city.style.opacity=String(1-smooth(.74,.99,p));
     };
     const tick=now=>{const q=Math.min(1,(now-begin)/duration);paint(direction>0?q:1-q);if(q<1)requestAnimationFrame(tick);else if(direction>0)window.navigateStudioChapter("settling.html#1");else{camera.remove();zoomBusy=false;const q=zoomQueued;zoomQueued=0;if(q)step(q);}};
     paint(direction>0?0:1);requestAnimationFrame(tick);

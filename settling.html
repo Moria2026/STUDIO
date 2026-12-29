@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/slides.css?v=studio-r2">
   <link rel="stylesheet" href="css/settling-layers.css">
   <link rel="stylesheet" href="css/mobile.css?v=studio-r2">
+  <link rel="preload" as="image" href="images/slides/settling/09.webp">
 </head>
 <body>
   <header class="site-header">
@@ -28,10 +29,21 @@
     </div>
   </header>
 
-  <main class="deck" data-slides="data/slides/settling.json" aria-label="מצגת: התמקמות"></main>
+  <main class="deck" data-slides="data/slides/settling.json" aria-label="מצגת: התמקמות">
+    <section class="settling-map-section" aria-hidden="true">
+      <div class="settling-map-shell">
+        <div class="settling-map-aside"></div>
+        <div class="settling-map-visual"><div class="settling-map-graphic">
+          <svg viewBox="860 252 1096 1064"><clipPath id="arrival-crop"><rect x="860" y="252" width="1096" height="1064"/></clipPath>
+            <image href="images/slides/settling/09.webp" width="2732" height="1536" clip-path="url(#arrival-crop)"/>
+          </svg>
+        </div></div>
+      </div>
+    </section>
+  </main>
 
   <script src="js/site.js?v=studio-r2"></script>
   <script src="js/mobile.js?v=studio-r2"></script>
-  <script src="js/settling-layers.js?v=studio-r2"></script>
+  <script src="js/settling-layers.js?v=studio-r5"></script>
 </body>
 </html>

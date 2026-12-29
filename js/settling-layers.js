@@ -113,9 +113,10 @@
       wheelLock=performance.now()+480;goTo(current+(event.deltaY>0?1:-1));
     }else if(performance.now()<wheelLock)event.preventDefault();
   }
+  if(location.hash && location.hash!=="#1")deck.replaceChildren();
   fetch(deck.dataset.slides).then(r=>{if(!r.ok)throw Error("slides");return r.json()}).then(data=>{
     const mapFrame=createMap(data.slides);const diagramFrame=el("section","deck-slide-frame settling-diagram-frame");const diagram=graphic.querySelector(".settling-diagram-svg");diagramFrame.append(diagram);frames=[mapFrame,diagramFrame,createOriginal(data.slides[5])];
-    deck.append(...frames);deck.tabIndex=-1;window.StudioMobile?.bindNavigation(d=>goTo(current+d));
+    deck.replaceChildren(...frames);deck.tabIndex=-1;window.StudioMobile?.bindNavigation(d=>goTo(current+d));
     breadcrumb=window.createStudioBreadcrumb?.("התמקמות",names.map((title,index)=>({title,index})),goTo);
     const start=Math.min(6,Math.max(1,parseInt(location.hash.slice(1),10)||1))-1;
     update(0,false);requestAnimationFrame(()=>goTo(start,true));
