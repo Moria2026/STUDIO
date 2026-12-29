@@ -1,0 +1,115 @@
+/* A continuous atlas: the same map stays fixed while its layers change. */
+.settling-map-section {height:100%; min-height:0; direction:rtl; display:flex; align-items:center; padding:clamp(14px,2.5vh,30px) clamp(20px,3.2vw,48px); }
+.settling-map-shell {display:grid; grid-template-columns:minmax(185px,345px) minmax(0,1fr); gap:clamp(18px,3.5vw,52px); width:100%; height:100%; align-items:center; }
+.settling-map-visual {display:flex; flex-direction:column; min-width:0; min-height:0; height:100%; align-items:center; justify-content:center; }
+.settling-layer-controls {display:flex; flex-wrap:wrap; justify-content:center; align-items:center; border-bottom:1px solid #dedbd5; margin-bottom:12px; max-width:100%; gap:12px; }
+.settling-layer-button {font:400 clamp(12px,1.12vw,16px)/1.35 SouthWest,system-ui,sans-serif; color:#77716a; border:none; background:transparent; padding:10px 9px 9px; border-bottom:2px solid transparent; cursor:pointer; white-space:nowrap; }
+.settling-layer-button[aria-pressed="true"] {font-weight:700;color:#543b2b;border-bottom-color:#c52689;}
+.settling-layer-button:hover {color:#543b2b;}
+.settling-layer-button:focus-visible {outline:1px solid #c52689;outline-offset:2px;}
+.settling-map-graphic {flex:1; min-height:0; width:100%; max-width:100%; position:relative; display:flex; align-items:center; justify-content:center; }
+.settling-map-graphic svg {display:block;width:100%;height:100%;overflow:hidden;}
+.settling-map-label {position:absolute;top:14px;right:14px;padding:5px 10px; background:#fffffff0;border:1px solid #dedbd5; color:#534f4a;font:500 clamp(12px,1.9vh,15px)/1.35 SouthWest,system-ui,sans-serif; pointer-events:none;}
+.settling-map-layer {opacity:0;transition:opacity .35s ease;}
+.settling-map-layer.is-active {opacity:1;}
+.settling-map-aside {align-self:stretch;display:flex;flex-direction:column;justify-content:center; gap:clamp(20px,6vh,55px); min-width:0;}
+.settling-map-key {align-self:flex-start; display:flex;flex-direction:column;gap:12px;max-width:100%; }
+.settling-key-heading {font:500 clamp(12px,1.9vh,15px)/1.3 SouthWest,system-ui,sans-serif;color:#534f4a;margin-bottom:4px;}
+.settling-key-row {font:400 clamp(12px,1.8vh,15px)/1.35 SouthWest,system-ui,sans-serif;color:#282522;display:flex;align-items:center;gap:11px;}
+.settling-key-row[hidden] {display:none;}
+.settling-key-swatch {display:block;width:24px;height:0;flex:0 0 24px;}
+.settling-key-swatch.route {border-top:2px dashed #ed53dd;}
+.settling-key-swatch.station {width:10px;height:10px;border:1.5px solid #ed53dd;border-radius:50%;flex:0 0 10px;margin-inline:7px;}
+.settling-key-swatch.rings {border-top:1.5px dashed #333;}
+.settling-key-swatch.rail {border-top:2px dotted #777;}
+.settling-key-swatch.light {border-top:2px dashed #b8a282;}
+.settling-key-swatch.historic {height:8px;background:#e6d8bf;}
+.settling-key-swatch.renewal {height:8px;background:#fac2f0;}
+.settling-map-conclusion {font:400 clamp(16px,1.3vw,20px)/1.6 SouthWest,system-ui,sans-serif;color:#282522;text-align:right;max-width:345px;margin:0;visibility:hidden;opacity:0;transition:opacity .25s ease;}
+.settling-map-conclusion.is-visible {visibility:visible;opacity:1;}
+.settling-original{overflow:hidden;}
+@media(max-width:780px){
+  .settling-map-shell {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:6px;}
+  .settling-map-visual {grid-row:1;}
+  .settling-map-aside {grid-row:2;display:flex;flex-direction:row;align-items:flex-start;gap:16px;}
+  .settling-map-key {gap:5px;flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .settling-key-heading {grid-column:1/-1;}
+  .settling-key-row {font-size:11px;gap:5px;}
+  .settling-layer-controls {gap:2px;margin-bottom:4px;}
+  .settling-layer-button {font-size:11px;padding:5px;}
+  .settling-map-conclusion {max-width:36%;font-size:12px;}
+  .settling-map-label {font-size:11px;top:4px;right:4px;}
+}
+@media(prefers-reduced-motion:reduce){.settling-map-layer,.settling-map-conclusion{transition:none;}}
+/* Last atlas state: switch between the original plan and the architectural illustration. */
+.settling-map-aside {position:relative;}
+.settling-view-toggle {position:absolute;top:12px;right:0;display:flex;align-items:center;gap:0;border:1px solid #dedbd5;border-radius:5px;background:white;opacity:0;visibility:hidden;}
+.settling-view-toggle.is-visible {opacity:1;visibility:visible;}
+.settling-view-button {font:400 clamp(12px,1.05vw,15px)/1.35 SouthWest,system-ui,sans-serif; color:#77716a;padding:8px 12px;white-space:nowrap;background:transparent;border:0;cursor:pointer;}
+.settling-view-button + .settling-view-button {border-right:1px solid #dedbd5;}
+.settling-view-button[aria-pressed="true"] {font-weight:700;color:#543b2b;background:#f6f4f1;}
+.settling-view-button:focus-visible {outline:1px solid #c52689;outline-offset:-2px;}
+.settling-map-graphic .settling-plan-svg,.settling-map-graphic .settling-diagram-svg {transition:opacity .48s ease;}
+.settling-map-graphic .settling-diagram-svg {position:absolute;inset:0;opacity:0;pointer-events:none;}
+.settling-map-graphic.is-diagram .settling-diagram-svg {opacity:1;}
+.settling-map-graphic.is-diagram .settling-plan-svg {opacity:0;}
+.settling-map-key.is-hidden {visibility:hidden;}
+@media(max-width:780px){
+  .settling-view-toggle {top:auto;bottom:calc(100% + 4px);right:0;z-index:2;}
+  .settling-view-button {padding:4px 6px;font-size:11px;}
+}
+@media(prefers-reduced-motion:reduce){.settling-map-graphic .settling-plan-svg,.settling-map-graphic .settling-diagram-svg{transition:none;}}
+/* One navigation system, one map anchor and a deliberate research pause. */
+.settling-map-section {padding:4cqh clamp(20px,3.2vw,48px);}
+.settling-map-shell {grid-template-columns:minmax(0,28%) minmax(0,1fr);gap:clamp(22px,3vw,48px);}
+.settling-map-aside {justify-content:center;gap:24px;}
+.settling-map-conclusion {font:400 clamp(14px,2.35vh,19px)/1.6 SouthWest,system-ui,sans-serif;color:#282522;}
+.settling-map-graphic .settling-diagram-svg {transform:translateY(14px) scale(.97);transition:opacity .7s ease,transform .7s ease;}
+.settling-map-graphic.is-diagram .settling-diagram-svg {transform:translateY(0) scale(1);}
+.settling-map-graphic .settling-plan-svg {transition:opacity .7s ease,transform .7s ease;}
+.settling-map-graphic.is-diagram .settling-plan-svg {transform:scale(1.025);}
+.settling-question {display:grid;place-items:center;background:#f4e5be;direction:rtl;padding:clamp(32px,8vw,120px);}
+.settling-question-text {max-width:27em;text-align:center;color:#352a20;font:500 clamp(26px,3.4vw,52px)/1.6 SouthWest,system-ui,sans-serif;margin:0;opacity:0;transform:translateY(18px);transition:opacity .65s .3s ease,transform .75s .3s ease;}
+body.settling-question-focus .settling-question-text {opacity:1;transform:translateY(0);}
+body.settling-question-focus .site-header {background:#f4e5be;border-color:#f4e5be;transition:background-color .8s ease,border-color .8s ease;}
+body.settling-question-focus .site-header .container {opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility .4s;}
+body:has(.settling-deck) .site-header {transition:background-color .8s ease,border-color .8s ease;}
+body:has(.settling-deck) .site-header .container {transition:opacity .4s ease,visibility .4s;}
+@media(max-width:780px){.settling-map-shell{grid-template-columns:1fr;} .settling-question-text{font-size:clamp(22px,5vw,38px);}}
+@media(prefers-reduced-motion:reduce){.settling-question-text,body:has(.settling-deck) .site-header,body:has(.settling-deck) .site-header .container,.settling-map-graphic svg{transition:none!important;}}
+.settling-map-key.is-hidden {display:none;}
+.settling-map-graphic.is-diagram .settling-plan-svg {transform:perspective(1100px) rotateX(24deg) scale(.96);transform-origin:50% 54%;}
+.settling-map-graphic .settling-diagram-svg {transform:translateY(24px) scale(.95);}
+.settling-map-graphic.is-diagram .settling-diagram-svg {transform:none;}
+.settling-question-text {font-size:clamp(26px,3.0vw,46px);max-width:25em;font-weight:400;}
+body.settling-question-focus .settling-deck {background:#f4e5be;scrollbar-color:#c6b48c #f4e5be;}
+/* GIS-like cumulative layer controls: all available layers are shown from the start. */
+.settling-map-key {background:white;border:1px solid #dedbd5;padding:15px 16px;gap:0;width:min(100%,315px);}
+.settling-key-heading {font-weight:700;margin:0 0 10px;}
+.settling-key-row {width:100%;border:0;background:transparent;padding:6px 0;text-align:right;cursor:pointer;gap:10px;white-space:normal;}
+.settling-key-row[aria-checked="false"] {color:#96918a;}
+.settling-key-row[aria-checked="false"] .settling-key-swatch {opacity:.35;}
+.settling-key-row:focus-visible {outline:1px solid #c52689;outline-offset:2px;}
+.settling-layer-check {width:15px;height:15px;flex:0 0 15px;border:1px solid #aaa39b;display:grid;place-items:center;border-radius:2px;}
+.settling-key-row[aria-checked="true"] .settling-layer-check {background:#543b2b;border-color:#543b2b;}
+.settling-key-row[aria-checked="true"] .settling-layer-check::after {content:"";width:7px;height:4px;border-left:1.5px solid white;border-bottom:1.5px solid white;transform:rotate(-45deg) translateY(-1px);}
+.settling-key-swatch.building {height:8px;background:#777;}
+@media(max-width:780px){.settling-map-key{padding:6px;width:auto;display:grid;} .settling-key-row{padding:3px;gap:5px;}}
+/* The original architectural illustration is deliberately its own next viewport. */
+.settling-diagram-frame {display:grid;place-items:center;background:white;padding:4cqh clamp(20px,5vw,80px);}
+.settling-diagram-frame .settling-diagram-svg {display:block;width:100%;height:100%;max-width:1200px;opacity:1;transform:none;overflow:hidden;}
+/* The question gives the interface a brief pause, then restores orientation. */
+body.settling-question-focus .site-header .container {opacity:1;visibility:visible;pointer-events:auto;}
+body.settling-question-focus.settling-question-pause .site-header .container {opacity:0;visibility:hidden;pointer-events:none;}
+.settling-question-text {font-size:clamp(24px,2.5vw,38px);max-width:26em;line-height:1.6;}
+@media(max-width:650px){.settling-question-text{font-size:clamp(22px,5vw,30px);}}
+/* A small, conventional legend, separate from the explanatory text. */
+.settling-map-shell {position:relative;}
+.settling-map-key {position:absolute;left:0;bottom:0;width:clamp(125px,11.5vw,195px);background:rgba(255,255,255,.94);border:0;padding:8px 6px;gap:5px;z-index:2;pointer-events:none;}
+.settling-key-heading {font-size:12px;font-weight:500;margin:0 0 3px;}
+.settling-key-row {font-size:clamp(10px,.86vw,12px);cursor:default;gap:6px;padding:0;line-height:1.28;}
+.settling-key-swatch {flex-basis:17px;width:17px;}
+.settling-key-swatch.station {flex-basis:8px;width:8px;height:8px;margin-inline:4px;}
+.settling-key-row[hidden] {display:none;}
+.settling-map-aside {justify-content:center;}
+@media(max-width:780px){.settling-map-key{position:absolute;left:0;bottom:25%;display:flex;width:135px;gap:3px;}.settling-key-row{font-size:10px;}}

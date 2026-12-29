@@ -9,6 +9,7 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let viewportHeight = 0;
   let metroMap = null, mapIndex = -1, restoreStage = null;
+  let chapterBreadcrumb = null, researchRevealUntil = 0, zoomBusy = false, zoomQueued = 0, mapView=-1, mapStack=null, mapWheelUntil=0;
   let metroNav = null, stationMap = null, stationIndex = -1, heritageMap = null, heritageIndex = -1, openingLayer=null, openingWord=null, introBusy=false, openingCursor=null, openingPointer=null, queuedIntroStep=0;
 
   const tabs = [...document.querySelectorAll(".site-nav a")];
@@ -22,9 +23,19 @@
 
   function init(list, tab) {
     if (!list.length) return;
+    if(tab==="metro"){const byPage=new Map(list.map(s=>[Number(s.page),s]));const order=[1,4,3,5,6,2,7,8];if(order.every(p=>byPage.has(p))){list=order.map(p=>byPage.get(p));list.splice(2,0,{kind:"research-description",page:0});}}
     const fromHash = parseInt(location.hash.slice(1), 10);
-    const start = fromHash >= 1 && fromHash <= list.length ? fromHash - 1 : 0;
+    const start = location.hash==="#last" ? list.length-1 : fromHash >= 1 && fromHash <= list.length ? fromHash - 1 : 0;
     list.forEach((s, i) => {
+      if(s.kind==="research-description"){
+        const section=document.createElement("section");section.className="deck-slide-frame metro-research-description";section.dir="rtl";
+        const text=document.createElement("p");text.className="metro-research-statement";
+        text.textContent="המטרו הוא מערכת רכבות תת קרקעית המתוכננת לחבר בין ערים במרכז הארץ, לקצר את זמני הנסיעה ולהשפיע על ההתפתחות העירונית במטרופולין תל אביב וסביבתו.";
+        const frame=document.createElement("div");frame.className="metro-research-final-frame";frame.setAttribute("aria-hidden","true");
+        const poster=document.createElement("img");poster.className="deck-slide";poster.alt="";poster.src=list.find(s=>Number(s.page)===4)?.src||"images/slides/metro/04.webp";
+        frame.append(poster);addMetroTitleMask(frame,poster.src,3);
+        section.append(frame,text);deck.append(section);slides.push(section);return;
+      }
       const img = document.createElement("img");
       img.className = "deck-slide";
       img.alt = s.alt || "";
@@ -32,7 +43,7 @@
       img.loading = Math.abs(i - start) < 2 ? "eager" : "lazy";
       img.draggable = false;
       img.src = s.src;
-      img.style.backgroundColor = s.bg || "#fff";
+      img.style.backgroundColor = s.bg || "#fff"; if(tab==="history" && Number(s.page)===17){img.classList.add("history-origin-map");}
       if (tab === "history" && /\/63\.webp$/.test(s.src)) {
         heritageMap=setupHeritageMap(s.src); heritageIndex=i;
         deck.appendChild(heritageMap.section);slides.push(heritageMap.section);
@@ -48,18 +59,16 @@
         slides.push(wrap);
         mapIndex = i;
         metroMap = setupMetroMap(wrap);
-        addMetroTitleMask(wrap, s.src, i);
-        if (i === 1) addMetroResearchCopy(wrap);
-      } else if (tab === "metro" && i===4) {
-        const section=document.createElement("section");
-        section.className="deck-slide-frame metro-objections-original";
-        section.appendChild(metroGraphic(s.src,[30,230,1055,510],"התנגדויות לתכנית המטרו — הקולאז׳ והטקסט המקוריים"));
+        addMetroTitleMask(wrap, s.src, Number(s.page)-1);
+        addMetroResearchCopy(wrap);
+      } else if (tab === "metro" && Number(s.page)===5) {
+        const section=metroEditorial(s.src,Number(s.page)-1);
         deck.appendChild(section);slides.push(section);
-      } else if (tab === "metro" && [2,6,7].includes(i)) {
-        const section = metroEditorial(s.src, i);
+      } else if (tab === "metro" && [3,7,8].includes(Number(s.page))) {
+        const section = metroEditorial(s.src, Number(s.page)-1);
         deck.appendChild(section);
         slides.push(section);
-        if(i===7){setupRamlaStationOverview(section);}
+        if(Number(s.page)===8){setupRamlaStationOverview(section);}
       } else if (tab === "metro") {
         const wrap = document.createElement("div");
         wrap.className = "deck-slide-frame";
@@ -72,29 +81,68 @@
           wrap.appendChild(startButton);
           addCoverTitleMotion(wrap,s.src);
         }
-        addMetroTitleMask(wrap, s.src, i);
-        if (i === 1) addMetroResearchCopy(wrap);
+        addMetroTitleMask(wrap, s.src, Number(s.page)-1);
+        if(Number(s.page)===4) {
+          wrap.classList.add("metro-research-film");
+          wrap.setAttribute("aria-label","המטרו והעיר");
+          if(s.video){
+            const video=document.createElement("video");video.className="deck-slide";
+            video.src=s.video;video.poster=s.src;video.controls=true;video.playsInline=true;video.preload="metadata";
+            img.replaceWith(video);wrap.querySelector(".metro-title-mask")?.remove();
+            video.addEventListener("ended",()=>{
+              const finalFrame=slides[i+1]?.querySelector(".metro-research-final-frame");
+              if(finalFrame&&video.videoWidth&&video.videoHeight){
+                try{
+                  const canvas=document.createElement("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+                  canvas.getContext("2d").drawImage(video,0,0);
+                  finalFrame.querySelector("img").src=canvas.toDataURL("image/png");
+                  finalFrame.querySelector(".metro-title-mask")?.remove();
+                }catch(err){console.warn("Could not capture final video frame",err);}
+              }
+              if(current===i)goTo(i+1,true);
+            });
+          }
+        }
         deck.appendChild(wrap);
         slides.push(wrap);
       } else {
-        deck.appendChild(img);
-        slides.push(img);
+        const frame = tab==="history"&&Number(s.page)===17 ? (()=>{const box=document.createElement("div");box.className="deck-slide-frame history-origin-frame";box.append(img);return box;})() : wrapResearchHeading(img, s.page, tab);
+        deck.appendChild(frame); slides.push(frame);
       }
     });
 
     if (tab === "metro") {
-      deck.classList.add("metro-deck");
+      deck.classList.add("metro-deck"); if(mapIndex>=0&&slides[mapIndex+2]){mapStack=document.createElement("div");mapStack.className="deck-slide-frame metro-map-stack";slides[mapIndex].before(mapStack);for(let j=mapIndex;j<=mapIndex+2;j++){mapStack.append(slides[j]);slides[j].classList.add("metro-map-state");}mapView=mapIndex;slides[mapView].classList.add("is-map-view");installMapTargets();}
       metroNav = document.createElement("nav");
       metroNav.className = "metro-section-nav";
       metroNav.setAttribute("aria-label", "נושאי פרק המטרו");
-      const names = ["פתיחה","נושא המחקר","תמ״א 70 ועקרונותיה","הדמיית המטרו","התנגדויות לתכנית","השפעה","התמקמות","תחנת רמלה מרכז"];
+      const names = ["המטרו והעיר","נושא המחקר","תמ״א 70 ועקרונותיה","התנגדויות לתכנית","השפעה","המטרו בקנה מידה ארצי","רמלה","תחנת רמלה מרכז"];
       names.forEach((name,i) => {
         const button = document.createElement("button");
-        button.type = "button"; button.textContent = name;
-        button.addEventListener("click", () => { metroMap?.clear(); stationMap?.clear(); goTo(i); deck.focus({preventScroll:true}); });
+        button.type = "button"; button.textContent = name; button.dataset.sectionIndex = String(i+1);
+        button.addEventListener("click", () => { metroMap?.clear(); stationMap?.clear(); goTo(i+1); deck.focus({preventScroll:true}); });
         metroNav.appendChild(button);
       });
-       document.body.appendChild(metroNav);
+      const requestedNav = new URLSearchParams(location.search).get("nav");
+      const navVariant = ["vertical","horizontal","compact","breadcrumb"].includes(requestedNav) ? requestedNav : "breadcrumb";
+      document.body.dataset.metroNav = navVariant;
+      if (navVariant === "breadcrumb") {
+        const breadcrumb=document.createElement("div");
+        breadcrumb.className="metro-breadcrumb";
+        const trigger=document.createElement("button");
+        trigger.type="button"; trigger.className="metro-breadcrumb-toggle";
+        trigger.setAttribute("aria-expanded","false"); trigger.setAttribute("aria-controls","metro-breadcrumb-sections");
+        trigger.innerHTML='<span class="metro-breadcrumb-parent">המטרו</span><span class="metro-breadcrumb-separator" aria-hidden="true">/</span><span class="metro-breadcrumb-current">נושא המחקר</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8 9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        metroNav.id="metro-breadcrumb-sections"; metroNav.hidden=true;
+        const closeMenu=()=>{metroNav.hidden=true;trigger.setAttribute("aria-expanded","false");};
+        trigger.addEventListener("click",()=>{const open=metroNav.hidden; metroNav.hidden=!open;trigger.setAttribute("aria-expanded",String(open));});
+        metroNav.addEventListener("click",e=>{if(e.target.closest("button"))closeMenu();});
+        document.addEventListener("click",e=>{if(!breadcrumb.contains(e.target))closeMenu();});
+        document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!metroNav.hidden){closeMenu();trigger.focus({preventScroll:true});e.preventDefault();}});
+        breadcrumb.append(trigger,metroNav);
+        document.querySelector(".site-header .container").prepend(breadcrumb);
+      } else if (navVariant === "horizontal") deck.before(metroNav);
+      else document.body.appendChild(metroNav);
       openingLayer=document.createElement("div");openingLayer.className="metro-full-hero";openingLayer.hidden=true;
       const copy=slides[0].cloneNode(true);copy.querySelector("#metro-cover-title-only")?.setAttribute("id","metro-cover-title-hero");
       copy.querySelector(".metro-cover-moving-title image")?.setAttribute("clip-path","url(#metro-cover-title-hero)");
@@ -113,9 +161,15 @@
       positionArrow();window.addEventListener("resize",positionArrow);
     }
 
+    if (tab !== "metro" && (tab === "history" || tab === "settling")) {
+      const chapterName=tab==="history"?"היסטוריה":"התמקמות";
+      const items=list.map((slide,i)=>({...studioSlideTitle(tab,slide.page),index:i}));
+      chapterBreadcrumb=window.createStudioBreadcrumb(chapterName,items,i=>{goTo(i);deck.focus({preventScroll:true});});
+    }
     deck.tabIndex = 0;
     viewportHeight = deck.clientHeight;
     goTo(start, true, true);
+    try{if(tab==="metro"&&start===mapIndex+2&&sessionStorage.getItem("studio-site-zoom-back")==="1"){sessionStorage.removeItem("studio-site-zoom-back");zoomToSite(-1);}}catch(_){}
     deck.focus({ preventScroll: true });
     bind();
     if ("ResizeObserver" in window) {
@@ -141,7 +195,7 @@
     if(!slides.length)return 0;
     const top=deck.getBoundingClientRect().top;
     let best=0,distance=Infinity;
-    slides.forEach((slide,i)=>{const d=Math.abs(slide.getBoundingClientRect().top-top);if(d<distance){distance=d;best=i;}});
+    slides.forEach((slide,i)=>{if(mapStack&&i>=mapIndex&&i<=mapIndex+2&&i!==mapView)return;const d=Math.abs(slide.getBoundingClientRect().top-top);if(d<distance){distance=d;best=i;}});
     return best;
   }
 
@@ -189,11 +243,22 @@
     if (current === mapIndex && i !== mapIndex) metroMap?.clear();
     if (current === stationIndex && i !== stationIndex) stationMap?.clear();
     if(current===heritageIndex&&i!==heritageIndex)heritageMap?.clear();
-    current = clamp(i);
+    if(current!==i)slides[current]?.querySelector("video")?.pause();
+    current = clamp(i); if(mapStack&&current>=mapIndex&&current<=mapIndex+2){mapView=current;for(let j=mapIndex;j<=mapIndex+2;j++){slides[j].classList.toggle("is-map-view",j===mapView);slides[j].setAttribute("aria-hidden",String(j!==mapView));}}
+    chapterBreadcrumb?.update(current);
     if(metroNav)document.body.classList.toggle("metro-cover-theme",current===0);
+    if (document.body.dataset.metroNav==="breadcrumb") {
+      const label=document.querySelector(".metro-breadcrumb-current");
+      const entry=metroNav?.querySelector('[data-section-index="'+current+'"]');
+      if(label && entry)label.textContent=entry.textContent;
+    }
     metroNav?.querySelectorAll("button").forEach((button,k) => {
-      if (k === current) button.setAttribute("aria-current","location");
-      else button.removeAttribute("aria-current");
+      if (Number(button.dataset.sectionIndex) === current) button.setAttribute("aria-current","location");
+            else button.removeAttribute("aria-current");
+      if (document.body.dataset.metroNav === "compact") {
+        const sectionIndex = Number(button.dataset.sectionIndex);
+        button.hidden = Math.abs(sectionIndex - Math.max(1,current)) > 1;
+      }
     });
 
     slides.forEach((slide, k) => {
@@ -207,6 +272,7 @@
 
   function goTo(i, instant = false, noHash = false, enterStage = null) {
     i = clamp(i);
+    if(slides[current]?.classList.contains("metro-research-film")&&slides[i]?.classList.contains("metro-research-description")){instant=true;researchRevealUntil=performance.now()+1000;}
     clearTimeout(settleTimer);
     cancelAnimationFrame(scrollAnimation); scrollAnimation = 0;
     restoreStage = enterStage;
@@ -248,9 +314,131 @@
     if (wanted !== null && current === mapIndex) metroMap?.show(wanted);
   }
 
+  function zoomToRamla(direction=1){
+    if(zoomBusy)return;
+    const national=slides[mapIndex],city=slides[mapIndex+1];
+    if(!national||!city?.classList.contains("metro-city-selection"))return;
+    if(reducedMotion.matches){goTo(direction>0?mapIndex+1:mapIndex,true,false,direction<0?2:null);return;}
+    zoomBusy=true;
+    if(direction<0){goTo(mapIndex,true);metroMap?.clear();}
+    const svg=national.querySelector(".metro-map-hotspots");
+    const path=svg?.querySelector(".metro-route-hitpath");
+    if(!svg||!path){zoomBusy=false;goTo(direction>0?mapIndex+1:mapIndex,true,false,direction<0?2:null);return;}
+    // Register the two maps using the west and central stations of Ramla.
+    // Source coordinates measured from the original national artwork; target
+    // coordinates measured in the original city/station artwork.
+    const nr=svg.getBoundingClientRect();
+    const citySvg=city.querySelector(".ramla-aligned-map");
+    const cityR=city.getBoundingClientRect();
+    const cityMatrix=citySvg.getScreenCTM();
+    const ref=[{x:1430.06,y:1159.81,tx:444,ty:209},{x:1499.97,y:1186.71,tx:747,ty:330}];
+    const desired=ref.map(p=>{const q=citySvg.createSVGPoint();q.x=p.tx;q.y=p.ty;const xy=q.matrixTransform(cityMatrix);return {x:xy.x-cityR.left+nr.left,y:xy.y-cityR.top+nr.top};});
+    const ddx=ref[1].x-ref[0].x,ddy=ref[1].y-ref[0].y;
+    const k=((desired[1].x-desired[0].x)*ddx+(desired[1].y-desired[0].y)*ddy)/(ddx*ddx+ddy*ddy);
+    const tx=(desired[0].x+desired[1].x-k*(ref[0].x+ref[1].x))/2;
+    const ty=(desired[0].y+desired[1].y-k*(ref[0].y+ref[1].y))/2;
+    const baseScale=Math.min(nr.width/2732,nr.height/1536);
+    const bw=nr.width/baseScale,bh=nr.height/baseScale;
+    const start=[(2732-bw)/2,(1536-bh)/2,bw,bh],scale=k/baseScale;
+    const finalW=nr.width/k,finalH=nr.height/k;
+    const end=[(nr.left-tx)/k,(nr.top-ty)/k,finalW,finalH];
+    national.classList.add("metro-zooming");
+    const NS="http://www.w3.org/2000/svg",make=(tag,attrs={})=>{const n=document.createElementNS(NS,tag);for(const [key,val] of Object.entries(attrs))n.setAttribute(key,val);return n;};
+    const layer=make("g",{class:"ramla-camera-art"});
+    const gscale=cityMatrix.a/k,gx=(cityMatrix.e-cityR.left+nr.left-tx)/k,gy=(cityMatrix.f-cityR.top+nr.top-ty)/k;
+    layer.setAttribute("transform","translate("+gx+" "+gy+") scale("+gscale+")");
+    const defs=make("defs"),filter=make("filter",{id:"ramla-exact-outline",x:"0",y:"0",width:"100%",height:"100%"});
+    filter.append(make("feMorphology",{in:"SourceAlpha",operator:"erode",radius:"2.5",result:"inside"}),make("feComposite",{in:"SourceAlpha",in2:"inside",operator:"out",result:"rim"}),make("feFlood",{"flood-color":"#292421",result:"ink"}),make("feComposite",{in:"ink",in2:"rim",operator:"in"}));defs.append(filter);layer.append(defs);
+    const aerial=make("image",{href:"images/slides/metro/ramla-context-source.png",x:104,y:54,width:1104,height:622});
+    const outline=make("image",{href:"images/slides/metro/08-map-transparent.png",x:0,y:0,width:1366,height:768,filter:"url(#ramla-exact-outline)"});
+    const label=make("text",{x:1460,y:1196,"text-anchor":"middle","font-family":"Georgia,serif","font-size":"10",fill:"#292421"});label.textContent="Ramla";layer.append(aerial,outline);
+    const originals=[...svg.children].filter(n=>n.tagName.toLowerCase()!=="defs");svg.append(layer,label);
+    const duration=2200;
+    const smooth=(lo,hi,x)=>{let a=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return a*a*(3-2*a);};
+    const paint=p=>{
+      const t=smooth(0,1,p),zoom=Math.pow(scale,t),w=start[2]/zoom,h=start[3]/zoom;
+      const fx=gx+gscale*640,fy=gy+gscale*380;const ax=(fx-start[0])/start[2],ay=(fy-start[1])/start[3],bx=(fx-end[0])/end[2],by=(fy-end[1])/end[3];
+      svg.setAttribute("viewBox",[fx-(ax+(bx-ax)*t)*w,fy-(ay+(by-ay)*t)*h,w,h].join(" ")); label.style.opacity=String(smooth(.30,.52,p)*(1-smooth(.60,.83,p)));
+      originals.forEach(n=>n.style.opacity=String(1-smooth(.20,.65,p)));
+      outline.style.opacity=String(smooth(.08,.40,p)*(1-smooth(.86,1,p)));
+      aerial.style.opacity=String(smooth(.57,.96,p));
+    };
+    let raf=0;const begin=performance.now();
+    const tick=now=>{
+      const q=Math.min(1,(now-begin)/duration);paint(direction>0?q:1-q);
+      if(q<1){raf=requestAnimationFrame(tick);return;}
+      if(direction>0){goTo(mapIndex+1,true);city.classList.add("metro-city-copy-reveal");setTimeout(()=>city.classList.remove("metro-city-copy-reveal"),500);}
+      layer.remove();label.remove();originals.forEach(n=>n.style.opacity="");svg.setAttribute("viewBox","0 0 2732 1536");national.classList.remove("metro-zooming");
+      if(direction<0)metroMap?.show(2);
+      zoomBusy=false;const queued=zoomQueued;zoomQueued=0;if(queued)step(queued);
+    };
+    paint(direction>0?0:1);raf=requestAnimationFrame(tick);
+  }
+  function installMapTargets(){
+    const NS="http://www.w3.org/2000/svg",rect=(attrs)=>{const n=document.createElementNS(NS,"rect");for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
+    const national=slides[mapIndex].querySelector(".metro-map-hotspots");
+    const ramla=rect({x:1413,y:1179,width:106,height:47,rx:2,class:"metro-map-zoom-target","aria-label":"רמלה",role:"button",tabindex:"0"});
+    national.insertBefore(ramla,national.lastElementChild);
+    const triggerRamla=()=>{if(zoomBusy)return;metroMap.clear();zoomToRamla(1);};
+    ramla.addEventListener("click",e=>{e.stopPropagation();triggerRamla();});ramla.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerRamla();}});
+    const station=slides[mapIndex+2],sv=station.querySelector(".metro-graphic");
+    const site=document.createElementNS(NS,"path");site.setAttribute("d","M720 278 L803 250 L840 299 L779 330 L744 361 L722 403 L690 388 L710 348 Z");site.setAttribute("class","metro-site-zoom-target");site.setAttribute("role","button");site.setAttribute("tabindex","0");site.setAttribute("aria-label","התמקמות במתחם רמלה מרכז");sv.append(site);
+    const triggerSite=()=>zoomToSite();
+    site.addEventListener("click",e=>{e.stopPropagation();triggerSite();});site.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSite();}});
+    const card=station.querySelector(".ramla-overview-card.selected");if(card){card.classList.add("site-zoom-card");card.setAttribute("role","button");card.tabIndex=0;card.setAttribute("aria-label","מעבר להתמקמות");card.addEventListener("click",triggerSite);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSite();}});}
+    const preload=new Image();preload.src="images/slides/settling/09.webp";
+  }
+  function zoomToSite(direction=1){
+    if(zoomBusy)return;
+    if(reducedMotion.matches){if(direction>0)location.href="settling.html#1";return;}
+    const section=slides[mapIndex+2],source=section.querySelector(".metro-graphic"),r=section.getBoundingClientRect(),m=source.getScreenCTM();
+    if(!m||!r.width){location.href="settling.html#1";return;}
+    zoomBusy=true;
+    const NS="http://www.w3.org/2000/svg",make=(tag,attrs={})=>{const e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e;};
+    const camera=make("svg",{class:"metro-site-camera","aria-hidden":"true",preserveAspectRatio:"none"});
+    const city=make("image",{href:"images/slides/metro/08-map-transparent.png",width:1366,height:768});
+    // Register five corresponding vertices of the original white site contour.
+    const refs=[[720,278,1174,510],[803,250,1648,360],[840,299,1844,636],[722,403,1182,1208],[690,388,1001,1100],[747,330,1305,787]];
+    const mean=i=>refs.reduce((sum,p)=>sum+p[i],0)/refs.length,ax=mean(0),ay=mean(1),bx=mean(2),by=mean(3);
+    let dot=0,den=0;for(const p of refs){dot+=(p[0]-ax)*(p[2]-bx)+(p[1]-ay)*(p[3]-by);den+=(p[2]-bx)**2+(p[3]-by)**2;}
+    const localScale=dot/den,localX=ax-localScale*bx,localY=ay-localScale*by;
+    const defs=make("defs"),cp=make("clipPath",{id:"site-zoom-crop"});cp.append(make("rect",{x:860,y:252,width:1096,height:1064}));defs.append(cp);
+    const group=make("g",{transform:"translate("+localX+" "+localY+") scale("+localScale+")"});
+    const aerial=make("image",{href:"images/slides/settling/09.webp",width:2732,height:1536,"clip-path":"url(#site-zoom-crop)"});
+    group.append(aerial);camera.append(defs,city,group);section.append(camera);
+    const gutter=Math.max(20,Math.min(48,innerWidth*.032)),gap=Math.max(22,Math.min(48,innerWidth*.03)),padding=innerHeight*.04;
+    const content=r.width-2*gutter,visualW=innerWidth<=780?content:content*.72-gap,visualH=r.height-2*padding;
+    const fit=Math.min(visualW/1096,visualH/1064);
+    const left=gutter+(visualW-1096*fit)/2,top=padding+(visualH-1064*fit)/2;
+    const destScale=fit/localScale, destX=left-destScale*(localX+localScale*860),destY=top-destScale*(localY+localScale*252);
+    const start=[(r.left-m.e)/m.a,(r.top-m.f)/m.d,r.width/m.a,r.height/m.d];
+    const end=[-destX/destScale,-destY/destScale,r.width/destScale,r.height/destScale];
+    const smooth=(lo,hi,x)=>{const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t);};
+    const begin=performance.now(),duration=1850;
+    const paint=p=>{
+      const t=smooth(0,1,p),z=Math.pow(destScale/m.a,t),w=start[2]/z,h=start[3]/z;
+      const fx=747,fy=330,ax=(fx-start[0])/start[2],ay=(fy-start[1])/start[3],bx=(fx-end[0])/end[2],by=(fy-end[1])/end[3];
+      camera.setAttribute("viewBox",[fx-(ax+(bx-ax)*t)*w,fy-(ay+(by-ay)*t)*h,w,h].join(" "));
+      city.style.opacity=String(1-smooth(.38,.85,p));group.style.opacity=String(smooth(.35,.88,p));
+    };
+    const tick=now=>{const q=Math.min(1,(now-begin)/duration);paint(direction>0?q:1-q);if(q<1)requestAnimationFrame(tick);else if(direction>0)location.href="settling.html#1";else{camera.remove();zoomBusy=false;const q=zoomQueued;zoomQueued=0;if(q)step(q);}};
+    paint(direction>0?0:1);requestAnimationFrame(tick);
+  }
+  function mapClickCue(node,done){
+    if(!node||reducedMotion.matches){done();return;}
+    const r=node.getBoundingClientRect(),original=document.querySelector(".metro-demo-cursor");
+    if(!original||!r.width){done();return;}
+    zoomBusy=true;
+    const cursor=original.cloneNode(true);cursor.hidden=false;cursor.classList.remove("moving");cursor.classList.add("metro-map-click-cursor");document.body.append(cursor);
+    const dest={x:r.left+r.width*.50,y:r.top+r.height*.52},from=openingPointer||{x:Math.min(innerWidth-32,dest.x+110),y:Math.max(64,dest.y-60)};
+    cursor.style.left=from.x+"px";cursor.style.top=from.y+"px";document.body.classList.add("metro-cursor-simulated");
+    cursor.getBoundingClientRect();cursor.style.setProperty("--cursor-travel","360ms");cursor.classList.add("moving");cursor.style.left=dest.x+"px";cursor.style.top=dest.y+"px";
+    setTimeout(()=>{node.classList.add("map-clicking");setTimeout(()=>{node.classList.remove("map-clicking");cursor.remove();document.body.classList.remove("metro-cursor-simulated");zoomBusy=false;done();},100);},360);
+  }
   function step(d) {
     if(introBusy){queuedIntroStep=d;return;}
-    const at = target ?? nearest();
+    if(zoomBusy){zoomQueued=d;return;}
+    const at = target ?? nearest(); if(d<0&&at===0&&target===null&&location.pathname.endsWith("/history.html")){location.href="settling.html#6";return;}
     if(metroNav&&at===0&&d>0&&target===null){enterMetroSite();return;}
     if (at === mapIndex && metroMap) {
       if (target !== null || metroMap.departing) return;
@@ -265,13 +453,14 @@
       }
       // Keep the visible arrow continuous as it returns to the real pointer
       // before moving out of the interactive slide.
-      metroMap.depart(() => goTo(at + d));
+      if(d>0&&slides[at+1]?.classList.contains("metro-city-selection")){metroMap.clear();mapClickCue(slides[mapIndex].querySelector(".metro-map-zoom-target"),()=>zoomToRamla(1));}else metroMap.depart(()=>goTo(at+d));
       return;
     }
     if (d < 0 && mapIndex >= 0 && at === mapIndex + 1) {
-      goTo(mapIndex, false, false, 2);
+      zoomToRamla(-1);
       return;
     }
+    if(d>0&&at===mapIndex+1&&slides[at]?.classList.contains("metro-city-selection")){goTo(at+1,true);return;} if(d<0&&at===mapIndex+2&&slides[at-1]?.classList.contains("metro-city-selection")){goTo(at-1,true);return;}
     if(at===heritageIndex&&heritageMap){
       if(target!==null)return;
       if(d>0&&heritageMap.stage<heritageMap.length-1){heritageMap.show(heritageMap.stage+1);return;}
@@ -284,7 +473,7 @@
       if(d<0&&stationMap.stage>=0){if(stationMap.stage===0)stationMap.depart(()=>{});else stationMap.show(stationMap.stage-1);return;}
       stationMap.depart(()=>{if(d>0&&at===slides.length-1){if(nextTab)location.href=nextTab.href;}else goTo(at+d);});return;
     }
-    if (d > 0 && at === slides.length - 1) {
+    if(d>0&&mapStack&&at===mapIndex+2){mapClickCue(slides[at].querySelector(".site-zoom-card"),()=>zoomToSite());return;} if (d > 0 && at === slides.length - 1) {
       if (target === null && nextTab) location.href = nextTab.href;
       return;
     }
@@ -314,7 +503,10 @@
     // The opening uses the same reveal for click, keyboard, and downward wheel.
     window.addEventListener("wheel",e=>{
       if(!metroNav)return;
-      if(introBusy){e.preventDefault();e.stopPropagation();return;}
+      if(introBusy||zoomBusy){e.preventDefault();e.stopPropagation();return;}
+      if(mapStack&&current>=mapIndex&&current<=mapIndex+2&&target===null){e.preventDefault();e.stopPropagation();if(Math.abs(e.deltaY)>3&&performance.now()>mapWheelUntil){mapWheelUntil=performance.now()+650;step(e.deltaY>0?1:-1);}return;}
+      if(performance.now()<researchRevealUntil&&e.deltaY>0){e.preventDefault();e.stopPropagation();return;}
+      if(e.deltaY>0&&target===null&&slides[current]?.classList.contains("metro-research-film")&&slides[current+1]?.classList.contains("metro-research-description")&&Math.abs(deck.scrollTop-slideTop(current))<18){e.preventDefault();e.stopPropagation();goTo(current+1,true);return;}
       if(current===0&&deck.scrollTop<12&&e.deltaY>0){e.preventDefault();e.stopPropagation();enterMetroSite();}
     },{passive:false,capture:true});
     // Mouse wheel, touch gestures, and dragging the scrollbar remain native.
@@ -396,7 +588,7 @@ function setupMetroMap(wrap) {
   const bounds=document.createElementNS(NS,"rect");
   bounds.setAttribute("x","350");bounds.setAttribute("y","85");bounds.setAttribute("width","860");bounds.setAttribute("height","1265");clip.appendChild(bounds);svg.appendChild(clip);
   const art=document.createElementNS(NS,"image");
-  art.setAttribute("href",wrap.querySelector("img").getAttribute("src"));art.setAttribute("width","2732");art.setAttribute("height","1536");
+  art.setAttribute("href","images/slides/metro/02-ramla-aligned.png");art.setAttribute("width","2732");art.setAttribute("height","1536");
   art.setAttribute("clip-path","url(#metro-research-map-crop)");mapArt.appendChild(art);svg.appendChild(mapArt);
   wrap.querySelector("img").style.visibility="hidden";
   const group = document.createElementNS(NS, "g");
@@ -741,15 +933,17 @@ function metroEditorial(src, i) {
     addRow("מרחב ציבורי רציף", "עידוד הליכתיות ושבילי אופניים");
     addRow("חניה", "הפחתת תקני חניה בסביבת המטרו");
   } else if (i===4) {
-    visual.append(buildMetroNewsFeed(src));
+    visual.append(metroGraphic(src,[35,237,835,499],"קולאז׳ גזרי העיתונות המקורי"));
     addPara("המטרו הוא פרויקט בעלות מוערכת של 180 מיליארד שקל. כדי להחזיר את ההשקעה, הטבעות מתוכננות עם תוספת זכויות בנייה, צפיפות וגובה.");
   } else if (i===6) {
-    const photo=metroGraphic(src,[0,0,754,768],"תצלום הרחוב ברמלה");photo.setAttribute("preserveAspectRatio","xMidYMid slice");visual.append(photo);
+    section.classList.add("metro-city-selection");
+    const city=document.createElement("img");city.className="metro-city-map";
+    const art=metroGraphic("images/slides/metro/ramla-context-source.png",[104,54,1104,622],"רמלה וסביבתה, תוואי המטרו וטבעות ההשפעה"); const aerial=art.querySelector("image");aerial.setAttribute("x","104");aerial.setAttribute("y","54");aerial.setAttribute("width","1104");aerial.setAttribute("height","622");art.classList.add("ramla-aligned-map");visual.append(art);
     addPara("המטרו צפוי להשפיע באופן משמעותי על הערים לאורך התוואי שלו. חיפשנו עיר בה המטרו יכול להוביל לשינוי משמעותי ביחס למצבה כיום.");
     addPara("רמלה, למרות מיקומה במרכז הארץ, נמצאת בשוליים מבחינה חברתית וכלכלית ואינה ממצה את הפוטנציאל ההיסטורי, התרבותי והכלכלי שלה.");
     addPara("בחרנו ברמלה מתוך ראיית המטרו כהזדמנות להתחדשות ולצמיחה של העיר ולחיזוק מעמדה כעיר מרכזית.", "metro-editorial-emphasis");
   } else if (i===7) {
-    visual.append(metroGraphic("images/slides/metro/08-map-transparent.png",[164,75,930,593],"מפת תחום ההשפעה של המטרו ומיקום שלוש התחנות ברמלה"));
+    visual.append(metroGraphic("images/slides/metro/08-map-transparent.png",[104,54,1104,622],"מפת תחום ההשפעה של המטרו ומיקום שלוש התחנות ברמלה"));
     const caption=document.createElement("figcaption");
     caption.textContent="תחום ההשפעה של המטרו ומיקום התחנות";
     visual.appendChild(caption);
@@ -763,25 +957,17 @@ function metroEditorial(src, i) {
 }
 
 function addMetroResearchCopy(wrap) {
-  const NS="http://www.w3.org/2000/svg";
-  const svg=document.createElementNS(NS,"svg");
-  svg.setAttribute("class","metro-title-mask metro-research-copy");
-  svg.setAttribute("viewBox","0 0 1366 768");
-  svg.setAttribute("preserveAspectRatio","xMidYMid meet");
-
-  const fo=document.createElementNS(NS,"foreignObject");
-  fo.setAttribute("x","925");fo.setAttribute("y","330");fo.setAttribute("width","300");fo.setAttribute("height","160");
+  wrap.classList.add("metro-research-section");
   const p=document.createElement("p");
-  p.setAttribute("xmlns","http://www.w3.org/1999/xhtml");
   p.className="metro-research-lead";
   p.dir="rtl";
   p.textContent="המטרו הוא מערכת רכבות תת קרקעית המתוכננת לחבר בין ערים במרכז הארץ, לקצר את זמני הנסיעה ולהשפיע על ההתפתחות העירונית במטרופולין תל אביב וסביבתו.";
-  fo.appendChild(p);svg.appendChild(fo);
-  const label=document.createElementNS(NS,"foreignObject");
-  label.setAttribute("x","890");label.setAttribute("y","5");label.setAttribute("width","446");label.setAttribute("height","48");
-  const labelText=document.createElement("p");labelText.className="metro-research-map-label";labelText.dir="rtl";labelText.textContent="תכנית המטרו בקנה מידה ארצי · טבעות ותחום ההשפעה";
-  label.appendChild(labelText);svg.appendChild(label);
-  wrap.appendChild(svg);
+  const label=document.createElement("p");
+  label.className="metro-research-map-label";
+  label.dir="rtl";
+  label.textContent="תכנית המטרו בקנה מידה ארצי · טבעות ותחום ההשפעה";
+  wrap.append(label);
+  wrap.classList.add("metro-national-map-only");
 }
 
 function setupRamlaStations(section) {
@@ -867,7 +1053,7 @@ function setupHeritageMap(src) {
   section.className="deck-slide-frame heritage-interactive";
   section.dir="rtl";
   const caption=document.createElement("div");caption.className="heritage-map-heading";
-  caption.innerHTML='<h2>מונומנטים ושכבות תרבותיות</h2><span>סקירה כרונולוגית · לחצו על ממצא במפה</span>';
+  caption.innerHTML='<span>לחצו על ממצא במפה</span>';
   const visual=document.createElement("figure");visual.className="heritage-map-figure";
   const svg=metroGraphic(src,[30,118,612,648],"מפת מוקדי המורשת ומרחקי ההליכה המשוערים");
   svg.classList.add("heritage-source-map");visual.appendChild(svg);
@@ -991,4 +1177,39 @@ function buildMetroNewsFeed(src) {
     article.append(meta,head,lead);feed.appendChild(article);
   });
   return feed;
+}
+
+/* Existing source titles, grouped by the project's chronological research sequence. */
+function studioSlideTitle(tab,p) {
+  if(tab==="settling") return {title:["תצלום אוויר","מפה","צירי תנועה","העיר העתיקה, התחדשות ותעשייה","המטרו בהתמקמות","שאלת המחקר"][p-9]};
+  const groups=[
+    [15,"זהות העיר רמלה",["זהות העיר רמלה","עדשות המחקר","מקור השם רמלה והתמקמות","ציר זמן"]],
+    [19,"התקופה האסלאמית הקדומה",["התקופה האסלאמית הקדומה","ציר זמן","דרכים משמעותיות","המרקם העירוני","המסגד הלבן","אמת המים","בורות מים","תעלות, בארות ובריכות","בריכת הקשתות | 789","בריכת הקשתות | תכנית וחתך","ממצאים ארכיאולוגיים: כלכלה ומסחר"]],
+    [30,"התקופה הביזנטית – העות׳מאנית",["התקופה הביזנטית – העות׳מאנית","ציר זמן","מפת רמלה, 1878","רחוב הרצל ותחנת הרכבת – התוואי","רחוב הרצל ותחנת הרכבת – תצלומים","חצרות פנימיות ומפת ז׳אקוטן, 1799","רמלה ממגדל המסגד הלבן, 1905–1914","המסגד הגדול | כנסייה צלבנית שהוסבה למסגד","המגדל הלבן | תוספת למתחם המסגד, 1318","חמאם רדואן | בית מרחץ ציבורי","הכנסייה הארמנית | ככל הנראה המאה ה־17","המנזר היווני־אורתודוקסי | 1835","המנזר הפרנציסקני | 1902"]],
+    [43,"המנדט הבריטי",["המנדט הבריטי","ציר זמן","דרכים בשלהי התקופה העות׳מאנית | 1918","דרכים משמעותיות | 1931","מבט על המרקם העירוני | 1940","המרקם הבנוי לקראת סוף המנדט, 1947","מוזיאון רמלה | 1922"]],
+    [50,"מדינת ישראל",["מדינת ישראל","ציר זמן","תכנית שרון והסטת הדרכים","דרכים משמעותיות | 1955","המשך התפתחות הבינוי | 1956","מעברות, שכונות חדשות וחיי העיר | 1956–1965"]],
+    [56,"הווה",["הווה","צירי תנועה וקישוריות","חתכי הרחובות הרצל ותל חי | מצב קיים","חתכי הרחובות השכונתיים | מצב קיים","טיפולוגיות הבינוי","גושים, חלקות וייעודי קרקע","חיי הרחוב והשוק","מונומנטים ושכבות תרבותיות"]],
+    [64,"עתיד",["עתיד","המטרו, רכבת ישראל והקו החום של הרכבת הקלה","תנוחת המטרו: התוואי ותחנת רמלה מרכז","תכנית מפלס הרחוב: כניסות למטרו ומרחב הולכי הרגל","חתך 1–1: הירידה ממפלס הרחוב למפלסי התחנה והרציפים","חתך 2–2: המפלסים התת־קרקעיים לאורך תחנת רמלה מרכז","תכנית תנועת הולכי רגל: החיבורים בין המטרו, הרכבת, השוק והעיר העתיקה","חתך 1.3: תל חי – הפרדה מפלסית","חתך 1.4: תל חי צפון","חתך 2.3: הרצל מערב, מצב סופי","בינוי עתידי | המחשה רעיונית","גאולוגיה – ממה מורכבת הקרקע ברמלה","בינוי עתידי | חתכי רעיון"]],
+    [77,"מסקנות",["זהות העיר רמלה – מסקנות"]],
+    [78,"מקרי בוחן",["מטרו בעיר היסטורית","תחנת המטרו בסלוניקי","תחנת המטרו בלובר, פריז","המפגש עם הקרקע – מחקר"]]
+  ];
+  for(const [start,group,titles] of groups)if(p>=start&&p<start+titles.length)return {group,title:titles[p-start]};
+  return {title:"מחקר"};
+}
+
+function wrapResearchHeading(img,page,tab) {
+  // Mask only the neutral, recurring title area, never the map, photo, credits or timeline.
+  const xByPage={9:2300,10:2300,11:2300,12:1850,13:2100,16:2100,18:2100,
+    21:1800,22:1800,23:1800,24:1800,25:1800,26:1800,27:1800,28:1800,29:1800,
+    32:1750,33:1750,34:1750,35:1700,36:1750,37:1300,38:1700,39:1200,40:1550,41:1700,42:1750,
+    45:1550,46:1800,47:1750,48:1680,49:1800,52:1900,53:1900,54:1550,55:1400,
+    57:1900,58:1600,59:1600,60:1900,61:1700,62:1900,65:1600,66:1150,67:1250,68:1300,69:1200,70:1100,
+    71:1600,72:1750,73:1700,74:1900,75:1800,76:1900,77:2100,79:1800,80:1800,81:1900};
+  if(!xByPage[page] || !["history","settling"].includes(tab))return img;
+  const frame=document.createElement("div");frame.className="deck-slide-frame research-heading-frame";
+  frame.append(img);
+  const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg"),rect=document.createElementNS(NS,"rect");
+  svg.setAttribute("class","metro-title-mask");svg.setAttribute("viewBox","0 0 2732 1536");svg.setAttribute("preserveAspectRatio","xMidYMid meet");svg.setAttribute("aria-hidden","true");
+  rect.setAttribute("x",xByPage[page]);rect.setAttribute("y","58");rect.setAttribute("width",2732-xByPage[page]);rect.setAttribute("height","126");rect.setAttribute("fill","#fff");svg.append(rect);frame.append(svg);
+  return frame;
 }
