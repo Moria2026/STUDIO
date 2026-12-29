@@ -32,30 +32,6 @@ body.deck-page .site-footer { display: none; }
 }
 .deck-slide.is-active { opacity: 1; }
 
-.deck-hud {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 10px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  pointer-events: none;
-}
-.deck-hud > * { pointer-events: auto; }
-.deck-count,
-.deck-btn {
-  font: 500 13px/1 inherit;
-  font-family: inherit;
-  color: #fff;
-  background: rgba(0, 0, 0, .55);
-  border-radius: 999px;
-  padding: 7px 12px;
-  border: 0;
-}
-.deck-btn { cursor: pointer; min-width: 36px; }
-.deck-btn:hover, .deck-btn:focus-visible { background: rgba(0, 0, 0, .8); }
-.deck-btn[disabled] { opacity: .3; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .deck-slide, .deck { transition: none; }
 }
