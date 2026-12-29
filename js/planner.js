@@ -633,10 +633,18 @@
   }
   const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} ק״מ` : `${m} מ׳`);
 
+  // רמת הוודאות של העומק (depth_certainty): מדוד, מינימום או הנחה. בנקודות בלי השדה מוצג העומק בלבד
+  const DEPTH_CERTAINTY = { measured: "מדוד", minimum: "מינימום", assumed: "הנחה" };
+  function depthText(p) {
+    if (!p.depth_m) return "עומק: לא מופיע בנתונים";
+    const level = DEPTH_CERTAINTY[p.depth_certainty];
+    return `עומק: ${p.depth_certainty === "minimum" ? "לפחות " : ""}${esc(p.depth_m)} מ׳${level ? ` (${level})` : ""}`;
+  }
+
   function typePopup(p) {
     const cats = p.cats.map((k) => typeCats.find((c) => c.key === k)?.name).filter(Boolean);
     const water = p.kind
-      ? `<p class="pl-find-meta">${esc(KIND_NAMES[p.kind] || "")}${p.what ? `: ${esc(p.what)}` : ""}<br>${p.depth_m ? `עומק: ${esc(p.depth_m)} מ׳` : "עומק: לא מופיע בנתונים"}${p.size ? `<br>מידות: ${esc(p.size)}` : ""}${p.depth_m && p.depth_source ? `<br>מקור המידות: ${esc(p.depth_source)}` : ""}${p.section ? `<br>${p.approx ? "במאמר" : "בדוח"} יש חתך` : ""}${p.dist_station_m != null ? `<br>מרחק מתחנת רמלה מרכז: ${fmtDist(p.dist_station_m)}` : ""}${p.approx ? `<br>מיקום משוער: ${esc(p.precision)}` : ""}</p>`
+      ? `<p class="pl-find-meta">${esc(KIND_NAMES[p.kind] || "")}${p.what ? `: ${esc(p.what)}` : ""}<br>${depthText(p)}${p.size ? `<br>מידות: ${esc(p.size)}` : ""}${p.depth_m && p.depth_source ? `<br>מקור המידות: ${esc(p.depth_source)}` : ""}${p.section ? `<br>${p.approx ? "במאמר" : "בדוח"} יש חתך` : ""}${p.dist_station_m != null ? `<br>מרחק מתחנת רמלה מרכז: ${fmtDist(p.dist_station_m)}` : ""}${p.approx ? `<br>מיקום משוער: ${esc(p.precision)}` : ""}</p>`
       : "";
     return `<div class="pl-find">
       <h4>${esc(p.title)}</h4>
