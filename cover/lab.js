@@ -72,7 +72,7 @@ const textures=soil('shut','#C69C6A')+soil('open','#543B2B');
 const bedded=(kind,o)=>beds5.map(([id,m,n])=>'<rect y="'+metre(m).toFixed(1)+'" width="'+circuit+'" height="'+((n-m)*8.18).toFixed(1)+'" fill="url(#'+kind+'-'+id+')" fill-opacity="'+o+'"/>').join('');
 const seams=(tone,w,o)=>[3,12,18,25].map(m=>'<path d="M0 '+metre(m)+'h'+circuit+'" stroke="'+tone+'" stroke-width="'+w+'" stroke-opacity="'+o+'"/>').join('');
 const closed=bedded('shut',.27)+seams('#B67B5B',.6,.32);
-const layered=rect(0,0,circuit,metre(50),'#CFB59B')+bedded('open',.18)+seams('#543B2B',1.3,1);
+const layered=rect(0,0,circuit,metre(50),'#CFB59B')+bedded('open',.18);
 // The metro tunnel: segment rings, a lit strip and ceiling lamps that come up as the cut reaches it.
 const tunnel=rect(0,337,circuit,68,'#000')+many(Math.ceil(circuit/39),i=>rect(i*39,343,1,53,'#2a2a2a42a'))+path('M0 342h'+circuit+'M0 397h'+circuit,'none','#918b85',2)+
  '<path id="strip" d="M0 345h'+circuit+'" stroke="#F037B0" stroke-width="1.4" opacity="0"/>'+'<g id="lamps" opacity=".25">'+many(Math.ceil(circuit/78),i=>rect(i*78+30,343.6,7,1.8,'#fff'))+'</g>';
@@ -101,7 +101,7 @@ const ruler='<g id="ruler" font-family="SouthWest,Arial,sans-serif" paint-order=
  marks.map(([m,text,kind])=>'<g data-y="'+metre(m)+'" opacity="0">'+(kind===1?'<path d="M0 0h-9" stroke="#543B2B" stroke-width="1"/>':'')+
  '<text x="'+(kind===1?-13:-4)+'" y="3" direction="rtl" text-anchor="start" font-size="'+(kind===1?8.5:7.5)+'" fill="'+['#543B2B','#000','#F037B0'][kind]+'">'+text+'</text></g>').join('')+'</g>';
 const surfaceRail='<g id="passing">'+railcars+'</g>';
-svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="-.6" y="-600" width="'+(circuit+1.2)+'" height="1200"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#282729"/><stop offset="1" stop-color="#595455"/></linearGradient>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g id="quake">'+
+svg.innerHTML='<defs><style>'+SECTION.css+'</style>'+SECTION.defs+'<g id="ramla" transform="translate('+(-SECTION.x0*SECTION.s)+' '+(190-SECTION.ground*SECTION.s)+') scale('+SECTION.s+')">'+SECTION.body+'</g><clipPath id="world-width"><rect x="-.6" y="-600" width="'+(circuit+1.2)+'" height="1200"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#282729"/><stop offset="1" stop-color="#595455"/></linearGradient>'+textures+'<path id="hole"/><clipPath id="opening"><use href="#hole"/></clipPath></defs><g>'+
 '<defs><g id="surface">'+rect(0,-400,circuit,590,'#FFFFFF')+'<use href="#ramla" clip-path="url(#world-width)"/>'+rect(-1,191,circuit+2,BELOW,'#543B2B')+closed+rect(-1,189.6,circuit+2,1.6,'#000')+crowd+'</g></defs>'+tiles('surface')+surfaceRail+
 '<g clip-path="url(#opening)"><defs><g id="below">'+layered+'<g transform="translate(0 102)">'+tunnel+'</g><use href="#ramla"/></g></defs>'+tiles('below')+'<g id="train">'+metro+'</g>'+'<g id="shade" fill="none" stroke="#543B2B" stroke-linejoin="round">'+[34,20,9].map(w=>'<use href="#hole" stroke-width="'+w+'" stroke-opacity=".16"/>').join('')+'</g>'+ruler+'</g>'+'<path id="lip" fill="#543B2B" stroke="#000" stroke-width="1"/><g id="beds">'+many(3,i=>'<path fill="none" stroke="'+['#C69C6A','#B67B5B','#8C8B87'][i]+'" stroke-width="'+(2+i)+'"/>')+'</g>'+'<g id="grit">'+many(52,i=>path('M-3 -2l4 -1 3 3 -2 3 -5 -1Z',['#b48962','#d5ba93','#715544','#c29879'][i%4]))+'</g><g id="finds">'+many(10,i=>'<g opacity="0">'+photo(exhibits[i%exhibits.length],-24,-24,48,48)+'</g>')+'</g></g>';
 // On wide screens (a TV at a presentation) the captions of the finds grow around the start of their first line, so they read from afar.
@@ -134,14 +134,14 @@ const spread=.3; // one fixed width for the opening: only the depth follows the 
 let shownDepth=0, shownSpread=.3, head=focus, tail=focus, hoverAnchor=null;
 const flights=Array(10).fill(null);let nextBirth=0,birth=0;
 const grit=[...document.querySelector('#grit').children],passing=document.querySelector('#passing');
-const quake=document.querySelector('#quake'),strip=document.querySelector('#strip'),lamps=document.querySelector('#lamps'),markEls=[...document.querySelector('#ruler').children],cue=document.querySelector('#cue');
+const strip=document.querySelector('#strip'),lamps=document.querySelector('#lamps'),markEls=[...document.querySelector('#ruler').children],cue=document.querySelector('#cue');
 let edge=0,broken=false,kick=0,gritShown=true,lastCrack=-9,shownLit='';
 const placeText=document.querySelector('#place span'),credit=document.querySelector('#credit'),edges=[...document.querySelectorAll('.pan-edge')];
 const gauge=document.querySelector('#gauge'),metresText=document.querySelector('#metres'),layerText=document.querySelector('#layer'),core=gauge.querySelector('.core');
 const layers=['שכבת מילוי','חול וחרסית','מתחת לקידוחים','כורכר','כורכר וחרסית','המטרו · 37.5 מ׳'];
 let gaugeOn=false,shownMetres=-1,shownLayer=-1,shownCore='',shownPlace='',digState=-1;
 if(still)svg.pauseAnimations();
-// The moment the ground gives way: a jolt, a thud and, on phones, a short buzz.
+// The moment the ground gives way: a burst of grit and, on phones, a short buzz.
 function crack(){kick=1;cue?.classList.add('gone');const now=performance.now()/1000;if(now-lastCrack<1.2)return;lastCrack=now;if(!fine&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(18);}
 function draw(ms){
  timer=0;const t=ms/1000,dt=clamp(t-stamp,.001,.05);stamp=t;
@@ -149,12 +149,10 @@ function draw(ms){
  const ease=1-Math.exp(-dt*12);
  const before=shownDepth;
  shownDepth+=(depth-shownDepth)*ease;shownSpread+=(spread-shownSpread)*ease;
- // How fast the ground is moving drives the shake, the dust and the rumble.
+ // How fast the ground is moving drives the grit that spills from the lip.
  const speed=(shownDepth-before)/dt, open=shownDepth>.03;
  if(open&&!broken)crack();broken=open;
  kick*=Math.exp(-dt*3);if(speed>0)kick=Math.max(kick,Math.min(1,speed*.12));
- const amp=still?0:Math.min(3.2,Math.max(0,speed)*.5+Math.max(0,-speed)*.18+kick*1.6);
- quake.setAttribute('transform',amp>.05?'translate('+((Math.random()-.5)*2*amp).toFixed(2)+' '+((Math.random()-.5)*1.2*amp).toFixed(2)+')':'');
  if(Math.abs(focus-head)>circuit/2){const shift=Math.sign(focus-head)*circuit;head+=shift;tail+=shift;flights.forEach(f=>{if(f)f.x+=shift;});}head+=(focus-head)*ease;tail+=(head-tail)*(1-Math.exp(-dt*4));
  const width=span*(.095+.43*shownSpread), lag=clamp(head-tail,-width*.65,width*.65);
  const upper=[],underside=[],lower=[],lines=[[],[],[]],fx=[],fy=[];
