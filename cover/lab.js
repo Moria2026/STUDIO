@@ -213,8 +213,8 @@ function springs(){const M=window.Motion;if(still||!M||document.documentElement.
  M.press('#motion button, #motion .enter',el=>{M.animate(el,{scale:.94},{type:'spring',stiffness:700,damping:32});return()=>M.animate(el,{scale:1},{type:'spring',stiffness:520,damping:14});});
 }
 if(window.Motion)springs();else document.querySelector('#motion-lib')?.addEventListener('load',springs);
-// On wide screens the panorama takes the height that the header, the controls and the notes line leave free.
-const mast=document.querySelector('.mast');
-const fit=()=>document.querySelector('#motion').style.setProperty('--chrome',(mast.offsetHeight+1)+'px');
-new ResizeObserver(fit).observe(mast);
+// On wide screens the panorama takes the height that the site header and the title leave free.
+const mast=document.querySelector('.mast'),siteHeader=document.querySelector('.site-header');
+const fit=()=>document.querySelector('#motion').style.setProperty('--chrome',(siteHeader.offsetHeight+mast.offsetHeight+1)+'px');
+const fitting=new ResizeObserver(fit);fitting.observe(mast);fitting.observe(siteHeader);
 new ResizeObserver(resize).observe(world);label();resize();
