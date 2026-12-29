@@ -45,18 +45,18 @@ const soil=(kind,tones)=>beds5.map(([id,m,n],layer)=>{
   if(rnd()<.12)continue;
   const oval=(rx,ry)=>{strokes[k]+='M'+f(x-rx)+' '+f(y)+'a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(2*rx)+' 0a'+f(rx)+' '+f(ry)+' 0 1 0 '+f(-2*rx)+' 0';},dash=l=>{strokes[k]+='M'+f(x-l/2)+' '+f(y)+'h'+f(l);};
   if(id==='fill')fills[k]+='M'+f(x-2.4*s)+' '+f(y)+'l'+f(2*s)+' '+f(-1.7*s)+' '+f(2.6*s)+' '+f(.8*s)+' '+f(-.6*s)+' '+f(2.2*s)+' '+f(-2.8*s)+' '+f(.4*s)+'z';
-  else if(id==='sand')kindOf<.2?dash(7*s):fills[k]+='M'+f(x)+' '+f(y)+'h'+f(1.2*s)+'v'+f(1.2*s)+'h'+f(-1.2*s)+'z';
+  else if(id==='sand')kindOf<.2?dash(5.5*s):fills[k]+='M'+f(x)+' '+f(y)+'h'+f(1.2*s)+'v'+f(1.2*s)+'h'+f(-1.2*s)+'z';
   else if(id==='deep')strokes[k]+='M'+f(x-2.4*s)+' '+f(y+1.7*s)+'l'+f(4.8*s)+' '+f(-3.4*s);
-  else if(id==='kurkar')oval(5*s,2.7*s);
-  else kindOf<.5?dash(12*s):oval(5*s,2.7*s);
+  else if(id==='kurkar')oval(3.8*s,2*s);
+  else kindOf<.5?dash(9*s):oval(3.8*s,2*s);
  }
- return '<pattern id="'+kind+'-'+id+'" y="'+f(metre(m))+'" width="'+w+'" height="'+f(h)+'" patternUnits="userSpaceOnUse">'+tones.map((c,i)=>path(fills[i],c)+path(strokes[i],'none',c,.7)).join('')+'</pattern>';
+ return '<pattern id="'+kind+'-'+id+'" y="'+f(metre(m))+'" width="'+w+'" height="'+f(h)+'" patternUnits="userSpaceOnUse">'+tones.map((c,i)=>path(fills[i],c)+path(strokes[i],'none',c,.45)).join('')+'</pattern>';
 }).join('');
 const textures=soil('shut',['#B67B5B','#C69C6A','#CFB59B'])+soil('open',['#543B2B','#B67B5B','#8C8B87']);
 const bedded=(kind,o)=>beds5.map(([id,m,n])=>'<rect y="'+metre(m).toFixed(1)+'" width="'+circuit+'" height="'+((n-m)*8.18).toFixed(1)+'" fill="url(#'+kind+'-'+id+')" fill-opacity="'+o+'"/>').join('');
 const seams=(tone,w,o)=>[3,12,18,25].map(m=>'<path d="M0 '+metre(m)+'h'+circuit+'" stroke="'+tone+'" stroke-width="'+w+'" stroke-opacity="'+o+'"/>').join('');
-const closed=bedded('shut',.34)+seams('#B67B5B',.9,.45);
-const layered=rect(0,0,circuit,metre(50),'#CFB59B')+bedded('open',.24)+seams('#543B2B',1.3,1);
+const closed=bedded('shut',.24)+seams('#B67B5B',.6,.32);
+const layered=rect(0,0,circuit,metre(50),'#CFB59B')+bedded('open',.18)+seams('#543B2B',1.3,1);
 // The metro tunnel: segment rings, a lit strip and ceiling lamps that come up as the cut reaches it.
 const tunnel=rect(0,337,circuit,68,'#000')+many(Math.ceil(circuit/39),i=>rect(i*39,343,1,53,'#2a2a2a42a'))+path('M0 342h'+circuit+'M0 397h'+circuit,'none','#918b85',2)+
  '<path id="strip" d="M0 345h'+circuit+'" stroke="#F037B0" stroke-width="1.4" opacity="0"/>'+'<g id="lamps" opacity=".25">'+many(Math.ceil(circuit/78),i=>rect(i*78+30,343.6,7,1.8,'#fff'))+'</g>';
