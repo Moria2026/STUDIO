@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; media-src blob:; style-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data: https://tile.openstreetmap.org; form-action 'none'; media-src blob:; style-src 'self' 'unsafe-inline'">
 <title>זהות בעיני התושבים</title>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/mobile.css"><link rel="stylesheet" href="css/chapters.css?v=studio-r11"><script defer src="js/site.js?v=studio-r11"></script>
-<link rel="stylesheet" href="css/identity.css">
-<script defer src="js/identity.js"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/identity.css?v=2">
+<script defer src="vendor/leaflet/leaflet.js"></script>
+<script defer src="js/ramla-photos.js"></script>
+<script defer src="js/identity.js?v=2"></script>
 </head>
 <body class="identity">
 <header class="site-header">
