@@ -25,7 +25,6 @@
       const update = () => {
         if (toggle.checked) layer.addTo(map);
         else layer.remove();
-        note.hidden = !toggle.checked;
       };
       toggle.onchange = update;
       toggle.disabled = false;

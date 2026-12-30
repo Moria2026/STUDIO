@@ -1,6 +1,6 @@
 # The Israel Railways train of the section, from one photo: straightened into a side elevation, cut out, and turned to run to the right.
 # Photo: "Trains of Israel" by Golf Bravo, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Trains_of_Israel_(384862926).jpg
-# The engine and the first coach are used, the coach twice. Logos and numbers are turned back after mirroring, so they read correctly.
+# The engine and the first coach are used, the coach four times. Logos and numbers are turned back after mirroring, so they read correctly.
 # Usage: python3 tools/streets/align_train.py   (needs numpy, opencv-python-headless)
 import os, cv2, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -24,7 +24,8 @@ engine = piece(58, 920, mask)
 m = np.zeros_like(mask); m[56:235, 953:2022] = 255; coach = piece(953, 2022, m)
 gap = np.zeros((186, 14, 4), 'uint8'); gap[34:160, :] = (34, 32, 32, 255)                      # the gangway between two coaches
 link = np.zeros((186, 10, 4), 'uint8'); link[150:172, :] = (34, 32, 32, 255)                    # the coupling to the engine
-t = np.hstack([coach, gap, coach, link, engine]).astype(float)
+COACHES = 4                                                                                     # real trains run 7-8 coaches or more; RAIL in cover/lab.js is this length
+t = np.hstack([coach, gap]*(COACHES - 1) + [coach, link, engine]).astype(float)
 a = t[..., 3:]/255; t[..., :3] *= a; w, h = t.shape[1]//2, t.shape[0]//2                        # 20 pixels a metre
 t = cv2.resize(t, (w, h), interpolation=cv2.INTER_AREA); t[..., :3] /= np.maximum(t[..., 3:]/255, 1e-3)
 cv2.imwrite(ROOT + '/cover/israel-railways.webp', np.clip(t, 0, 255).astype('uint8'), [cv2.IMWRITE_WEBP_QUALITY, 88])

@@ -59,6 +59,7 @@
   const lines = []; // { id, sys, name, group, orig, stations:[], layer, ... }
   const openGroups = new Set();
   const openSystems = new Set(); // רשימות הקווים סגורות כברירת מחדל
+  let railOpen = false; // כרטיסיית "רכבות" סגורה כברירת מחדל
   let selected = null;
   let adding = false;
   let seq = 0;
@@ -281,7 +282,7 @@
       ? "לחצו על המפה במקום התחנה החדשה. היא תיכנס לקו הנבחר במקום המתאים לפי הקרבה."
       : editRoute
         ? "גררו נקודה בקו כדי לעוות אותו. לחיצה על הקו מוסיפה נקודה, ולחיצה כפולה על נקודה מוחקת אותה."
-        : "גררו תחנה כדי להזיז אותה. לחיצה על תחנה פותחת שינוי שם ומחיקה.";
+        : "";
   }
 
   function resetLine(line) {
@@ -485,13 +486,29 @@
 
   // ---------- שכבת ממצאים ארכיאולוגיים ----------
   map.createPane("finds").style.zIndex = 450; // מעל הקווים, מתחת לתחנות
-  const findsLayer = L.layerGroup().addTo(map);
+  const findsLayer = L.layerGroup(); // כבויה כברירת מחדל, מדליקים בתיבת הסימון
   const findsRenderer = L.svg({ pane: "finds" });
+
+  const FIND_POPUP = { maxWidth: Math.min(300, mapEl.clientWidth - 70), maxHeight: Math.max(200, Math.min(480, mapEl.clientHeight - 70)) };
+  // תמונה והסבר קצר לכל ממצא, לפי מזהה (לאמת המים לפי כתובת הדוח). נבנה ב-tools/fetch_find_media.py.
+  // בלי הקובץ החלונות מציגים את שאר הנתונים כרגיל
+  let findsMedia = {};
+  fetch("data/finds-media.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((m) => { findsMedia = m; }).catch(() => {});
+  function mediaHtml(key) {
+    const m = findsMedia[key];
+    if (!m) return "";
+    const full = safeUrl(m.full || m.img);
+    const pic = full && m.img
+      ? `<figure class="pl-find-pic"><a href="${esc(full)}" target="_blank" rel="noopener" title="פתיחת התמונה"><img src="${esc(m.img)}" alt="${esc(m.caption)}"></a><figcaption>${esc(m.caption)}<span>${esc(m.credit)}</span></figcaption></figure>`
+      : "";
+    return `${pic}${m.text ? `<p>${esc(m.text)}</p>` : ""}${m.none ? '<p class="pl-find-meta">אין בדוח תמונה של הממצא.</p>' : ""}`;
+  }
 
   function findDot(latlng, color, title, html, id) {
     L.circleMarker(latlng, { renderer: findsRenderer, pane: "finds", radius: 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1, bubblingMouseEvents: false })
       .bindTooltip(esc(title), { direction: "top", offset: [0, -6] })
-      .bindPopup(id ? () => popupEl(html, id) : html, { maxWidth: 300, maxHeight: 280 })
+      .bindPopup(() => popupEl(html(), id), FIND_POPUP)
       .addTo(findsLayer);
   }
   const link = (url, label) => (safeUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${label}</a>` : "");
@@ -502,8 +519,9 @@
   Promise.all([points("data/archaeology.geojson"), points("data/ramla-aqueduct.geojson")]).then(([finds, aqueduct]) => {
     finds.forEach((f) => {
       const p = f.properties;
-      findDot(latLngOf(f), groupOf(p).color, p.title, `<div class="pl-find">
+      findDot(latLngOf(f), groupOf(p).color, p.title, () => `<div class="pl-find">
         <h4>${esc(p.title)}</h4>
+        ${mediaHtml(p.id)}
         ${p.periods.length ? `<p class="pl-find-periods">${p.periods.map(esc).join(" · ")}</p>` : ""}
         ${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
         <p class="pl-find-meta">שנת חפירה: ${esc(p.year) || "לא צוין"}<br>דוח: ${esc(p.report)}${p.authors ? `<br>מחברים: ${esc(p.authors)}` : ""}${p.types.length ? `<br>סוג: ${p.types.map(esc).join(", ")}` : ""}</p>
@@ -512,7 +530,7 @@
     });
     aqueduct.forEach((f) => {
       const p = f.properties;
-      findDot(latLngOf(f), "#F037B0", p.title, `<div class="pl-find"><h4>${esc(p.title)}</h4><p>${esc(p.place)}</p><p class="pl-find-meta">${esc(p.note)}</p>${link(p.url, "למקור")}</div>`);
+      findDot(latLngOf(f), "#F037B0", p.title, () => `<div class="pl-find"><h4>${esc(p.title)}</h4>${mediaHtml(p.url)}<p>${esc(p.place)}</p><p class="pl-find-meta">${esc(p.note)}</p>${link(p.url, "למקור")}</div>`);
     });
   }).catch(() => {
     $("#show-finds").disabled = true;
@@ -607,7 +625,12 @@
   function popupEl(html, id) {
     const el = document.createElement("div");
     el.innerHTML = html;
-    if (!editor) return el;
+    el.querySelector(".pl-find-pic img")?.addEventListener("error", (e) => { // תמונה שלא נטענה לא משאירה מקום ריק
+      const box = e.target.closest(".leaflet-popup-content");
+      e.target.closest("figure").remove();
+      if (box) { box.style.maxHeight = box.style.height; box.style.height = "auto"; }
+    });
+    if (!editor || !id) return el;
     const row = document.createElement("div");
     row.className = "pl-mark";
     row.innerHTML = '<button type="button"></button>';
@@ -648,6 +671,7 @@
       : "";
     return `<div class="pl-find">
       <h4>${esc(p.title)}</h4>
+      ${mediaHtml(p.id)}
       ${p.report ? `<p>${esc(p.report)}</p>` : ""}
       <p class="pl-find-periods">${cats.map(esc).join(" · ")}</p>
       ${p.periods && p.periods.length ? `<p class="pl-find-periods">${p.periods.map(esc).join(" · ")}</p>` : ""}
@@ -671,7 +695,7 @@
         color: it.p.kind ? "#1D1D1B" : "#fff", weight: deep ? 3 : 2, dashArray: it.p.approx ? "3 3" : null,
         fillColor: TYPE_COLORS[on[0]], fillOpacity: 0.9, bubblingMouseEvents: false,
       }).bindTooltip(esc(it.p.title), { direction: "top", offset: [0, -6] })
-        .bindPopup(() => popupEl(typePopup(it.p), String(it.p.id)), { maxWidth: 300, maxHeight: 280 })
+        .bindPopup(() => popupEl(typePopup(it.p), String(it.p.id)), FIND_POPUP)
         .addTo(typesLayer);
       drawRing(it);
     });
@@ -694,8 +718,10 @@
       box.onchange = () => { box.checked ? typeOn.add(box.value) : typeOn.delete(box.value); renderTypes(); };
     });
     renderMarks();
-    setTypes(typeCats.map((c) => c.key));
+    // ברירת המחדל: רק בורות מים, מאגרים ובריכות, שבהם מתמקד הפרויקט
+    setTypes(["water"]);
     $("#show-types").disabled = false;
+    if (!$("#show-types").checked) $("#show-types").click();
     SharedMarks.load().then(applyMarks).then(() => { if (SharedMarks.editMode) startEditing(); });
   }).catch(() => {
     $("#show-types").disabled = true;
@@ -772,9 +798,24 @@
     $("#types-panel").hidden = !e.target.checked;
   };
 
+  // החץ בשורת השכבה סוגר ופותח את התוכן שלה, בלי לשנות את מה שמוצג במפה
+  document.querySelectorAll(".pl-fold").forEach((b) => {
+    b.onclick = () => {
+      const folder = document.getElementById(b.getAttribute("aria-controls"));
+      folder.hidden = !folder.hidden;
+      b.setAttribute("aria-expanded", String(!folder.hidden));
+    };
+  });
+
   function renderPanel() {
     const host = $("#planner-layers");
     host.innerHTML = "";
+    const rail = document.createElement("details");
+    rail.className = "pl-rail";
+    rail.open = railOpen;
+    rail.ontoggle = () => (railOpen = rail.open);
+    rail.innerHTML = "<summary>רכבות</summary>";
+    host.appendChild(rail);
     SYSTEMS.forEach((sys) => {
       const sl = lines.filter((l) => l.sys === sys).sort((x, y) => x.group.localeCompare(y.group, "he"));
       const box = document.createElement("div");
@@ -840,7 +881,7 @@
         });
       });
       box.appendChild(list);
-      host.appendChild(box);
+      rail.appendChild(box);
     });
   }
 

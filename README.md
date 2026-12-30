@@ -22,7 +22,7 @@
 |---|---|
 | `index.html` | דף הבית |
 | `about.html` | רקע |
-| `participate.html` + `js/planner.js` + `js/measure.js` + `css/planner.css` | כלי תכנון (מפת תוואים ותחנות עם עריכה, שרטוט חופשי בעיפרון, סרגל מדידה בקו ישר ובהליכה, שכבת ממצאים ארכיאולוגיים, שכבות אוכלוסייה מהלמ"ס (`js/census.js`, `tools/fetch_cbs.py`), שכבת שכונות (`js/neighborhoods.js`, `tools/convert_neighborhoods.py`), שכבת מבנים מונומנטליים עם תמונה והסבר (`js/monuments.js`, `tools/convert_monuments.py`, טקסטים ב-`data/planning/ramla-monuments-info.json`, תמונות ב-`images/monuments/`), שכבת מתחמי התחדשות עירונית (`js/renewal.js`, `tools/convert_renewal.py`) וייצוא חלופה ל-QGIS) ושיתוף ציבור (בבנייה) |
+| `participate.html` + `js/planner.js` + `js/measure.js` + `css/planner.css` | כלי תכנון (מפת תוואים ותחנות עם עריכה, שרטוט חופשי בעיפרון, סרגל מדידה בקו ישר ובהליכה, שכבת ממצאים ארכיאולוגיים, שכבות אוכלוסייה מהלמ"ס, שאפשר להציג כמה מהן יחד עם צבע, שקיפות וסדר לכל שכבה (`js/census.js`, `tools/fetch_cbs.py`), שכבת שכונות (`js/neighborhoods.js`, `tools/convert_neighborhoods.py`), שכבת מבנים מונומנטליים עם תמונה והסבר (`js/monuments.js`, `tools/convert_monuments.py`, טקסטים ב-`data/planning/ramla-monuments-info.json`, תמונות ב-`images/monuments/`), שכבת מתחמי התחדשות עירונית (`js/renewal.js`, `tools/convert_renewal.py`) וייצוא חלופה ל-QGIS) ושיתוף ציבור (בבנייה) |
 | `data/planning/*.geojson` | תוואים ותחנות מ-QGIS. נוצרים עם `tools/convert_shp.py` |
 | `css/style.css` | עיצוב משותף |
 | `docs/journal/` | מסמך תיעוד תהליך הבנייה (כללי העדכון ב-`CLAUDE.md`) |
@@ -65,7 +65,7 @@ python3 -m http.server 8000
 | דני מס, המגדל הלבן | `dani-mas.webp` | 7 |
 | ההגנה, צד דרומי (בריכת הקשתות) | `hagana-south.webp` | 6.4 |
 
-**מקור התמונות:** נמסרו על ידי יוצרת הפרויקט, ולדבריה הן ממקור שאינו דורש קרדיט. המקור עצמו לא נרשם.
+**מקור התמונות:** נמסרו על ידי יוצרת הפרויקט. בתחתית החתך מופיע הקרדיט "חזיתות הרחוב: תמונות © Google".
 
 **מה לא מדויק:** קנה המידה של כל חזית נקבע לפי קומות, דלתות והמגדל הלבן (30 מ׳), ולא נמדד. המרווח בין החזיתות (3 מ׳) סכמטי. לדני מס יש רק צד אחד.
 
@@ -73,7 +73,7 @@ python3 -m http.server 8000
 
 **מתחת לקרקע** מוצגים ממצאי המים (בהמשך) ותחנת המטרו המתוכננת. ממצאים ישנים שהיו רק שרטוט (הרצל 79, המנזר, המוזיאון, השוק, המסגד הגדול, הצריח, בתי האבן, אולם התעשייה והממצאים מ-2002 ליד הבריכה) הוסרו. הם נשארו ב-commit `1c96d3b`.
 
-**ממצאי המים (נקודות כחולות):** מתוך 40 נקודות המים בשכבה "ניתוח סוגי ממצאים" שבטאב "השתתפות", מוצגות עשר: אלה שהנקודה או שטח החפירה שלהן עד כ-50 מ׳ מהרחוב, או בתוך המתחם שנראה בחזית. המיקום מחושב מהקואורדינטות ב-`data/archaeology-types.geojson`, לפי נקודות שמזוהות גם בתמונה וגם במפת OpenStreetMap (`ANCHORS` בסקריפט).
+**ממצאי המים (השכבה הכחולה בטאב "השתתפות"):** מתוך 40 נקודות המים בשכבה "ניתוח סוגי ממצאים" שבטאב "השתתפות", מוצגות עשר: אלה שהנקודה או שטח החפירה שלהן עד כ-50 מ׳ מהרחוב, או בתוך המתחם שנראה בחזית. המיקום מחושב מהקואורדינטות ב-`data/archaeology-types.geojson`, לפי נקודות שמזוהות גם בתמונה וגם במפת OpenStreetMap (`ANCHORS` בסקריפט).
 
 | נקודה | חזית | תמונה |
 |---|---|---|
@@ -85,14 +85,15 @@ python3 -m http.server 8000
 | 25732 גולומב, 25064 דוד מרכוס, 1810 שני בורות בהרצל | הרצל, ליד מצודת טיגארט | הבורות והבריכה, איורים 8, 8, 10 ו-11 |
 
 - הרצל, ליד מצודת טיגארט: המיקום נמדד במטרים לאורך הרחוב מצומת ההגנה (גולומב 145, דוד מרכוס 260, הבורות של 1810 ב-281), וכויל לפי פינות השומר, גולומב ודוד מרכוס. לשני הבורות של 1810 יש נקודה אחת במפה, ולכן הם מוצגים זה ליד זה סביבה (277 ו-293).
+- ממצאי המים מוצגים כתמונות בלי נקודות, מסגרות או מתאר. בור קטן שתמונתו מוגדלת מסומן בכיתוב "מוגדל".
 - **יישור התמונות** (`tools/streets/align_underground.py`): במאגרי המסגד הלבן הצילום יושר, וקשת אחת ממנו שוכפלה לרוחב (4 או 6 קשתות). זו הדמיה, ומספר הקשתות האמיתי לא ידוע. בדני מס הקיר הארוך יושר לחזית, והקצה הרחוק שלו הושלם בשיקוף. הבורות הקטנים צולמו מלמעלה, ולכן אי אפשר להפוך אותם לחזית.
-- רוב הנקודות הן מרכז שטח החפירה ולא מקום הבור, ולכן ייתכנו סטיות של עד עשרות מטרים. הבריכה והמאגרים מצוירים ברוחב ובעומק לפי הנתונים, באותו קנה מידה לרוחב ולגובה. ראש כל ממצא מצויר 0.4 מ׳ מתחת לרחוב (הנחה). בור קטן מצויר בגודלו, והתמונה מוגדלת מתחתיו: עומק התמונה אינו עומק הבור. קו מקווקו: מידה לא ידועה (מצוירת כ-2 מ׳) או חלקית.
+- רוב הנקודות הן מרכז שטח החפירה ולא מקום הבור, ולכן ייתכנו סטיות של עד עשרות מטרים. הבריכה והמאגרים מצוירים ברוחב ובעומק לפי הנתונים, באותו קנה מידה לרוחב ולגובה. ראש כל ממצא מצויר 0.4 מ׳ מתחת לרחוב (הנחה). בור קטן מוצג בתמונה מוגדלת מתחת למקומו: גודל התמונה ועומקה אינם של הבור. מידה לא ידועה מחושבת כ-2 מ׳.
 - לפי הכיול, החזיתות של יצחק שדה כנראה ארוכות במציאות יותר מקנה המידה שנקבע להן. המיקום לאורכן מתוקן בהתאם.
 - התמונות `golomb-cistern`, `marcus-pool`, `herzl-cistern-1`, `herzl-cistern-2`, `sadeh-courtyard`, `dani-mas-reservoir` ו-`arches-yard-cistern` ב-`cover/underground/` הן מדוחות "חדשות ארכיאולוגיות" ושייכות לרשות העתיקות. **יש לקבל אישור שימוש לפני פרסום.**
 
 **רכבת המטרו** (`cover/lab.js`) היא שרטוט קווי ורוד, כמו התחנה והבינוי המתוכננים: שלושה קרונות של 18 מ׳ בקנה המידה של החתך. זו המחשה, ודגם הרכבת האמיתי לא ידוע לנו.
 
-**רכבת ישראל** (`cover/israel-railways.webp`) היא צילום של Golf Bravo מוויקישיתוף, ברישיון CC BY-SA 2.0 (`File:Trains of Israel (384862926).jpg`): קטר וקרון קומותיים, שיושרו לחזית ונחתכו מהרקע ב-`tools/streets/align_train.py`. הקרון מופיע פעמיים, והרכבת הפוכה מהצילום כדי שתיסע ימינה. אורכה כ-75 מ׳ בקנה המידה של החתך. לפי הרישיון חובה להשאיר את הקרדיט שבתחתית החתך, והתמונה המעובדת מופצת באותו רישיון.
+**רכבת ישראל** (`cover/israel-railways.webp`) היא צילום של Golf Bravo מוויקישיתוף, ברישיון CC BY-SA 2.0 (`File:Trains of Israel (384862926).jpg`): קטר וקרון קומותיים, שיושרו לחזית ונחתכו מהרקע ב-`tools/streets/align_train.py`. הקרון מופיע ארבע פעמים, והרכבת הפוכה מהצילום כדי שתיסע ימינה. אורכה כ-129 מ׳ בקנה המידה של החתך (רכבת אמיתית ארוכה יותר, 7–8 קרונות ומעלה), והיא נוסעת במהירות של המטרו, כ-63 קמ״ש. לפי הרישיון חובה להשאיר את הקרדיט שבתחתית החתך, והתמונה המעובדת מופצת באותו רישיון.
 
 בנייה: `python3 tools/streets/embed_fronts.py`. הסקריפט מתחיל מהחתך של commit `1c96d3b`. סדר החזיתות, קנה המידה ומיקום הממצאים נמצאים בראש הקובץ. הסעיפים הבאים מתארים גרסאות קודמות של מה שמעל הקרקע, והקבצים שלהן נשארו בריפו.
 
@@ -129,7 +130,7 @@ Build: `python3 tools/section/fillers.py <photo-section>`, `python3 tools/sectio
 
 Credits: the street cut-outs are from the project creator's photos of 27.11.2026 (PXL_20261127_074256225, _075452415, _080121612, _085006423). The photos of the museum, the market, the minaret, the Ottoman house, the Great Mosque, the gate, the Herzl building, St Joseph, the domed building, the stone houses, the arched house, the industrial hall and the railway station are by the project creator, 27.11.2026. Five pictures come from the earlier app collage and have no known source or licence: the White Tower, the Nicodemus church, the clock-tower church, the Karaite centre and the Ottoman station (a historical photograph). The market photo is a view along the hall, not a facade.
 
-On the branch `section-from-street-photos` (27.12.2026): the White Tower is "HaMigdal HaLavan (The White Tower), Ramla IMG 5224.JPG" by Deror_avi, Wikimedia Commons, CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:HaMigdal_HaLavan_(The_White_Tower),_Ramla_IMG_5224.JPG), straightened to a frontal view with the sky and surroundings removed (`tools/streets/white_tower.py`). The straightened picture `cover/facades/white-tower.webp` is shared under CC BY-SA 3.0 as well. The page names the author and the licence when the White Tower is in view. The mural of the pool of arches is no longer used. The pool is redrawn (`tools/streets/pool_drawing.py`) as cut east-west along one of its six aisles: four groin-vaulted bays, each with a small (about 55 cm) opening in the roof, about 23 m long outside (north wall 24 m, south wall 20.5 m, biblewalks), chamber about 8 m high (archnet), floor about 9 m below the street (showcaves). Above it is a garden at street level with nothing built, so nothing of the pool stands above the ground line.
+On the branch `section-from-street-photos` (27.12.2026): the White Tower is "HaMigdal HaLavan (The White Tower), Ramla IMG 5224.JPG" by Deror_avi, Wikimedia Commons, CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:HaMigdal_HaLavan_(The_White_Tower),_Ramla_IMG_5224.JPG), straightened to a frontal view with the sky and surroundings removed (`tools/streets/white_tower.py`). The straightened picture `cover/facades/white-tower.webp` is shared under CC BY-SA 3.0 as well. The page names the author and the licence when the White Tower is in view. The mural of the pool of arches is no longer used. The pool is redrawn (`tools/streets/pool_drawing.py`) as cut east-west along one of its six aisles: four groin-vaulted bays, each with a small (about 55 cm) opening in the roof, about 23 m long outside (north wall 24 m, south wall 20.5 m, biblewalks), chamber about 8 m high (archnet), floor about 9 m below the street (showcaves). Above it is a garden, where the tops of the pool's barrel vaults show as long rounded ridges with openings in them; a white entrance building with the stairs down and a blue gate on the pavement stand beside them. How high they rise above the street was not measured, and the section draws the top of the pool 0.4 m below it.
 
 Underground as photographs (28.12.2026, same branch): the existing underground of Ramla is shown as photographs set into each find's own section footprint, at the same place and depth as the drawing it covers; the metro tunnel and station stay drawn. The Pool of the Arches shows the project creator's photo PXL_20261127_085150527 (27.11.2026), cropped to the pool's outline (about 23 m long, from just under the street to about 9.5 m down). The White Mosque cisterns show "Cisterns of the White Mosque, Ramla IMG 5272.JPG" by Deror_avi, Wikimedia Commons, CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Cisterns_of_the_White_Mosque,_Ramla_IMG_5272.JPG), cropped; the cropped `cover/underground/white-mosque-cisterns.webp` is shared under CC BY-SA 3.0 as well. The photo does not say which of the three cisterns it shows, and their size and depth are not published, so the footprint (about 19.5 m by 6 m, 0.6 to 6.5 m down, in the south of the courtyard) is the earlier schematic one. Both are interior views in perspective, not frontal sections. No photo with an open licence was found for the 2002 water and drainage finds near the pool or for the 2013 and 2015 market excavations (IAA), so those stay drawn and schematic.
 
@@ -160,3 +161,10 @@ Underground as photographs (28.12.2026, same branch): the existing underground o
 **לא מוצגים כי אין להם תמונה ברישיון ידוע:** המגדל הלבן, כנסיית ניקודמוס, הכנסייה עם מגדל השעון, הבית שבין הרצל 79 לרחוב סן ז׳וזף, המרכז הקראי ותחנת הרכבת העות׳מאנית. השרטוטים שלהם נשארו בענף `cut-photo-facades-v2`. לא נעשה שימוש בתמונות Google Street View. הכפתור "לראות ב-Street View" הוא קישור רשמי לאתר של גוגל. נקודות העמידה חושבו מקווי הרחובות של OpenStreetMap ומשכבת המונומנטים (`VIEW` ב-`embed_herzl.py`). קטעים שמיקומם לא מתועד (קיר הכנסייה, שדרות הרצל, הצריח ובתי האבן הישנים) מוצגים בלי כפתור. גם לשוק אין כפתור, כי Street View פותח שם את פנים המסגד הגדול.
 
 הכלים, לפי הסדר: `tools/streets/sweep.py` (רצף מסרטון), `herzl_north.py`, `pieces.py`, `embed_herzl.py`.
+
+## תמונות והסברים בחלונות הממצאים (טאב "השתתפות")
+- `data/finds-media.json` נבנה ב-`python3 tools/fetch_find_media.py` מתוך `tools/finds-media.tsv`: לכל ממצא, קובץ התמונה שנבחר מהדוח שלו והסבר קצר. את הבחירות וההסברים עורכים בטבלה ולא ב-JSON.
+- התמונה נבחרה לפי שם הממצא וסוגו: בור מים מציג את הבור ולא את הכדים שנמצאו בו. כשאין בדוח תמונה כזו, החלון אומר זאת. ההסברים נכתבו לפי טקסט הדוחות.
+- התמונות מדוחות "חדשות ארכיאולוגיות" נטענות ישירות מ-`hadashot.iaa.org.il`, ואין להן עותק בריפו. הן שייכות לרשות העתיקות. **רצוי לקבל אישור שימוש לפני פרסום.**
+- מאגרי המסגד הלבן: `images/finds/white-mosque-cisterns.webp`, הקטנה של "Cisterns of the White Mosque, Ramla IMG 5272.JPG" מאת Deror_avi, ויקישיתוף, CC BY-SA 3.0. לא ידוע איזה משלושת המאגרים צולם, והכיתוב אומר זאת.
+- ארבעת המאגרים האחרים מ-Toueg et al. 2025 ודוח B365 עדיין בלי תמונה.

@@ -6,7 +6,7 @@ const portrait=matchMedia("(max-width:650px)");
 let controls=null,progress=null,bar=null,prev=null,next=null,state=null,stepper=null,dialog=null,pan=null,figure=null,heading=null,zoom=1,lastFocus=null;
 const make=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;};
 const arrow=(dir)=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dir>0?'M5 9l7 7 7-7':'M5 15l7-7 7 7')+'"/></svg>';
-const routePages={"cut.html":{prev:"history.html#last",next:"archaeology.html",name:"חתך"},"archaeology.html":{prev:"cut.html#last",next:"participate.html",name:"ממצאים"},"participate.html":{prev:"archaeology.html#last",next:"identity.html",name:"השתתפות"}};
+const routePages={"cut.html":{prev:"history.html#last",next:"participate.html",name:"חתך"},"archaeology.html":{prev:"cut.html#last",next:"participate.html",name:"ממצאים"},"participate.html":{prev:"cut.html#last",next:"identity.html",name:"השתתפות"}};
 function mount(){
  if(controls)return;
  document.body.classList.toggle("studio-mobile",media.matches);

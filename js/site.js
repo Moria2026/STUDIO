@@ -98,9 +98,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(document.querySelector(".deck[data-slides]"))return;
   const page=location.pathname.split("/").pop();
   const routes={
-    "cut.html":{prev:"history.html#last",next:"archaeology.html",last:"#motion"},
+    "cut.html":{prev:"history.html#last",next:"participate.html",last:"#motion"},
     "archaeology.html":{prev:"cut.html#last",next:"participate.html",last:"#about-data"},
-    "participate.html":{prev:"archaeology.html#last",next:"identity.html",last:"#public-participation"}
+    "participate.html":{prev:"cut.html#last",next:"identity.html",last:"#public-participation"}
   };
   const route=routes[page];if(!route)return;
   if(location.hash==="#last")requestAnimationFrame(()=>{document.querySelector(route.last)?.scrollIntoView({block:"end",behavior:"instant"});});
