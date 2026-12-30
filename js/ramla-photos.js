@@ -1,17 +1,17 @@
 const ramlaPhotos = [
   {
-    "id": "182",
-    "name": "שיכונים במרכז העיר",
+    "id": "562",
+    "name": "כיכר פרו ברמלה",
     "tags": [
-      "מרווחים בין הבתים",
-      "חזיתות השיכונים",
-      "רוחב הכביש",
-      "העצים לאורך הרחוב"
+      "הכיכר הקטנה",
+      "דקלים לאורך הדרך",
+      "המרפסות",
+      "המדרכות"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:%D7%A8%D7%9E%D7%9C%D7%94%D7%A9%D7%99%D7%9B%D7%95%D7%A0%D7%99%D7%9D.jpg",
-    "author": "מיכאלי. (Transferred by Matanya/Original uploaded by מיכאלי)",
-    "license": "CC BY-SA 2.5",
-    "url": "https://creativecommons.org/licenses/by-sa/2.5"
+    "source": "https://commons.wikimedia.org/wiki/File:Ovalo_Per%C3%BA.jpg",
+    "author": "DGtal",
+    "license": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0"
   },
   {
     "id": "498",
@@ -28,18 +28,18 @@ const ramlaPhotos = [
     "url": "https://creativecommons.org/licenses/by/2.5"
   },
   {
-    "id": "244",
-    "name": "רציפים בתחנת הרכבת",
+    "id": "r200",
+    "name": "מעבר במתחם השוק",
     "tags": [
-      "צורת הסככות",
-      "רציפים ומסילות",
-      "הרכבת",
-      "הקשר לערים אחרות"
+      "הגשר בין המבנים",
+      "שורת החנויות",
+      "הסככות",
+      "הולכי הרגל"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Ramla_Railway_Station_2.jpg",
-    "author": "Ori Baratz",
-    "license": "CC BY-SA 4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    "source": "https://commons.wikimedia.org/wiki/File:99282_ramla_-_in_the_market_complex_PikiWiki_Israel.jpg",
+    "author": "ישראל פרקר",
+    "license": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5"
   },
   {
     "id": "102",
@@ -84,102 +84,32 @@ const ramlaPhotos = [
     "url": ""
   },
   {
-    "id": "562",
-    "name": "כיכר פרו ברמלה",
+    "id": "r108",
+    "name": "כיכר ברמלה",
     "tags": [
-      "הכיכר הקטנה",
-      "דקלים לאורך הדרך",
-      "המרפסות",
-      "המדרכות"
+      "הדקל",
+      "פסל האבן",
+      "החנויות סביב הכיכר",
+      "צורת המדרכה"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Ovalo_Per%C3%BA.jpg",
-    "author": "DGtal",
-    "license": "CC BY 3.0",
-    "url": "https://creativecommons.org/licenses/by/3.0"
-  },
-  {
-    "id": "252",
-    "name": "קניון עזריאלי רמלה",
-    "tags": [
-      "חלונות הראווה",
-      "גלריית החנויות",
-      "המעקות",
-      "האור מהגג"
-    ],
-    "source": "https://commons.wikimedia.org/wiki/File:Azrieli_mall,_Ramla_(1).jpg",
-    "author": "Avi1111 dr. avishai teicher",
-    "license": "CC BY-SA 4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0"
-  },
-  {
-    "id": "66",
-    "name": "נווה הדרים בבנייה, 1993",
-    "tags": [
-      "הבתים הנמוכים",
-      "שורות הבניינים",
-      "אתר הבנייה",
-      "השטח הפתוח"
-    ],
-    "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_10947_Neve_Hadarim_-_Ramle.jpg",
-    "author": "נתנאל מורד",
+    "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_81893_a_statue_in_a_square_in_ramla.jpg",
+    "author": "ישראל פרקר Israel Preker",
     "license": "CC BY 2.5",
     "url": "https://creativecommons.org/licenses/by/2.5"
   },
   {
-    "id": "168",
-    "name": "בית ברחוב יצחק שדה",
+    "id": "r205",
+    "name": "רחוב השוק המקורה",
     "tags": [
-      "המרפסת הפינתית",
-      "חומת החצר",
-      "גובה הבית",
-      "הטיח"
+      "מבנה הגג",
+      "צפיפות הדוכנים",
+      "המעבר המרכזי",
+      "התנועה בשוק"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:%D7%91%D7%99%D7%AA_%D7%91%D7%A8%D7%97%D7%95%D7%91_%D7%99%D7%A6%D7%97%D7%A7_%D7%A9%D7%93%D7%94_(%D7%9C%D7%99%D7%93_%D7%AA%D7%97%D7%A0%D7%AA_%D7%94%D7%A8%D7%9B%D7%91%D7%AA)_%D7%91%D7%A8%D7%9E%D7%9C%D7%94.JPG",
-    "author": "Hemdat wolf",
-    "license": "CC BY-SA 3.0",
-    "url": "https://creativecommons.org/licenses/by-sa/3.0"
-  },
-  {
-    "id": "232",
-    "name": "רמלה והמגדל הלבן בשנת 1932",
-    "tags": [
-      "קו הרקיע",
-      "צפיפות הגגות",
-      "המגדל הלבן",
-      "הנוף הפתוח"
-    ],
-    "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_87479_ramla_the_white_tower_1932.jpg",
-    "author": "צלם לא ידוע · PikiWiki",
-    "license": "Public domain",
-    "url": ""
-  },
-  {
-    "id": "36",
-    "name": "רחוב ליד השוק",
-    "tags": [
-      "הדוכנים ברחוב",
-      "הסככות",
-      "המגדל ברקע",
-      "קנה המידה של הרחוב"
-    ],
-    "source": "https://commons.wikimedia.org/wiki/File:148045_ramla_-_market_PikiWiki_Israel.jpg",
-    "author": "ישראל פרקר",
+    "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_17373_Ramle_market.JPG",
+    "author": "יובל מנדלסון",
     "license": "CC BY 2.5",
     "url": "https://creativecommons.org/licenses/by/2.5"
-  },
-  {
-    "id": "219",
-    "name": "פסל אחוות אחים ליד הקניון",
-    "tags": [
-      "הפסל",
-      "חזית הקניון",
-      "הרחבה המרוצפת",
-      "השילוט"
-    ],
-    "source": "https://commons.wikimedia.org/wiki/File:%D7%90%D7%97%D7%95%D7%95%D7%AA_%D7%90%D7%97%D7%99%D7%9D.jpg",
-    "author": "יפתח לוי 1",
-    "license": "CC BY-SA 4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   {
     "id": "161",
@@ -196,45 +126,215 @@ const ramlaPhotos = [
     "url": "https://creativecommons.org/licenses/by-sa/3.0"
   },
   {
-    "id": "40",
-    "name": "שדרות הרצל ברמלה",
+    "id": "168",
+    "name": "בית ברחוב יצחק שדה",
     "tags": [
-      "המבנה הוותיק",
-      "חזיתות המסחר",
-      "הרמזור והצומת",
-      "עמודי התאורה"
+      "המרפסת הפינתית",
+      "חומת החצר",
+      "גובה הבית",
+      "הטיח"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:99250_ramla_-_18_sderot_herzl_PikiWiki_Israel.jpg",
-    "author": "ישראל פרקר",
+    "source": "https://commons.wikimedia.org/wiki/File:%D7%91%D7%99%D7%AA_%D7%91%D7%A8%D7%97%D7%95%D7%91_%D7%99%D7%A6%D7%97%D7%A7_%D7%A9%D7%93%D7%94_(%D7%9C%D7%99%D7%93_%D7%AA%D7%97%D7%A0%D7%AA_%D7%94%D7%A8%D7%9B%D7%91%D7%AA)_%D7%91%D7%A8%D7%9E%D7%9C%D7%94.JPG",
+    "author": "Hemdat wolf",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "id": "r225",
+    "name": "חנויות לאורך השוק",
+    "tags": [
+      "השילוט",
+      "הכיסאות בחוץ",
+      "הסוככים",
+      "המרחק מהכביש"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_44951_Ramla_Market.JPG",
+    "author": "Dr. Avishai Teicher",
     "license": "CC BY 2.5",
     "url": "https://creativecommons.org/licenses/by/2.5"
   },
   {
-    "id": "495",
-    "name": "שוק הגמלים ברמלה בשנת 1925",
+    "id": "r181",
+    "name": "רחוב בעיר העתיקה",
     "tags": [
-      "הגמלים",
-      "המסחר בשטח פתוח",
-      "המפגש בין אנשים",
-      "סיפור השוק"
+      "חומות האבן",
+      "רוחב הרחוב",
+      "הגדר",
+      "קו הגגות"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:%D7%A9%D7%95%D7%A7_%D7%92%D7%9E%D7%9C%D7%99%D7%9D_%D7%91%D7%A8%D7%9E%D7%9C%D7%94_1925_-_i%D7%93%D7%A8_%D7%90%D7%9C%D7%A7%D7%9Fi_btm1817.jpeg",
-    "author": "ד״ר אלקן · ביתמונה",
-    "license": "Public domain",
-    "url": ""
+    "source": "https://commons.wikimedia.org/wiki/File:%D7%A8%D7%97%D7%95%D7%91_%D7%91%D7%A2%D7%99%D7%A8_%D7%94%D7%A2%D7%AA%D7%99%D7%A7%D7%94_%D7%91%D7%A8%D7%9E%D7%9C%D7%94.JPG",
+    "author": "Hemdat wolf",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  }
+];
+const comparisonPhotos = [
+  {
+    "id": "w355",
+    "name": "רחוב באמסטרדם",
+    "tags": [
+      "חזיתות הלבנים",
+      "האופניים",
+      "הפינה במפגש הרחובות",
+      "העצים"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Amsterdam_(16202422813).jpg",
+    "author": "Guilhem Vellut from Annecy, France",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
   },
   {
-    "id": "170",
-    "name": "מבנה בעיר העתיקה",
+    "id": "w30",
+    "name": "כיכר גרנרי, לונדון",
     "tags": [
-      "אבן חשופה",
-      "חלונות המבנה",
-      "החניה",
-      "הרחוב הצר"
+      "דוכני האוכל הניידים",
+      "רחבת הולכי הרגל",
+      "החזית שמאחור",
+      "הצבעוניות"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:%D7%94%D7%A2%D7%99%D7%A8_%D7%94%D7%A2%D7%AA%D7%99%D7%A7%D7%94_%D7%A8%D7%9E%D7%9C%D7%94.jpg",
-    "author": "יהלי סער לאלו",
-    "license": "CC BY 4.0",
-    "url": "https://creativecommons.org/licenses/by/4.0"
+    "source": "https://commons.wikimedia.org/wiki/File:Food_Vans_in_Granary_Square_-_geograph.org.uk_-_5950709.jpg",
+    "author": "Des Blenkinsopp",
+    "license": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "id": "w103",
+    "name": "כיכר פוטסדאם, ברלין",
+    "tags": [
+      "קטע החומה",
+      "החזית המרושתת",
+      "רוחב הכיכר",
+      "האנשים בכיכר"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Berlin_Mitte-Tiergarten.jpg",
+    "author": "Jo Vert",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "id": "w126",
+    "name": "תעלה באורסטד, קופנהגן",
+    "tags": [
+      "המים בין הבתים",
+      "הצמחייה לצד המים",
+      "צורת החלונות",
+      "המרחק בין הבניינים"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Kanal_%C3%98restad_Vestamager.JPG",
+    "author": "Orf3us",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "id": "w135",
+    "name": "בית הספר והספרייה באורסטד, קופנהגן",
+    "tags": [
+      "האופניים",
+      "קנה המידה של הכניסה",
+      "החזית הכהה",
+      "שימושי הציבור"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Orestad_skole_20150914_0113_(21396308796).jpg",
+    "author": "Johan Wessman / News Oresund",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "id": "w722",
+    "name": "קול דרופס יארד, לונדון",
+    "tags": [
+      "הקשתות",
+      "צורת הגג",
+      "ריצוף הרחבה",
+      "חיבור בין בנייה ישנה לחדשה"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Coal_Drops_Yard_0508c.jpg",
+    "author": "ClemRutter",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "w92",
+    "name": "פארק סופרקילן, קופנהגן",
+    "tags": [
+      "הפסל הצבעוני",
+      "שביל האופניים",
+      "הדשא",
+      "המפגש בין השביל לבתים"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:K%C3%B8benhavn_-_Superkilen_(30697532790).jpg",
+    "author": "Fred Romero from Paris, France",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "id": "w134",
+    "name": "שוק הפשפשים באורסטד, קופנהגן",
+    "tags": [
+      "הסחורה",
+      "הדוכנים מתחת למבנה",
+      "העמודים",
+      "המפגש בין הקונים"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Orestad_marked_20130831_001_(9637172307).jpg",
+    "author": "Johan Wessman / News Oresund",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "id": "w488",
+    "name": "טיילת מרינה ביי, סינגפור",
+    "tags": [
+      "מגדלי הזכוכית",
+      "המעקה",
+      "קו המים",
+      "צפיפות המגדלים"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Waterfront_Promenade.jpg",
+    "author": "Slabain258",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "w404",
+    "name": "שביל לצד התעלה בדרום אמסטרדם",
+    "tags": [
+      "העצים לאורך הדרך",
+      "רוחב השביל",
+      "התעלה",
+      "הבתים מעבר למים"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Canal_@_Amsterdam_Zuid_(16614793617).jpg",
+    "author": "Guilhem Vellut from Annecy, France",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "id": "w731",
+    "name": "מדרגות בקול דרופס יארד, לונדון",
+    "tags": [
+      "רוחב המדרגות",
+      "המעקות",
+      "הבדלי הגובה",
+      "המבנים בקצה המדרגות"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Coal_Drops_Yard_0517.jpg",
+    "author": "ClemRutter",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "w137",
+    "name": "מתחת לגשרים בקופנהגן",
+    "tags": [
+      "התאורה הלילית",
+      "עמודי הבטון",
+      "המעבר מתחת לגשרים",
+      "תחושת הגובה"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Viadutos_em_Copenhague.jpg",
+    "author": "Sandro Katalina",
+    "license": "CC0",
+    "url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
   }
 ];
