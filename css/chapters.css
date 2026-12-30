@@ -1,0 +1,21 @@
+body .site-header .container:has(.chapter-picker){display:flex!important;direction:rtl!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important}
+.site-header .chapter-picker{order:-5;position:relative;flex:none}
+body .site-header .container .metro-breadcrumb{margin:0!important;min-width:0;position:relative;max-width:100%;flex:0 1 auto!important}
+body .site-header .container :is(.metro-breadcrumb-parent,.metro-breadcrumb-separator,.nav-toggle){display:none!important}
+body .site-header .container :is(.chapter-toggle,.metro-breadcrumb-toggle){
+ display:flex!important;align-items:center;justify-content:space-between;gap:12px;max-width:100%;height:38px!important;padding:0 12px!important;cursor:pointer;border:1px solid #dedddb!important;border-radius:3px;background:white!important;color:#222!important;font-weight:500; font-family:inherit;font-size:16px!important;white-space:nowrap}
+.site-header .container :is(.chapter-toggle,.metro-breadcrumb-toggle):is(:hover,[aria-expanded=true]){border-color:#444!important}
+.site-header .container button svg{flex:none}
+body .site-header .container .metro-breadcrumb-current{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:inherit!important;color:inherit!important}
+body .site-header .chapter-picker #site-nav:not(.open){display:none!important}
+body .site-header .chapter-picker #site-nav.open,body .site-header .container .metro-section-nav:not([hidden]){
+ display:block!important;position:absolute!important;inset:calc(100% + 6px) 0 auto auto!important;width:min(290px,90vw)!important;max-height:68dvh!important;overflow:auto!important;background:white!important;box-shadow:0 10px 28px #0001;border:1px solid #ddd;padding:7px!important;z-index:200;transform:none!important}
+body .chapter-picker #site-nav ul{display:block!important;padding:0;margin:0;list-style:none}
+body .chapter-picker #site-nav ul li a{display:block!important;text-align:right!important;padding:9px 12px!important;color:#222!important;font-size:16px!important;background:none!important;white-space:nowrap;text-decoration:none}
+body .chapter-picker #site-nav ul li a::after{display:none!important}
+body .chapter-picker #site-nav ul li a:is(:hover,[aria-current]){font-weight:bold!important;background:#f4f4f4!important}
+@media(max-width:700px){
+body .site-header .container :is(.chapter-toggle,.metro-breadcrumb-toggle){font-size:14px!important;padding:0 6px!important;gap:5px}
+body .site-header .container .metro-breadcrumb{position:static!important;overflow:visible!important}
+body .site-header .container .metro-section-nav:not([hidden]){right:4vw!important}
+}

@@ -6,7 +6,7 @@ const portrait=matchMedia("(max-width:650px)");
 let controls=null,progress=null,bar=null,prev=null,next=null,state=null,stepper=null,dialog=null,pan=null,figure=null,heading=null,zoom=1,lastFocus=null;
 const make=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;};
 const arrow=(dir)=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dir>0?'M5 9l7 7 7-7':'M5 15l7-7 7 7')+'"/></svg>';
-const routePages={"cut.html":{prev:"history.html#last",next:"archaeology.html",name:"חתך"},"archaeology.html":{prev:"cut.html#last",next:"participate.html",name:"ממצאים"},"participate.html":{prev:"archaeology.html#last",next:null,name:"השתתפות"}};
+const routePages={"cut.html":{prev:"history.html#last",next:"archaeology.html",name:"חתך"},"archaeology.html":{prev:"cut.html#last",next:"participate.html",name:"ממצאים"},"participate.html":{prev:"archaeology.html#last",next:"identity.html",name:"השתתפות"}};
 function mount(){
  if(controls)return;
  document.body.classList.toggle("studio-mobile",media.matches);
@@ -16,7 +16,7 @@ function mount(){
  const center=make("div","studio-mobile-progress");progress=make("span","", "");bar=make("i");const track=make("span","studio-mobile-progress-bar");track.append(bar);center.append(progress,track);
  controls.append(prev,center,next);document.body.append(controls);
  prev.addEventListener("click",()=>navigate(-1));next.addEventListener("click",()=>navigate(1));
- const toggle=document.querySelector(".nav-toggle");if(toggle){toggle.setAttribute("aria-label","תפריט ראשי");}
+ const toggle=document.querySelector(".nav-toggle,.chapter-toggle");if(toggle){toggle.setAttribute("aria-label","תפריט ראשי");}
  const nav=document.querySelector(".site-nav"),breadcrumb=document.querySelector(".metro-breadcrumb-toggle");
  toggle?.addEventListener("click",()=>{if(toggle.getAttribute("aria-expanded")==="true"&&breadcrumb?.getAttribute("aria-expanded")==="true")breadcrumb.click();});
  document.addEventListener("click",e=>{if(!media.matches||!nav?.classList.contains("open"))return;if(!nav.contains(e.target)&&!toggle?.contains(e.target)){nav.classList.remove("open");toggle?.setAttribute("aria-expanded","false");}});

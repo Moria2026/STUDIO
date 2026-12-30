@@ -1,14 +1,27 @@
-// תפריט נפתח בטלפון
-document.addEventListener("DOMContentLoaded", () => {
-  const toggle = document.querySelector(".nav-toggle");
-  const nav = document.querySelector(".site-nav");
-  if (!toggle || !nav) return;
-  toggle.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", open);
-  });
+document.addEventListener("DOMContentLoaded",()=>{
+ const nav=document.querySelector(".site-nav"),toggle=document.querySelector(".nav-toggle");
+ if(!nav||!toggle)return;
+ const picker=document.createElement("div");
+ picker.className="chapter-picker";
+ toggle.replaceWith(picker);
+ toggle.className="chapter-toggle";
+ toggle.textContent=nav.querySelector('[aria-current="page"]')?.textContent.trim()|| (location.pathname.endsWith("about.html")?"אודות":"שער");
+ toggle.insertAdjacentHTML("beforeend",'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4 L6 8 L10 4" fill="none" stroke="currentColor"/></svg>');
+ picker.append(toggle,nav);
+ const entry=nav.querySelector(".site-entry-link");
+ if(entry)entry.textContent="שער";
+ function set(open){
+   nav.classList.toggle("open",open);
+   toggle.setAttribute("aria-expanded",open);
+ }
+ toggle.onclick=()=>set(!nav.classList.contains("open"));
+ document.addEventListener("click",e=>{if(!toggle.contains(e.target))set(false)},true);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){set(false);toggle.focus()}});
+ if(/(about|history-legacy|index)\.html$/.test(location.pathname)){
+  const headings=[...document.querySelectorAll("main h2,main h1")];
+  window.createStudioBreadcrumb(toggle.textContent,headings.map((h,index)=>({title:h.textContent,index})),i=>headings[i].scrollIntoView());
+ }
 });
-
 /* Shared contextual navigation for the rest of the site. */
 window.createStudioBreadcrumb=function(parent,items,onPick) {
   const header=document.querySelector(".site-header .container");
@@ -79,100 +92,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     nav?.update(at?.index??0);
   },{passive:true});
 });
-function rememberChapter(href) {
-  try {
-    const to = new URL(href, location.href).pathname;
-    sessionStorage.setItem("studio-nav-route", JSON.stringify({from:location.pathname,to,time:Date.now()}));
-  } catch (_) {}
-}
-window.navigateStudioChapter = href => {
-  rememberChapter(href);
-  location.href = href;
-};
-/* Carry the previous route position across normal chapter-link navigation. */
-document.addEventListener("DOMContentLoaded", () => {
-  const nav = document.querySelector(".site-header .site-nav");
-  if (!nav) return;
-  const links = [...nav.querySelectorAll("a:not(.site-entry-link)")];
-  const active = links.find(link => link.getAttribute("aria-current") === "page");
-  if (!active) return;
-  const ns = "http://www.w3.org/2000/svg";
-  const route = document.createElementNS(ns, "svg");
-  route.setAttribute("viewBox", "0 0 120 42");
-  route.setAttribute("preserveAspectRatio", "none");
-  route.setAttribute("aria-hidden", "true");
-  route.classList.add("nav-route-indicator");
-  const path = document.createElementNS(ns, "path");
-  path.setAttribute("d", "M48 4H15Q11 4 8 7L5 10Q3 12 3 15V28Q3 30 6 33L10 37Q11 38 15 38H105Q109 38 111 36L115 32Q117 30 117 28V14Q117 11 114 8L111 5Q109 4 106 4H73");
-  path.setAttribute("fill", "none");
-  path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", "1.25");
-  path.setAttribute("stroke-linecap", "round");
-  path.setAttribute("stroke-linejoin", "round");
-  path.setAttribute("vector-effect", "non-scaling-stroke");
-  route.append(path);
-  nav.classList.add("route-nav");
-  nav.append(route);
-
-  const chapter = link => new URL(link.href, location.href).pathname;
-  const key = "studio-nav-route";
-  const desktop = matchMedia("(min-width:821px)");
-  const reduced = matchMedia("(prefers-reduced-motion:reduce)");
-  function place(link) {
-    const frame = nav.getBoundingClientRect(), rect = link.getBoundingClientRect();
-    if (!desktop.matches || !rect.width || !rect.height) {
-      route.classList.remove("is-visible");
-      return;
-    }
-    route.style.transform = "translate(" + (rect.left-frame.left) + "px," + (rect.top-frame.top) + "px)";
-    route.style.width = rect.width + "px";
-    route.style.height = rect.height + "px";
-    route.classList.add("is-visible");
-  }
-  let previous = null;
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(key) || "null");
-    sessionStorage.removeItem(key);
-    if (saved && Date.now()-saved.time < 8000 && saved.to === chapter(active)) {
-      previous = links.find(link => chapter(link) === saved.from);
-    }
-  } catch (_) {}
-  let moving = false, chosen = active;
-  function start() {
-    if (moving) return;
-    if (previous && previous !== active && !reduced.matches && desktop.matches) {
-      place(previous);
-      previous = null;
-      moving = true;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        route.classList.add("is-moving");
-        place(chosen);
-        setTimeout(() => { moving=false; place(chosen); }, 480);
-      }));
-    } else { previous=null; place(chosen); requestAnimationFrame(() => route.classList.add("is-moving")); }
-  }
-  // Prevent a fallback-font layout from making the route jump between labels.
-  if (document.fonts?.ready) document.fonts.ready.then(start); else start();
-  const update = () => { if (!moving && !previous) place(chosen); };
-  window.addEventListener("resize", update);
-  window.addEventListener("pageshow", event => {
-    if (event.persisted) { chosen=active; update(); }
-  });
-  if ("ResizeObserver" in window) {
-    const observer = new ResizeObserver(update);
-    observer.observe(nav);
-    links.forEach(link => observer.observe(link));
-  }
-
-  links.forEach(link => link.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (link.target && link.target !== "_self")) return;
-    if (chapter(link) === chapter(active)) return;
-    rememberChapter(link.href);
-    chosen=link;
-    route.classList.add("is-moving");
-    place(chosen);
-  }));
-});
+window.navigateStudioChapter = href => { location.href = href; };
 /* Cross-chapter keyboard navigation for the live, non-deck chapters. */
 document.addEventListener("DOMContentLoaded",()=>{
   if(document.querySelector(".deck[data-slides]"))return;
@@ -180,7 +100,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const routes={
     "cut.html":{prev:"history.html#last",next:"archaeology.html",last:"#motion"},
     "archaeology.html":{prev:"cut.html#last",next:"participate.html",last:"#about-data"},
-    "participate.html":{prev:"archaeology.html#last",last:"#public-participation"}
+    "participate.html":{prev:"archaeology.html#last",next:"identity.html",last:"#public-participation"}
   };
   const route=routes[page];if(!route)return;
   if(location.hash==="#last")requestAnimationFrame(()=>{document.querySelector(route.last)?.scrollIntoView({block:"end",behavior:"instant"});});
