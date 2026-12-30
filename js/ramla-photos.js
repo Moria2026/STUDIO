@@ -166,92 +166,109 @@ const ramlaPhotos = [
     "author": "Hemdat wolf",
     "license": "CC BY-SA 3.0",
     "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "id": "r269",
+    "name": "רחבת היכל התרבות ברמלה",
+    "tags": [
+      "המגדל הלבן ברקע",
+      "הכניסה להיכל",
+      "הרחבה",
+      "מקומות הישיבה"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:HatarbutRamla.jpg",
+    "author": "Nadavh2",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "id": "r312",
+    "name": "השביל לספרייה העירונית ברמלה",
+    "tags": [
+      "העצים",
+      "שדרת התמונות",
+      "רוחב השביל",
+      "הספרייה"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_81601_ramla_municipal_library.jpg",
+    "author": "ישראל פרקר Israel Preker",
+    "license": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5"
+  },
+  {
+    "id": "r230",
+    "name": "קונים במעבר השוק ברמלה",
+    "tags": [
+      "האנשים במעבר",
+      "הגג השקוף",
+      "השילוט מעל הדוכנים",
+      "מעבר בין חנויות"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_44956_Ramla_Market.JPG",
+    "author": "Dr. Avishai Teicher",
+    "license": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5"
+  },
+  {
+    "id": "r207",
+    "name": "הכניסה לספרייה העירונית ברמלה",
+    "tags": [
+      "הפסל ברחבה",
+      "ריצוף האבן",
+      "חזית הספרייה",
+      "צל העצים"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_81602_ramla_municipal_library.jpg",
+    "author": "ישראל פרקר Israel Preker",
+    "license": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5"
   }
 ];
 const comparisonPhotos = [
   {
-    "id": "w355",
-    "name": "רחוב באמסטרדם",
+    "id": "w1032",
+    "name": "נמל תל אביב",
     "tags": [
-      "חזיתות הלבנים",
-      "האופניים",
-      "הפינה במפגש הרחובות",
-      "העצים"
+      "צבעי החזיתות",
+      "הרחבה להולכי הרגל",
+      "הפתחים העגולים",
+      "מקומות הישיבה"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Amsterdam_(16202422813).jpg",
-    "author": "Guilhem Vellut from Annecy, France",
-    "license": "CC BY 2.0",
-    "url": "https://creativecommons.org/licenses/by/2.0"
+    "source": "https://commons.wikimedia.org/wiki/File:98183_port_of_tel_aviv_PikiWiki_Israel.jpg",
+    "author": "ליזי שאנן",
+    "license": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5",
+    "project": "https://mkarchitects.com/tel-aviv-port/"
   },
   {
-    "id": "w30",
-    "name": "כיכר גרנרי, לונדון",
+    "id": "w33",
+    "name": "מחסני התבואה בקינגס קרוס בלונדון",
     "tags": [
-      "דוכני האוכל הניידים",
-      "רחבת הולכי הרגל",
-      "החזית שמאחור",
-      "הצבעוניות"
+      "המעבר בין המבנים",
+      "קירות הלבנים",
+      "שורת העצים",
+      "תנועת הולכי הרגל"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Food_Vans_in_Granary_Square_-_geograph.org.uk_-_5950709.jpg",
-    "author": "Des Blenkinsopp",
-    "license": "CC BY-SA 2.0",
-    "url": "https://creativecommons.org/licenses/by-sa/2.0"
-  },
-  {
-    "id": "w103",
-    "name": "כיכר פוטסדאם, ברלין",
-    "tags": [
-      "קטע החומה",
-      "החזית המרושתת",
-      "רוחב הכיכר",
-      "האנשים בכיכר"
-    ],
-    "source": "https://commons.wikimedia.org/wiki/File:Berlin_Mitte-Tiergarten.jpg",
-    "author": "Jo Vert",
+    "source": "https://commons.wikimedia.org/wiki/File:Granary_buildings_0622.JPG",
+    "author": "Photograph by Clem Rutter, Rochester, Kent. (www.clemrutter.net).",
     "license": "CC BY-SA 3.0",
-    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "project": "https://www.kingscross.co.uk/about-the-development"
   },
   {
-    "id": "w126",
-    "name": "תעלה באורסטד, קופנהגן",
+    "id": "w976",
+    "name": "מגורים בכפר האולימפי בוונקובר",
     "tags": [
-      "המים בין הבתים",
-      "הצמחייה לצד המים",
-      "צורת החלונות",
-      "המרחק בין הבניינים"
+      "החזיתות המעוגלות",
+      "מעקות הזכוכית",
+      "קצב המרפסות",
+      "גובה הבנייה"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Kanal_%C3%98restad_Vestamager.JPG",
-    "author": "Orf3us",
+    "source": "https://commons.wikimedia.org/wiki/File:Olympic_Village_4.JPG",
+    "author": "Kamiri78",
     "license": "CC BY-SA 3.0",
-    "url": "https://creativecommons.org/licenses/by-sa/3.0"
-  },
-  {
-    "id": "w135",
-    "name": "בית הספר והספרייה באורסטד, קופנהגן",
-    "tags": [
-      "האופניים",
-      "קנה המידה של הכניסה",
-      "החזית הכהה",
-      "שימושי הציבור"
-    ],
-    "source": "https://commons.wikimedia.org/wiki/File:Orestad_skole_20150914_0113_(21396308796).jpg",
-    "author": "Johan Wessman / News Oresund",
-    "license": "CC BY 2.0",
-    "url": "https://creativecommons.org/licenses/by/2.0"
-  },
-  {
-    "id": "w722",
-    "name": "קול דרופס יארד, לונדון",
-    "tags": [
-      "הקשתות",
-      "צורת הגג",
-      "ריצוף הרחבה",
-      "חיבור בין בנייה ישנה לחדשה"
-    ],
-    "source": "https://commons.wikimedia.org/wiki/File:Coal_Drops_Yard_0508c.jpg",
-    "author": "ClemRutter",
-    "license": "CC BY-SA 4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "project": "https://vancouver.ca/home-property-development/olympic-village.aspx"
   },
   {
     "id": "w92",
@@ -265,76 +282,187 @@ const comparisonPhotos = [
     "source": "https://commons.wikimedia.org/wiki/File:K%C3%B8benhavn_-_Superkilen_(30697532790).jpg",
     "author": "Fred Romero from Paris, France",
     "license": "CC BY 2.0",
-    "url": "https://creativecommons.org/licenses/by/2.0"
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "project": "https://big.dk/projects/superkilen-1621"
   },
   {
-    "id": "w134",
-    "name": "שוק הפשפשים באורסטד, קופנהגן",
+    "id": "w765",
+    "name": "רובע המזקקה בטורונטו",
     "tags": [
-      "הסחורה",
-      "הדוכנים מתחת למבנה",
-      "העמודים",
-      "המפגש בין הקונים"
+      "לבנים אדומות",
+      "הכניסה לחנות",
+      "עציצים ברחוב",
+      "הריצוף"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Orestad_marked_20130831_001_(9637172307).jpg",
-    "author": "Johan Wessman / News Oresund",
+    "source": "https://commons.wikimedia.org/wiki/File:Along_the_Streets_of_the_Past_(9160058851).jpg",
+    "author": "Richie Diesterheft from Santa Barbara, CA, USA",
     "license": "CC BY 2.0",
-    "url": "https://creativecommons.org/licenses/by/2.0"
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "project": "https://www.thedistillerydistrict.com/faq/"
   },
   {
-    "id": "w488",
-    "name": "טיילת מרינה ביי, סינגפור",
+    "id": "w103",
+    "name": "כיכר פוטסדאם, ברלין",
     "tags": [
-      "מגדלי הזכוכית",
-      "המעקה",
-      "קו המים",
-      "צפיפות המגדלים"
+      "קטע החומה",
+      "החזית המרושתת",
+      "רוחב הכיכר",
+      "האנשים בכיכר"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Waterfront_Promenade.jpg",
-    "author": "Slabain258",
-    "license": "CC BY-SA 4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    "source": "https://commons.wikimedia.org/wiki/File:Berlin_Mitte-Tiergarten.jpg",
+    "author": "Jo Vert",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "project": "https://www.berlin.de/en/attractions-and-sights/3560662-3104052-potsdamer-platz.en.html"
   },
   {
-    "id": "w404",
-    "name": "שביל לצד התעלה בדרום אמסטרדם",
+    "id": "w957",
+    "name": "חצר ברחוב אתלטס ויי בוונקובר",
     "tags": [
-      "העצים לאורך הדרך",
-      "רוחב השביל",
-      "התעלה",
-      "הבתים מעבר למים"
+      "בריכת המים",
+      "חזיתות הזכוכית",
+      "המרחק בין המבנים",
+      "העצים בחצר"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Canal_@_Amsterdam_Zuid_(16614793617).jpg",
-    "author": "Guilhem Vellut from Annecy, France",
-    "license": "CC BY 2.0",
-    "url": "https://creativecommons.org/licenses/by/2.0"
+    "source": "https://commons.wikimedia.org/wiki/File:181_Athletes_Way_landscape_area_2024.jpg",
+    "author": "Canmenwalker",
+    "license": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0",
+    "project": "https://vancouver.ca/home-property-development/olympic-village.aspx"
   },
   {
-    "id": "w731",
-    "name": "מדרגות בקול דרופס יארד, לונדון",
+    "id": "w30",
+    "name": "כיכר גרנרי, לונדון",
     "tags": [
-      "רוחב המדרגות",
-      "המעקות",
-      "הבדלי הגובה",
-      "המבנים בקצה המדרגות"
+      "דוכני האוכל הניידים",
+      "רחבת הולכי הרגל",
+      "החזית שמאחור",
+      "הצבעוניות"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Coal_Drops_Yard_0517.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Food_Vans_in_Granary_Square_-_geograph.org.uk_-_5950709.jpg",
+    "author": "Des Blenkinsopp",
+    "license": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "project": "https://www.kingscross.co.uk/about-the-development"
+  },
+  {
+    "id": "w875",
+    "name": "אזור אבנדואיבארה בבילבאו",
+    "tags": [
+      "המגדלים",
+      "הגשר",
+      "הטיילת",
+      "הדשא לאורך הנהר"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Abandoibarra,_Isozaki_Atea_y_Zubiarte.jpg",
+    "author": "Zarateman",
+    "license": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "project": "https://www.bilbaoria2000.org/en/actions/other-actions/urban-art/abandoibarra-paseo-de-la-memoria/"
+  },
+  {
+    "id": "w725",
+    "name": "מסחר בקול דרופס יארד בלונדון",
+    "tags": [
+      "השימוש בקשתות",
+      "דלפקי המסחר",
+      "הקירוי",
+      "אופי חומרי הבנייה"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Coal_Drops_Yard_0511.jpg",
     "author": "ClemRutter",
     "license": "CC BY-SA 4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "project": "https://www.kingscross.co.uk/about-the-development"
   },
   {
-    "id": "w137",
-    "name": "מתחת לגשרים בקופנהגן",
+    "id": "w984",
+    "name": "טיילת הכפר האולימפי בוונקובר",
     "tags": [
-      "התאורה הלילית",
-      "עמודי הבטון",
-      "המעבר מתחת לגשרים",
-      "תחושת הגובה"
+      "שדרת העצים",
+      "ההליכה לצד המים",
+      "המשפחות בדרך",
+      "רוחב הטיילת"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:Viadutos_em_Copenhague.jpg",
-    "author": "Sandro Katalina",
-    "license": "CC0",
-    "url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    "source": "https://commons.wikimedia.org/wiki/File:Olympic_Village_Seawall_during_coronavirus_pandemic_(49762528707).jpg",
+    "author": "GoToVan from Vancouver, Canada",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "project": "https://vancouver.ca/home-property-development/olympic-village.aspx"
+  },
+  {
+    "id": "w95",
+    "name": "תחנת אוטובוס בפארק סופרקילן בקופנהגן",
+    "tags": [
+      "צורת התחנה",
+      "קירות הבטון הלבנים",
+      "הבתים מאחור",
+      "המדרכה"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Superkilen_-_Busstoppested_fra_Kazakhstan_01.jpg",
+    "author": "Leif Jørgensen",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "project": "https://big.dk/projects/superkilen-1621"
+  },
+  {
+    "id": "w772",
+    "name": "בית הדוודים ברובע המזקקה בטורונטו",
+    "tags": [
+      "מבני התעשייה",
+      "צורת הגגות",
+      "רחבת הכניסה",
+      "הבנייה החדשה ברקע"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Boiler_House.jpg",
+    "author": "Waqarmuh",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "project": "https://www.thedistillerydistrict.com/faq/"
+  },
+  {
+    "id": "w1073",
+    "name": "הטיילת בנמל תל אביב",
+    "tags": [
+      "משטח העץ",
+      "הקווים הגליים",
+      "הקרבה לים",
+      "עמודי התאורה"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Namal_056_(499383135).jpg",
+    "author": "RonAlmog from Israel (ישראל)",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "project": "https://mkarchitects.com/tel-aviv-port/"
+  },
+  {
+    "id": "w722",
+    "name": "קול דרופס יארד, לונדון",
+    "tags": [
+      "הקשתות",
+      "צורת הגג",
+      "ריצוף הרחבה",
+      "חיבור בין בנייה ישנה לחדשה"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Coal_Drops_Yard_0508c.jpg",
+    "author": "ClemRutter",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "project": "https://www.kingscross.co.uk/about-the-development"
+  },
+  {
+    "id": "w62",
+    "name": "המזרקות בכיכר גרנרי בלונדון",
+    "tags": [
+      "תאורת המים",
+      "הריצוף",
+      "החלונות המוארים",
+      "השימוש בכיכר בלילה"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB1B4_Central_St_Martin%27s_College_of_Art_and_Design.jpg",
+    "author": "mattbuck (category)",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "project": "https://www.kingscross.co.uk/about-the-development"
   }
 ];

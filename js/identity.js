@@ -2,7 +2,7 @@
 "use strict";
 const main=document.querySelector("#experience");
 const integrated=main.dataset.mode==="chapter";
-const titles=["הקשר לעיר","רמלה בתמונות","תחושת המקום","מקומות משמעותיים"];
+const titles=["הקשר לעיר","רמלה בתמונות","תחושת המקום","מקומות משמעותיים","הערה אישית"];
 const scale=["בכלל לא","מעט","במידה בינונית","במידה רבה"];
 const interest=["כן","לא","עדיין לא בטוח/ה"];
 const fields={
@@ -11,11 +11,9 @@ const fields={
  ties:["מה מחבר אותך לעיר?","מגורים","עבודה","לימודים","משפחה"],
  visits:["באיזו תדירות יוצא לך להיות ברמלה?","כל יום","כל שבוע","כל חודש","פחות מפעם בחודש"],
  belonging:["עד כמה יש לך תחושת שייכות לעיר?",...scale],
- follow:["באיזו תדירות יוצא לך להתעדכן בשינויים בעיר?","כל יום","כל שבוע","כל חודש","פחות מפעם בחודש"],
  care:["עד כמה חשוב לך מה יקרה ברמלה בשנים הקרובות?",...scale],
  discuss:["האם מעניין אותך להשתתף בדיון על עתיד העיר?",...interest],
  direction:["איך השתנתה העיר בעיניך בשנים האחרונות?","לטובה","לרעה","גם וגם","ללא שינוי"],
- results:["האם מעניין אותך לקבל את תוצאות הסקר?",...interest]
 };
 const skip="מעדיף/ה לא להשיב";
 const q=(s,r=main)=>r.querySelector(s),all=(s,r=main)=>[...r.querySelectorAll(s)];
@@ -32,7 +30,7 @@ function mapBase(){
 const mapHtml='<div id="city" dir="ltr" aria-label="מפת רמלה"></div><p id="tileWarning" hidden>חלק מהמפה לא נטען. נדרש חיבור לאינטרנט.</p>';
 if(main.dataset.mode==="research"){
  const columns=[...Object.keys(fields),"photos","comparisonPhotos","places","comment"];
- const schema={version:3,columns,fields,skip,multi:["ties","photos","comparisonPhotos"],choices:{photos:ramlaPhotos,comparisonPhotos},imageResponse:{id:"string",tags:"string[]",other:"string",point:"[x,y] relative to image top left, 0–1, optional in either gallery"},none:"explicit none, distinct from skipped",places:{max:2,each:["latitude","longitude","note","consent","privateAudioRef"]},comment:"optional free text",responses:[]};
+ const schema={version:4,columns,fields,skip,multi:["ties","photos","comparisonPhotos"],choices:{photos:ramlaPhotos,comparisonPhotos},imageResponse:{id:"string",tags:"string[]",other:"string",point:"[x,y] relative to image top left, 0–1, optional in either gallery"},none:"explicit none, distinct from skipped",places:{max:2,each:["latitude","longitude","note","consent","privateAudioRef"]},comment:"optional free text",responses:[]};
  main.innerHTML='<small>תצוגת מחקר · סקיצה ריקה</small><h1>זהות בעיני התושבים</h1><p>אין תשובות. המסננים ותבניות הייצוא מיועדים להמחשה.</p><div class="filters">'+Object.values(fields).map(([label,...opts])=>'<label>'+label+'<select><option>הכול</option>'+[...opts,skip].map(v=>'<option>'+v+'</option>').join("")+'</select></label>').join("")+'</div><div class="split"><div><h2>תמונות ופרטים משתי הגלריות</h2><p>אין בחירות או סימונים.</p><h2>עד שני מקומות לכל משתתף</h2><p>אין הסברים, הקלטות או הערות.</p><button>תבנית CSV</button> <button>תבנית JSON</button></div><div>'+mapHtml+'</div></div>';
  all("button").forEach((b,i)=>b.onclick=()=>{
  const data=i?JSON.stringify(schema,null,2):"\ufeff"+columns.join(",")+"\r\n";
@@ -47,12 +45,13 @@ const groups=[ramlaPhotos,comparisonPhotos];
 function gallery(items,comparison){
  const title=comparison?"אילו תמונות לא מרגישות כמו רמלה?":"איפה מרגישים ברמלה?";
  const cards=items.map((p,i)=>'<button class="pick" data-id="'+p.id+'" aria-pressed="false"><img src="images/identity/'+p.id+'.jpg" alt="'+esc(p.name)+'"><b>'+(i+1)+'</b></button>');
- const credits=items.map(p=>'<li>'+link(p.source,p.name)+' · '+esc(p.author)+' · '+(p.url?link(p.url,p.license):p.license)+'</li>');
+ const credits=items.map(p=>'<li>'+link(p.source,p.name)+' · '+esc(p.author)+' · '+(p.url?link(p.url,p.license):p.license)+(p.project?' · '+link(p.project,'על פרויקט ההתחדשות'):'')+'</li>');
  return '<h1>'+title+'</h1><p>אפשר לבחור כמה תמונות.</p><div class="photos">'+cards.join("")+'</div><div class="galleryTools"><button class="none" aria-pressed="false">אף אחת</button><details><summary>מקורות ורישיונות לצילומים</summary><ol>'+credits.join("")+'</ol>Wikimedia Commons · תמונות מוקטנות. בתצוגת הבחירה מוצג חיתוך.</details></div>';
 }
 main.innerHTML='<small id="step"></small><div class="panel"><h1>מה הקשר שלך לרמלה?</h1><div class="questions">'+Object.entries(fields).map(([key,[label,...opts]],i)=>'<fieldset><legend><em>'+String(i+1).padStart(2,"0")+'</em>'+label+'</legend>'+[...opts,skip].map(v=>option(key,v,key==="ties")).join("")+'</fieldset>').join("")+'</div></div>'+
  groups.map((items,k)=>'<div class="panel" hidden>'+gallery(items,k)+'</div>').join("")+
- '<div class="panel" hidden><h1>אילו מקומות מגדירים את רמלה בעיניך?</h1><p>סמנו עד שני מקומות במפה. נשמח במיוחד אם תוכלו להקליט, אבל אפשר גם לכתוב.</p><div class="split"><div>'+mapHtml+'<button id="center">סימון במרכז המפה</button></div><div><div id="places"></div><p role="status" id="count"></p><label class="closing">יש משהו נוסף שתרצו להוסיף? <textarea id="comment" maxlength="1000" placeholder="הערה לבחירה"></textarea></label><p>זו הדגמה בלבד. בסיום כל התשובות וההקלטות יימחקו ולא יישלחו.</p></div></div></div>'+
+ '<div class="panel" hidden><h1>אילו מקומות מגדירים את רמלה בעיניך?</h1><p>סמנו עד שני מקומות במפה. נשמח במיוחד אם תוכלו להקליט, אבל אפשר גם לכתוב.</p><div class="split"><div>'+mapHtml+'<button id="center">סימון במרכז המפה</button></div><div><div id="places"></div><p role="status" id="count"></p></div></div></div>'+
+ '<div class="panel closingPage" hidden><h1><label for="comment">רוצה להוסיף משהו?</label></h1><textarea id="comment" maxlength="1000" placeholder="הערה לבחירה"></textarea><p>זו הדגמה בלבד. בסיום כל התשובות וההקלטות יימחקו ולא יישלחו.</p></div>'+
  '<div id="detail"></div><footer><button id="back">חזרה</button><button id="forward">המשך ←</button></footer><div id="done" hidden><h1>תודה על המבט שלך על רמלה</h1><p>ההדגמה הסתיימה. התשובות נמחקו ולא נשלחו.</p><button>להתחלה</button></div>';
 const panels=all(".panel"),details=new Map();
 all('[name="ties"]').forEach(el=>el.onchange=()=>{if(el.checked)all('[name="ties"]').forEach(o=>{if((el.value===skip)!==(o.value===skip))o.checked=false})});
@@ -138,7 +137,7 @@ for(const panel of panels.slice(1,3)){
 }
 function show(s,i=-1){
  if(s<0){if(integrated)location.href="participate.html#last";return}
- if(s>4)return;
+ if(s>5)return;
  if(stage===3)places.forEach(p=>p.stop());
  stage=s;index=i;
  panels.forEach((p,j)=>p.hidden=s!==j||i>=0);
@@ -149,15 +148,15 @@ function show(s,i=-1){
   if(!map){map=mapBase();map.on("click",e=>mark(e.latlng));q("#center").onclick=()=>mark(map.getCenter())}
   map.invalidateSize();number();
  }
- if(s===4)reset();
- q("#done").hidden=s!==4;q("footer").hidden=s===4;
+ if(s===5)reset();
+ q("#done").hidden=s!==5;q("footer").hidden=s===5;
  q("#back").hidden=!s&&!integrated;
- q("#forward").textContent=s===3?"סיום ושליחה להדגמה בלבד":"המשך ←";
- q("#step").textContent=s===4?label:label+"　·　"+(s+1)+" מתוך 4";
- nav?.update(Math.min(s,3));window.scrollTo(0,0);
+ q("#forward").textContent=s===4?"סיום ושליחה להדגמה בלבד":"המשך ←";
+ q("#step").textContent=s===5?label:label+"　·　"+(s+1)+" מתוך 5";
+ nav?.update(Math.min(s,4));window.scrollTo(0,0);
 }
 function move(dir){
- if(stage===4)return;
+ if(stage===5)return;
  if(dir>0){
   if((stage===1||stage===2)&&index+1<selected(stage).length)return show(stage,index+1);
   return show(stage+1);
@@ -169,7 +168,7 @@ if(integrated)nav=window.createStudioBreadcrumb("זהות בעיני התושב�
 q("#back").onclick=()=>move(-1);q("#forward").onclick=()=>move(1);q("#done button").onclick=()=>show(0);
 document.addEventListener("keydown",e=>{
  if(e.repeat||e.defaultPrevented||e.target.closest("input,textarea,audio,.site-header,#city")||!["ArrowDown","ArrowUp"].includes(e.key))return;
- if(stage===3&&e.key==="ArrowDown")return;
+ if(stage===4&&e.key==="ArrowDown")return;
  if(index<0&&((e.key==="ArrowDown"&&scrollY+innerHeight<document.documentElement.scrollHeight-4)||(e.key==="ArrowUp"&&scrollY>4)))return;
  e.preventDefault();move(e.key==="ArrowDown"?1:-1);
 });

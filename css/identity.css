@@ -66,13 +66,14 @@ body.identity{margin:0;background:white;color:#222;font:17px/1.4 SouthWest,Arial
 #experience:has(.panel:not([hidden]) .questions){max-width:880px}
 #experience .galleryTools{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 #experience .galleryTools details{font-size:15px}
-#experience .closing{display:block;margin-top:24px}
-#experience .closing textarea{min-height:82px}
+#experience:has(.closingPage:not([hidden])){max-width:820px}
+#experience .closingPage textarea{min-height:195px;resize:vertical;padding:16px}
+#experience .closingPage p{color:#555;font-size:16px}
 @media(min-width:761px){
- #experience:has(.panel:not([hidden]) .photos){max-width: min(1190px, max(790px,calc((100dvh - 375px)*2.45)));margin-block:10px}
+ #experience:has(.panel:not([hidden]) .photos){max-width: min(1190px, max(780px,calc((100dvh - 332px)*1.95)));margin-block:10px}
  #experience .panel:has(.photos) h1{font-size:clamp(28px,4vh,42px);margin-bottom:5px}
  #experience .photos{gap:9px}
- #experience .photos .pick img{height:clamp(116px,calc((100dvh - 345px)/3),224px);aspect-ratio:auto}
+ #experience .photos .pick img{height:clamp(98px,calc((100dvh - 354px)/4),194px);aspect-ratio:auto}
  #experience:has(.panel:not([hidden]) .photos) footer{margin-top:10px;padding-top:9px}
 }
 @media(max-width:760px){
