@@ -56,3 +56,5 @@ body.identity{margin:0;background:white;color:#222;font:17px/1.4 SouthWest,Arial
 #experience #city{height:42vh}
 }
 #experience .chip span{unicode-bidi:isolate}
+
+#experience .chip input[value*='–']+span{direction:ltr}
