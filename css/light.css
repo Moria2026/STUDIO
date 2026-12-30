@@ -1,0 +1,32 @@
+/* ===== לשונית אור יום ===== */
+.lab { max-width: 1240px; margin: 0 auto; padding: 0 16px 48px; }
+.lab .page-head { padding: 28px 0 12px; }
+.lab-bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
+.lab-bar select, .controls select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.lab-bar .btn { font: inherit; padding: 6px 16px; cursor: pointer; }
+.legend { display: flex; align-items: center; gap: 8px; font-size: .85rem; margin-inline-start: auto; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.lab .space { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.space h2 { margin: 0; font-size: 1.25rem; }
+.space h2 small { font-size: .8rem; font-weight: 400; color: var(--gray); }
+.view { width: 100%; height: auto; touch-action: none; cursor: grab; display: block; }
+
+.controls { display: grid; gap: 4px; font-size: .92rem; }
+.ctl { display: grid; grid-template-columns: 9.5em 1fr 4.5em; gap: 10px; align-items: center; }
+.ctl[hidden] { display: none; }
+.ctl input[type="range"] { width: 100%; accent-color: var(--brown); }
+.ctl select { grid-column: span 2; }
+.ctl output { font-variant-numeric: tabular-nums; }
+.ctl.differs > span { font-weight: 800; color: var(--metro); }
+
+.table-wrap { overflow-x: auto; }
+#compare { border-collapse: collapse; width: 100%; max-width: 720px; }
+#compare th, #compare td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
+#profile { width: 100%; height: auto; }
+.lab details.note { margin-top: 24px; }
+
+@media (max-width: 860px) {
+  .pair { grid-template-columns: 1fr; }
+  .legend { margin-inline-start: 0; }
+}

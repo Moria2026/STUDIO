@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <link rel="stylesheet" href="css/fonts.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>אור יום | המטרו ברמלה</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/light.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">תפריט</button>
+      <nav class="site-nav" id="site-nav" aria-label="ניווט ראשי">
+        <ul>
+        <li><a href="index.html">שער</a></li>
+        <li><a href="metro.html">המטרו</a></li>
+        <li><a href="settling.html">התמקמות</a></li>
+        <li><a href="history.html">היסטוריה</a></li>
+        <li><a href="cut.html">חתך</a></li>
+        <li><a href="participate.html">השתתפות</a></li>
+        <li><a href="light.html" aria-current="page">אור יום</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="lab">
+    <div class="page-head">
+      <h1>אור יום אל תת הקרקע</h1>
+      <p>שני חללים זה לצד זה. משנים פרמטר בכל אחד ומשווים. גוררים את המודל כדי לסובב.</p>
+    </div>
+
+    <div class="lab-bar">
+      <label>שמיים
+        <select id="sky">
+          <option value="overcast">מעוננים (CIE)</option>
+          <option value="uniform">אחידים</option>
+        </select>
+      </label>
+      <button type="button" class="btn secondary" id="copy">העתקת א אל ב</button>
+      <div class="legend" aria-label="מקרא: מקדם אור יום באחוזים">
+        <span>מקדם אור יום</span><canvas id="legend" width="220" height="30"></canvas>
+      </div>
+    </div>
+
+    <div class="pair">
+      <section class="space" data-key="A">
+        <h2>חלל א <small class="status"></small></h2>
+        <canvas class="view" width="1040" height="820" aria-label="מודל תלת-ממדי של חלל א"></canvas>
+        <div class="controls"></div>
+      </section>
+      <section class="space" data-key="B">
+        <h2>חלל ב <small class="status"></small></h2>
+        <canvas class="view" width="1040" height="820" aria-label="מודל תלת-ממדי של חלל ב"></canvas>
+        <div class="controls"></div>
+      </section>
+    </div>
+
+    <h2>השוואה</h2>
+    <div class="table-wrap"><table id="compare"></table></div>
+
+    <h3>חתך דרך האור: ברצפה, לאורך קו האמצע</h3>
+    <canvas id="profile" width="1100" height="320" aria-label="גרף מקדם אור יום ברצפה בשני החללים"></canvas>
+
+    <details class="note">
+      <summary>מה החישוב עושה ומה לא</summary>
+      <ul>
+        <li>מקדם אור יום = האור בנקודה כאחוז מהאור על משטח אופקי פתוח בחוץ. אין כאן שמש ישירה, שעה או תאריך.</li>
+        <li>החישוב דוגם קרני אור (מונטה קרלו) עם החזרות, ולכן יש בו רעש קטן. הפרש של פחות מחצי אחוז אינו משמעותי.</li>
+        <li>בלי זכוכית, לכלוך, סורגים, עובי תקרה או ריהוט. המציאות כהה יותר.</li>
+        <li>נבדק מול נוסחה לפתח עליון בלי החזרות (8.3% ו-3.7%). לא נבדק מול תוכנת תאורה כמו Radiance ולא מול מדידה.</li>
+      </ul>
+    </details>
+  </main>
+
+  <script src="js/site.js"></script>
+  <script src="js/light-engine.js"></script>
+  <script src="js/light.js"></script>
+</body>
+</html>
