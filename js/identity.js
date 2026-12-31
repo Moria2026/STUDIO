@@ -39,6 +39,7 @@ if(!research){
  </form>
  <div id="save-msg" role="alert" hidden><span></span> <button type="button" id="skip">סיום בלי שמירה</button></div><footer><button id="back">חזרה</button><button id="forward"></button></footer>
  <div id="done" hidden><h1>תודה על ההשתתפות!</h1><p></p><button>להתחלה</button></div>`;
+ if(integrated)main.insertAdjacentHTML("beforeend",'<p class="team-link"><a href="research.html">תוצאות (לצוות)</a></p>');
  const q=s=>main.querySelector(s),form=q("form"),sections=[...form.querySelectorAll("section")];
  form.onsubmit=e=>e.preventDefault();
  const city=q("#city"),points=[];
