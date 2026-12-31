@@ -376,8 +376,16 @@
   const SHOW = `#version 300 es
   precision highp float; precision highp sampler2D;
   uniform sampler2D uTex; uniform float uExposure; out vec4 outColor;
+  uniform int uMap;                        // 0 picture, 1 grey picture, 2 luminance in false colour
+  uniform float uScale, uMax; uniform vec3 uRamp[10];
   void main(){ vec4 s = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0);
     vec3 c = s.rgb/max(s.a, 1.0);
+    float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    if (uMap == 2) {                       // three decades below the top of the legend, logarithmic
+      float t = (log(max(y*uScale, 1e-6)/uMax)/log(10.0) + 3.0)/3.0;
+      outColor = vec4(uRamp[int(clamp(floor(t*10.0), 0.0, 9.0))], 1.0); return;
+    }
+    if (uMap == 1) c = vec3(y);
     outColor = vec4(pow(1.0 - exp(-c*uExposure), vec3(1.0/2.2)), 1.0); }`;
 
   function create() {
@@ -481,12 +489,17 @@
       buf.at = 1 - buf.at; buf.frames++;
     }
 
-    function present(buf, exposure) {
+    function present(buf, exposure, map) {
       if (canvas.width !== buf.w || canvas.height !== buf.h) { canvas.width = buf.w; canvas.height = buf.h; }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.useProgram(show.prog);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, buf.pair[buf.at].tex);
       gl.uniform1i(show.u('uTex'), 0); gl.uniform1f(show.u('uExposure'), exposure);
+      gl.uniform1i(show.u('uMap'), map ? map.mode : 0);
+      if (map && map.mode === 2) {
+        gl.uniform1f(show.u('uScale'), map.scale); gl.uniform1f(show.u('uMax'), map.max);
+        gl.uniform3fv(show.u('uRamp[0]'), DL.colors.ramp.flatMap(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)));
+      }
       gl.viewport(0, 0, buf.w, buf.h);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return canvas;

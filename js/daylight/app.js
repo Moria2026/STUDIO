@@ -12,7 +12,7 @@
 
   const params = Object.fromEntries(KEYS.map(k => [k, defaults(k)]));
   const view = {
-    display: 'render', outdoor: 10000, luxMax: 500,
+    display: 'render', outdoor: 10000, luxMax: 500, cdMax: 1000,
     layout: 'pair', mode: 'cut', level: 'platform', sky: 'overcast', season: 0, hour: 12, stops: 6, falseColor: false,
     walk: { x: -3.2, y: 50, yaw: 0, pitch: 0.12 },
     cut: { axis: 'y', offset: 0, az: 0.35, el: 0.16, zoom: 1 },
@@ -101,7 +101,7 @@
     return pane.floors;
   };
   function paintFloors() {
-    if (view.display !== 'analysis') return;
+    if (view.display !== 'analysis' || view.mode !== 'cut') return;
     for (const pane of shown()) {
       const c = floorCanvas(pane), f = floors[pane.method], m = METHODS[pane.method];
       const stale = !f || f.sig !== floorSig(pane.method);
@@ -121,7 +121,7 @@
     }
   }
   function runFloors() {
-    if (view.display !== 'analysis') return false;
+    if (view.display !== 'analysis' || view.mode !== 'cut') return false;
     if (fjob && fjob.sig !== floorSig(fjob.key)) { fjob.set.free(); fjob = null; }
     if (!fjob) {
       const pane = shown().find(p => !floors[p.method] || floors[p.method].sig !== floorSig(p.method));
@@ -138,6 +138,53 @@
       paintFloors();
     }
     return true;
+  }
+
+  // ---------- analysis at eye level: grey picture next to luminance ----------
+  const eyeView = () => view.display === 'analysis' && view.mode === 'walk';
+  function eyeCanvases(pane) {
+    if (!pane.eye) {
+      const box = document.createElement('div');
+      box.className = 'eyes';
+      pane.eye = ['תמונה אפורה', 'בהירות בצבע'].map(name => {
+        const c = document.createElement('canvas');
+        c.width = FULL[0]; c.height = FULL[1]; c.tabIndex = 0;
+        c.setAttribute('aria-label', `${name}, מבט בגובה העין`);
+        box.append(c); attach(c);
+        return c;
+      });
+      pane.section.before(box);
+      pane.dirty = true;
+    }
+    return pane.eye;
+  }
+  function drawEye(pane, buf, exposure) {
+    const [gray, lum] = eyeCanvases(pane), fibre = METHODS[pane.method].fibre;
+    // fibres only work in direct sun (assumed 100,000 lux, 6 units in the engine); the rest under an overcast sky
+    const scale = fibre ? 100000 / 6 : view.outdoor;
+    const g = gray.getContext('2d'), c = lum.getContext('2d');
+    g.drawImage(tracer.present(buf, exposure, { mode: 1 }), 0, 0, FULL[0], FULL[1]);
+    c.drawImage(tracer.present(buf, exposure, { mode: 2, scale, max: view.cdMax }), 0, 0, FULL[0], FULL[1]);
+    const tag = (ctx, text, x, y) => {
+      ctx.font = '17px SouthWest, system-ui, sans-serif'; ctx.direction = 'rtl'; ctx.textAlign = 'right';
+      const w = ctx.measureText(text).width;
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(x - w - 6, y - 17, w + 12, 23);
+      ctx.fillStyle = DL.colors.ink; ctx.fillText(text, x, y);
+    };
+    const where = `${LEVELS[view.level].name} · ${Math.round(view.walk.y)} מ' מתחילת התחנה`;
+    tag(g, METHODS[pane.method].name, FULL[0] - 14, 26);
+    tag(g, where, FULL[0] - 14, FULL[1] - 14);
+    tag(c, fibre ? 'שמש ישירה, 100,000 לוקס (הנחה)' : `מעונן, ${view.outdoor.toLocaleString('en')} לוקס בחוץ (הנחה)`, FULL[0] - 14, 26);
+    const n = DL.colors.ramp.length;
+    c.direction = 'ltr'; c.textAlign = 'left'; c.font = '14px system-ui';
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(8, 8, 86, n * 22 + 30);
+    c.fillStyle = DL.colors.ink; c.fillText('cd/m²', 14, 26);
+    for (let i = 0; i < n; i++) {
+      const y = 34 + (n - 1 - i) * 22, from = view.cdMax * Math.pow(10, -3 * (1 - i / n));
+      c.fillStyle = DL.colors.ramp[i]; c.fillRect(14, y, 22, 22);
+      c.fillStyle = DL.colors.ink;
+      c.fillText(i === 0 ? `< ${+(view.cdMax * Math.pow(10, -2.7)).toPrecision(2)}` : (i === n - 1 ? '≥ ' : '') + String(+from.toPrecision(2)), 42, y + 16);
+    }
   }
 
   // ---------- numbers for all methods ----------
@@ -384,7 +431,9 @@
     if (tracer.lost()) { $('progress').textContent = 'כרטיס המסך איבד את החיבור. צריך לרענן את הדף.'; return; }
     const moving = performance.now() - movedAt < 180;
     const exposure = Math.pow(2, view.stops);
-    const list = view.display === 'analysis' ? [] : shown();
+    const eye = eyeView();
+    const list = view.display === 'analysis' && !eye ? [] : shown();
+    if (eye) list.forEach(eyeCanvases);
     turn = (turn + 1) % (list.length || 1);
     for (const [index, pane] of list.entries()) {
       // five views take turns while nothing moves, to stay responsive
@@ -393,6 +442,13 @@
       if (pane.dirty) { pane.full.reset(); pane.low.reset(); pane.dirty = false; }
       if (!moving && buf.frames >= TARGET) continue;
       const cam = camera(pane);
+      if (eye) {                              // the raw light, without the reading light or tone clipping
+        const fibre = METHODS[pane.method].fibre;
+        tracer.step(buf, pane.packed, { mode: 0, camera: cam, cut: null, sky: fibre ? 2 : 0, sun: fibre ? sunDir() : [0, 0, 1],
+          exposure: 64, aux: 0, falseColor: false, bounces: moving ? 2 : 5 });
+        drawEye(pane, buf, exposure);
+        continue;
+      }
       tracer.step(buf, pane.packed, {
         mode: 0, camera: cam, cut: cam.cut, sky: view.sky === 'sun' ? 2 : 0, sun: sunDir(), exposure,
         aux: view.mode === 'cut' && $('aux').checked && !view.falseColor ? 0.12 : 0,
@@ -464,19 +520,24 @@
 
   function syncBar() {
     $('app').classList.toggle('analysis', view.display === 'analysis');
+    $('app').classList.toggle('eye', eyeView());
+    document.querySelector('[data-mode="cut"]').textContent = view.display === 'analysis' ? 'רשת ברצפה' : 'חתך';
     document.querySelectorAll('[data-display]').forEach(b => b.classList.toggle('active', b.dataset.display === view.display));
     document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === view.mode));
     document.querySelectorAll('[data-layout]').forEach(b => b.classList.toggle('active', b.dataset.layout === view.layout));
     $('pair').hidden = view.layout !== 'pair';
     $('grid').hidden = view.layout !== 'all';
-    document.querySelectorAll('[data-only]').forEach(e => { e.hidden = view.display === 'analysis' || e.dataset.only !== view.mode; });
+    document.querySelectorAll('[data-only]').forEach(e => { e.hidden = e.dataset.only !== view.mode || (view.display === 'analysis' && e.dataset.only === 'cut'); });
     document.querySelectorAll('.render-only').forEach(e => { e.hidden = view.display === 'analysis'; });
+    document.querySelectorAll('.not-grid').forEach(e => { e.hidden = view.display === 'analysis' && view.mode === 'cut'; });
+    document.querySelectorAll('.grid-only').forEach(e => { e.hidden = !(view.display === 'analysis' && view.mode === 'cut'); });
+    document.querySelectorAll('.eye-only').forEach(e => { e.hidden = !eyeView(); });
     document.querySelectorAll('.analysis-only').forEach(e => { e.hidden = view.display !== 'analysis'; });
     document.querySelectorAll('.sun-only').forEach(e => { e.hidden = view.display === 'analysis' || view.sky !== 'sun'; });
     const h = Math.floor(view.hour), m = Math.round((view.hour - h) * 60);
     $('hourOut').textContent = `${h}:${String(m).padStart(2, '0')}`;
   }
-  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { view.mode = b.dataset.mode; syncBar(); redraw(); }));
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { view.mode = b.dataset.mode; syncBar(); redraw(); paintFloors(); }));
   const bind = (id, fn) => $(id).addEventListener('input', e => { fn(e.target); syncBar(); redraw(); });
   bind('level', t => {
     view.level = t.value;
@@ -501,6 +562,9 @@
   }));
   $('outdoor').addEventListener('change', e => { view.outdoor = Number(e.target.value); paintFloors(); });
   $('luxMax').addEventListener('change', e => { view.luxMax = Number(e.target.value); paintFloors(); });
+  $('outdoor').addEventListener('change', () => redraw());
+  $('cdMax').addEventListener('change', e => { view.cdMax = Number(e.target.value); redraw(); });
+  bind('eyeStops', t => { view.stops = Number(t.value); $('stops').value = t.value; });
 
   // legend
   const lg = $('legend').getContext('2d');

@@ -23,7 +23,14 @@
 .pane canvas { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; }
 .visual { display: grid; gap: 8px; }
 #app:not(.analysis) canvas.floors { display: none; }
-#app.analysis .visual canvas:not(.section):not(.floors) { display: none; }
+#app:not(.eye) .eyes { display: none; }
+#app.eye canvas.floors { display: none; }
+#app.eye .pair { grid-template-columns: 1fr; }
+#app.eye .visual { grid-template-columns: 1fr; }
+.eyes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; direction: ltr; }
+#app.eye .visual canvas.section { width: 100%; max-width: 640px; justify-self: center; }
+@media (max-width: 800px) { .eyes { grid-template-columns: 1fr; } }
+#app.analysis .visual > canvas:not(.section):not(.floors) { display: none; }
 #app.analysis .visual canvas.floors { cursor: default; touch-action: auto; border: 1px solid var(--line); }
 .pane-note .src { display: block; margin-top: 4px; }
 .lab .visual canvas.section { border: 1px solid var(--line); cursor: default; touch-action: auto; }
