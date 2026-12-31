@@ -33,7 +33,7 @@
 
   const lux = v => v >= 100 ? Math.round(v).toLocaleString('en') : v >= 10 ? v.toFixed(0) : v.toFixed(1);
 
-  // o: { outdoor, max, title, subtitle }
+  // o: { outdoor, max, title, subtitle }, or { udi: true, title, subtitle } when the values are shares of the year
   function draw(canvas, plan_, values, o) {
     const k = o.k || 1;
     canvas.width = W * k; canvas.height = H * k;
@@ -42,7 +42,12 @@
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     const P = (lv, x, y, up) => [50 + y * 4.3 + (x + L.halfIn) * 9, 420 + ORDER.indexOf(lv) * 390 - y * 1.6 + (x + L.halfIn) * 7.5 - (up || 0)];
     const path = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); };
+    if (o.udi) o = Object.assign({}, o, { outdoor: 1, max: 1 });
     const s = stats(plan_, values, o.outdoor);
+    const half_ = Object.fromEntries(ORDER.map(lv => {
+      const v = values.filter((_, k) => plan_.cells[k].lv === lv);
+      return [lv, v.filter(q => q >= 0.5).length / v.length];
+    }));
 
     for (const lv of ORDER) {
       const half = lv === 'platform' ? L.island : L.halfIn;
@@ -64,9 +69,9 @@
       const y = 420 + ORDER.indexOf(lv) * 390;
       ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = ink;
       ctx.font = 'bold 30px SouthWest, system-ui, sans-serif';
-      ctx.fillText(`${LEVELS[lv].name} · ממוצע ${lux(s[lv].mean)} לוקס`, W - 16, y - 274);
+      ctx.fillText(`${LEVELS[lv].name} · ממוצע ${o.udi ? Math.round(s[lv].mean * 100) + '% מהשעות' : lux(s[lv].mean) + ' לוקס'}`, W - 16, y - 274);
       ctx.font = '25px SouthWest, system-ui, sans-serif';
-      ctx.fillText(`מעל 100: ${Math.round(s[lv].over100 * 100)}% · מעל 300: ${Math.round(s[lv].over300 * 100)}%`, W - 16, y - 242);
+      ctx.fillText(o.udi ? `בתחום לפחות בחצי מהשעות: ${Math.round(half_[lv] * 100)}% מהשטח` : `מעל 100: ${Math.round(s[lv].over100 * 100)}% · מעל 300: ${Math.round(s[lv].over300 * 100)}%`, W - 16, y - 242);
     }
 
     ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = ink;
@@ -76,11 +81,11 @@
     // stepped legend
     const n = DL.colors.ramp.length;
     ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.font = '24px system-ui';
-    ctx.fillStyle = ink; ctx.fillText('lux', 16, 30);
+    ctx.fillStyle = ink; ctx.fillText(o.udi ? 'UDI' : 'lux', 16, 30);
     DL.colors.ramp.forEach((c, i) => {
       const y = 42 + (n - 1 - i) * 30;
       ctx.fillStyle = c; ctx.fillRect(16, y, 36, 30);
-      ctx.fillStyle = ink; ctx.fillText((i === n - 1 ? '≥ ' : '') + lux(o.max * i / n), 62, y + 23);
+      ctx.fillStyle = ink; ctx.fillText((i === n - 1 ? '≥ ' : '') + (o.udi ? i * 100 / n + '%' : lux(o.max * i / n)), 62, y + 23);
     });
   }
 

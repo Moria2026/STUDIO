@@ -21,7 +21,7 @@
   uniform float uGround;
   uniform vec4 uLamp[8]; uniform int uNL; uniform float uLampLe;     // fibre exits: disks facing down
   uniform vec3 uAlbedo;                    // wall, floor, ceil
-  uniform int uSky;                        // 0 overcast, 1 uniform, 2 clear + sun
+  uniform int uSky;                        // 0 overcast, 1 uniform, 2 clear + sun, 3 sun alone
   uniform vec3 uSun;
   uniform int uMode;                       // 0 image, 1 sensors
   uniform vec3 uEye, uFwd, uRight, uUp; uniform vec2 uRes;
@@ -150,6 +150,7 @@
   // ---------- sky and aperture ----------
   vec3 skyL(vec3 d){
     float up = max(d.z, 0.0);
+    if (uSky == 3) return vec3(0.0);
     if (uSky == 0) return vec3(9.0/(7.0*PI) * (1.0 + 2.0*up)/3.0);
     if (uSky == 1) return vec3(1.0/PI);
     return 1.2/PI * mix(vec3(1.05,1.05,1.05), vec3(0.6,0.8,1.3), up);
@@ -248,7 +249,7 @@
           if (spec) {
             float T = aperture(o, d);
             L += thr * T * skyL(d);
-            if (uSky == 2 && b > 0 && dot(d, uSun) > SUN_COS) L += thr * T * SUN_E/(2.0*PI*(1.0 - SUN_COS));
+            if (uSky >= 2 && b > 0 && dot(d, uSun) > SUN_COS) L += thr * T * SUN_E/(2.0*PI*(1.0 - SUN_COS));
           }
           alive = false; continue;
         }
@@ -279,7 +280,7 @@
         float c = dot(n, w);
         if (c > 0.0 && w.z > 0.0) { pending |= 1; pd = w; pc = thr * a/PI * min(skyL(w) * c * w.z * A / max(d2, 0.4), vec3(12.0)); }
       }
-      if (uSky == 2 && uSun.z > 0.0 && dot(n, uSun) > 0.0) { pending |= 2; sc = thr * a/PI * SUN_E * dot(n, uSun); }
+      if (uSky >= 2 && uSun.z > 0.0 && dot(n, uSun) > 0.0) { pending |= 2; sc = thr * a/PI * SUN_E * dot(n, uSun); }
       if (uNL > 0 && gain > 0.0) {
         int k = min(int(rnd()*float(uNL)), uNL - 1);
         float rr = uLamp[k].w*sqrt(rnd()), an = 2.0*PI*rnd();

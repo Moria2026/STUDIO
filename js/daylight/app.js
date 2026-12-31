@@ -13,7 +13,7 @@
 
   const params = Object.fromEntries(KEYS.map(k => [k, defaults(k)]));
   const view = {
-    display: 'render', outdoor: 10000, luxMax: 500, cdMax: 1000,
+    display: 'render', outdoor: 10000, luxMax: 500, cdMax: 1000, metric: 'lux', udiLo: 100, udiHi: 3000,
     layout: 'pair', mode: 'cut', level: 'platform', sky: 'overcast', season: 0, hour: 12, stops: 6, falseColor: false,
     walk: { x: -3.2, y: 50, yaw: 0, pitch: 0.12 },
     cut: { axis: 'y', offset: 0, az: 0.35, el: 0.16, zoom: 1 },
@@ -106,6 +106,55 @@
     }
     return pane.floors;
   };
+  // ---------- share of the year (UDI) ----------
+  const udiOn = () => view.metric === 'udi' && !!DL.climate;
+  const suns = {};                           // method -> { sig, values: per sun position }
+  const results_udi = {};                    // method -> { sig, values }
+  let yjob = null, hoursCache = null;
+  const hoursOfYear = () => hoursCache && hoursCache.of === DL.climate ? hoursCache.list : (hoursCache = { of: DL.climate, list: DL.annual.occupied(DL.climate) }).list;
+  const sunReady = key => METHODS[key].fibre || (suns[key] && suns[key].sig === floorSig(key));
+  function udiOf(key) {                      // null until both parts are finished
+    const f = floors[key];
+    if (!f || f.sig !== floorSig(key) || !sunReady(key)) return null;
+    const sig = JSON.stringify([f.sig, view.udiLo, view.udiHi]);
+    if (!results_udi[key] || results_udi[key].sig !== sig) {
+      results_udi[key] = { sig, values: DL.annual.udi(hoursOfYear(), f.values, METHODS[key].fibre ? null : suns[key].values, view.udiLo, view.udiHi, METHODS[key].fibre) };
+    }
+    return results_udi[key].values;
+  }
+  function sunJob(key) {
+    const scene = build(key, params[key]), plan = DL.analysis.plan(scene);
+    return { key, sig: floorSig(key), packed: tracer.pack(scene), set: tracer.sensorSet(plan.sensors), list: DL.annual.positions(DL.climate.lat), values: [], steps: 0 };
+  }
+  function sunStep(j) {                      // one sun position takes 16 steps
+    const sun = j.list[j.values.length];
+    if (sun[2] > 0.01) {
+      tracer.step(j.set.buf, j.packed, { mode: 1, sky: 3, sun, bounces: 5, spp: 4, sensors: j.set });
+      if (++j.steps < 16) return false;
+      j.values.push(j.set.read().map(v => v / 6));            // 6 = the strength of the sun in the engine
+    } else j.values.push(new Array(j.set.list.length).fill(0));
+    j.steps = 0;
+    j.set.buf.reset();
+    return j.values.length === j.list.length;
+  }
+  function finishSun(j) { suns[j.key] = { sig: j.sig, values: j.values }; j.set.free(); }
+  function runSun() {
+    if (view.display !== 'analysis' || view.mode !== 'cut' || !udiOn()) return false;
+    if (yjob && yjob.sig !== floorSig(yjob.key)) { yjob.set.free(); yjob = null; }
+    if (!yjob) {
+      const pane = shown().find(p => onScreen(p) && !sunReady(p.method));
+      if (!pane || performance.now() < queueAt) return false;
+      yjob = sunJob(pane.method);
+      paintFloors();
+    }
+    for (let i = 0; i < 4; i++) {
+      if (sunStep(yjob)) { finishSun(yjob); yjob = null; paintFloors(); break; }
+      if (yjob.steps === 0 && yjob.values.length % 4 === 0) paintFloors();
+    }
+    return true;
+  }
+  const udiText = key => `הערכה · מ-${view.udiLo} עד ${view.udiHi.toLocaleString('en')} לוקס, בשעות 8 עד 18${METHODS[key].fibre ? ' · סיבים: שמש ישירה בלבד' : ''}`;
+
   const outdoorOf = key => METHODS[key].fibre ? 100000 : view.outdoor;
   const skyText = key => METHODS[key].fibre ? 'שמש ישירה ביום בהיר (הנחה: 100,000 לוקס)' : `שמיים מעוננים, ${view.outdoor.toLocaleString('en')} לוקס בחוץ (הנחה)`;
   function paintFloors() {
@@ -115,7 +164,16 @@
       const stale = !f || f.sig !== floorSig(pane.method);
       c.setAttribute('aria-label', `רשת אור ברצפות: ${m.name}`);
       const state = stale ? ` · מחשב…${fjob && fjob.key === pane.method ? ' ' + Math.round(fjob.steps / 0.64) + '%' : ''}` : '';
-      if (f) {
+      const year = udiOn() ? udiOf(pane.method) : null;
+      if (udiOn() && f && !year) {
+        const ctx = c.getContext('2d');
+        c.width = 1000; c.height = 1400;
+        ctx.fillStyle = DL.colors.ink; ctx.font = '28px SouthWest, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
+        const part = yjob && yjob.key === pane.method ? ' ' + Math.round(100 * yjob.values.length / yjob.list.length) + '%' : '';
+        ctx.fillText(`${m.name}: מחשב אחוז מהשנה…${part}`, c.width / 2, 60);
+      } else if (year) {
+        DL.analysis.draw(c, f.plan, year, { udi: true, title: m.name, subtitle: udiText(pane.method), legend: view.layout !== 'all' });
+      } else if (f) {
         DL.analysis.draw(c, f.plan, f.values, {
           outdoor: outdoorOf(pane.method), max: view.luxMax, title: m.name + state, subtitle: skyText(pane.method), legend: view.layout !== 'all',
         });
@@ -290,9 +348,10 @@
   // ---------- one shared legend when all methods are shown ----------
   function sharedLegend() {
     const eye = view.mode === 'walk', n = DL.colors.ramp.length;
-    const label = i => eye ? +(view.cdMax * Math.pow(10, -3 * (1 - i / n))).toPrecision(2) : Math.round(view.luxMax * i / n);
-    $('sharedLegend').innerHTML = `<b>${eye ? 'cd/m²' : 'לוקס'}</b><span class="steps">` +
-      DL.colors.ramp.map((c, i) => `<span><i style="background:${c}"></i>${i === n - 1 ? '≥' : ''}${i === 0 ? 0 : label(i)}</span>`).join('') + '</span>';
+    const year = !eye && udiOn();
+    const label = i => year ? i * 100 / n + '%' : eye ? +(view.cdMax * Math.pow(10, -3 * (1 - i / n))).toPrecision(2) : Math.round(view.luxMax * i / n);
+    $('sharedLegend').innerHTML = `<b>${eye ? 'cd/m²' : year ? 'אחוז מהשעות' : 'לוקס'}</b><span class="steps">` +
+      DL.colors.ramp.map((c, i) => `<span><i style="background:${c}"></i>${i === n - 1 ? '≥' : ''}${i === 0 ? (year ? '0%' : 0) : label(i)}</span>`).join('') + '</span>';
   }
 
   // ---------- export ----------
@@ -326,10 +385,11 @@
     const key = pane.method, m = METHODS[key], grid = view.display === 'analysis' && view.mode === 'cut';
     let items, kind, sky;
     if (grid) {
-      const f = floorsOf(key), c = document.createElement('canvas');
-      DL.analysis.draw(c, f.plan, f.values, { outdoor: outdoorOf(key), max: view.luxMax, title: '', subtitle: '', k: 1.5 });
+      const f = floorsOf(key), c = document.createElement('canvas'), year = udiOn() ? yearOf(key) : null;
+      DL.analysis.draw(c, f.plan, year || f.values, { udi: !!year, outdoor: outdoorOf(key), max: view.luxMax, title: '', subtitle: '', k: 1.5 });
       items = [{ canvas: c, width: 1500 }, { canvas: sectionImage(key, 2), width: 940 }];
-      kind = 'אור על הרצפות (לוקס)'; sky = skyText(key);
+      kind = year ? 'אחוז מהשנה (UDI), הערכה' : 'אור על הרצפות (לוקס)';
+      sky = year ? `אחוז מהשעות ב-${udiText(key)}. אור מפוזר לפי מקדם אור היום, שמש ישירה ב-24 מיקומים. ${DL.climate.source}` : skyText(key);
     } else if (eyeView()) {
       if (!pane.eye || pane.dirty || Math.max(pane.full.frames, 0) < 100) return 'התמונה עוד מתחדדת, נסו שוב בעוד כמה שניות';
       drawEye(pane, pane.full, Math.pow(2, view.stops), true);       // the file needs its own legend
@@ -346,11 +406,20 @@
     return '';
   }
 
+  function yearOf(key) {                     // finish now, for the export
+    floorsOf(key);
+    if (!sunReady(key)) { const j = sunJob(key); while (!sunStep(j)); finishSun(j); }
+    return udiOf(key);
+  }
+
   function csvGrid(key) {
     const f = floorsOf(key), outdoor = outdoorOf(key);
     const rows = [['שיטה', 'מפלס', 'x (מ\')', 'y (מ\')', 'מקדם אור יום %', 'לוקס']];
+    const year = DL.climate ? yearOf(key) : null;
+    if (year) rows[0].push('UDI % (הערכה)');
     f.plan.cells.forEach((c, i) => rows.push([METHODS[key].name, LEVELS[c.lv].name, ((c.x0 + c.x1) / 2).toFixed(2), ((c.y0 + c.y1) / 2).toFixed(2),
-      (100 * f.values[i]).toFixed(4), (f.values[i] * outdoor).toFixed(1)]));
+      (100 * f.values[i]).toFixed(4), (f.values[i] * outdoor).toFixed(1)].concat(year ? [(100 * year[i]).toFixed(1)] : [])));
+    if (year) rows.push([], ['UDI', udiText(key)], ['נתוני אקלים', DL.climate.source]);
     rows.push([], ['פרמטרים', paramText(key)], ['הנחות', `${skyText(key)}. ${MODEL}`]);
     DL.export.csv(rows, `ramla-grid-${key}-${day()}.csv`);
   }
@@ -606,7 +675,7 @@
       ctx.drawImage(tracer.present(buf, exposure), 0, 0, FULL[0], FULL[1]);
       overlay(ctx, pane, cam);
     }
-    if (!moving && !runFloors() && !runSection()) runJob();
+    if (!moving && !runFloors() && !runSun() && !runSection()) runJob();
   }
 
   // ---------- input ----------
@@ -687,6 +756,10 @@
     document.querySelectorAll('.grid-only').forEach(e => { e.hidden = !(view.display === 'analysis' && view.mode === 'cut'); });
     document.querySelectorAll('.eye-only').forEach(e => { e.hidden = !eyeView(); });
     document.querySelectorAll('.analysis-only').forEach(e => { e.hidden = view.display !== 'analysis'; });
+    const grid = view.display === 'analysis' && view.mode === 'cut';
+    document.querySelectorAll('.udi-only').forEach(e => { e.hidden = !(grid && udiOn()); });
+    document.querySelectorAll('.lux-only').forEach(e => { e.hidden = !(grid && !udiOn()); });
+    if (DL.climate) $('noClimate').hidden = true;
     $('sharedLegend').hidden = !(view.display === 'analysis' && view.layout === 'all');
     sharedLegend();
     document.querySelectorAll('.sun-only').forEach(e => { e.hidden = view.display === 'analysis' || view.sky !== 'sun'; });
@@ -695,6 +768,11 @@
   }
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { view.mode = b.dataset.mode; syncBar(); redraw(); paintFloors(); }));
   $('open200').addEventListener('click', open200);
+  $('metric').querySelector('[value=udi]').disabled = !DL.climate;
+  $('noClimate').hidden = !!DL.climate;
+  for (const [id, key] of [['metric', 'metric'], ['udiLo', 'udiLo'], ['udiHi', 'udiHi']]) {
+    $(id).addEventListener('change', e => { view[key] = key === 'metric' ? e.target.value : Number(e.target.value); syncBar(); paintFloors(); });
+  }
   $('restore').addEventListener('click', restore);
   $('csvTable').addEventListener('click', csvTable);
   $('compare').addEventListener('click', e => {
@@ -746,6 +824,6 @@
   panes.forEach(p => { buildControls(p); syncControls(p); rebuild(p); });
   tiles.forEach(rebuild);
   syncBar(); table(); chart();
-  DL.debug = { view, params, panes, results, tracer, floors };
+  DL.debug = { view, params, panes, results, tracer, floors, suns, syncBar, paintFloors, udiOf };
   frame();
 })();

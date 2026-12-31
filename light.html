@@ -44,7 +44,17 @@
         <label class="analysis-only">אור בחוץ
           <select id="outdoor"><option value="5000">5,000 לוקס</option><option value="10000" selected>10,000 לוקס</option><option value="20000">20,000 לוקס</option></select>
         </label>
-        <label class="grid-only">ראש המקרא
+        <label class="grid-only">מדד
+          <select id="metric"><option value="lux">לוקס ברגע אחד</option><option value="udi">אחוז מהשנה (UDI)</option></select>
+        </label>
+        <span id="noClimate" class="grid-only hint">UDI מחכה לקובץ מזג האוויר</span>
+        <label class="udi-only">מ-
+          <select id="udiLo"><option value="100" selected>100 לוקס</option><option value="300">300 לוקס</option></select>
+        </label>
+        <label class="udi-only">עד
+          <select id="udiHi"><option value="2000">2,000 לוקס</option><option value="3000" selected>3,000 לוקס</option><option value="5000">5,000 לוקס</option></select>
+        </label>
+        <label class="lux-only">ראש המקרא
           <select id="luxMax"><option value="100">100 לוקס</option><option value="300">300 לוקס</option><option value="500" selected>500 לוקס</option><option value="2000">2,000 לוקס</option></select>
         </label>
         <label class="eye-only">ראש סולם הבהירות
@@ -90,6 +100,7 @@
       </div>
       <p class="hint eye-only">לכל שיטה שתי תמונות: תמונה אפורה של מה שהעין רואה, ואותה תמונה בצבעי בהירות (cd/m², סולם לוגריתמי). גוררים כדי להסתכל, וזזים בכפתורים או בחיצים. זו אינה מדידת בוהק.</p>
       <p class="hint grid-only">ברשת: כל ריבוע הוא 1.5 מ', והצבע הוא כמות האור בגובה הרצפה. הערך בלוקס הוא מקדם אור היום כפול האור בחוץ. בחתך הצבע הוא אחוז מהאור בחוץ.</p>
+      <p class="hint udi-only" hidden>אחוז מהשנה הוא הערכה: אור מפוזר לפי מקדם אור היום ושמש ישירה ב-24 מיקומים, בלי Radiance. <span dir="ltr">Data and calculations based on PVGIS &ndash; &copy; European Union, Joint Research Centre</span></p>
       <p class="hint render-only">גוררים כדי לסובב או להסתכל. בחתך גלגלת העכבר מקרבת. בגובה העין אפשר ללכת גם בחיצים, אחרי לחיצה על התמונה. התמונה מתחדדת כשלא נוגעים.<br>ליד כל הדמיה יש חתך דרך הפתח: הצבע הוא כמות האור בנקודה (אחוז מהאור בחוץ, בשמיים מעוננים, בסולם לוגריתמי), והחצים מראים לאן האור זורם. שלושת המספרים בצד ימין הם האור בגובה העין ליד הפתח, ולכן הם גבוהים מהממוצע למפלס שבטבלה.</p>
 
       <p id="saveNote" class="warn-line" role="status"></p>
@@ -157,6 +168,8 @@
   <script src="js/daylight/section.js"></script>
   <script src="js/daylight/analysis.js"></script>
   <script src="js/daylight/export.js"></script>
+  <script src="js/daylight/annual.js"></script>
+  <script src="data/ramla-climate.js"></script>
   <script src="js/daylight/app.js"></script>
 </body>
 </html>
