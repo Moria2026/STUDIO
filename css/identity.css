@@ -27,4 +27,19 @@ body.identity{margin:0;background:#fff;color:#242424;font:17px/1.4 SouthWest,Ari
 #city b,#city i{position:absolute;transform:translate(-50%,-50%);left:50%;top:50%;border-radius:100%;background:#ac215b;color:white;text-align:center;width:26px;height:26px;border:1px solid white;pointer-events:none}
 #city i{background:transparent;border:2px solid;display:none;color:black}
 #city:focus-visible i{display:block}
+#experience .save-consent{grid-column:1/-1;margin-top:8px}
+#save-msg{margin-top:16px;color:#96214f;font-weight:bold}
+#save-msg button{font-weight:normal;margin-inline-start:8px}
+#experience .actions,#experience .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#experience .questions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 4vw;margin-bottom:24px}
+#experience table{width:100%;border-collapse:collapse}
+#experience th{text-align:right;font-weight:normal;padding:3px 0}
+#experience td{padding:3px 6px;white-space:nowrap}
+#experience meter{width:100%;min-width:80px}
+#experience .answered{color:#555;font-size:15px}
+#experience .heat{position:relative;margin:8px 0}
+#experience .heat canvas{position:absolute;inset:0;width:100%;height:100%}
+#experience li{margin-bottom:6px;overflow-wrap:anywhere}
+#experience .team-link{margin:24px 0 0;text-align:left;font-size:14px}
+#experience .team-link a{color:#777}
 @media(max-width:700px){#experience .split{grid-template-columns:1fr;gap:16px}#experience{margin-top:18px}#experience label:has(img){width:46%}#experience section:first-child img{height:130px;object-fit:cover}#experience fieldset{margin:10px 0}#experience label span{padding:6px 9px}}
