@@ -64,7 +64,7 @@
     return el("section", {},
       el("h3", { textContent: title }),
       el("table", {}, ...rows),
-      el("p", { className: "note", textContent: `ענו ${answered.length} · דילגו ${skipped} (${percent(skipped, responses.length)})${multi}` }));
+      el("p", { className: "answered", textContent: `ענו ${answered.length} · דילגו ${skipped} (${percent(skipped, responses.length)})${multi}` }));
   }
 
   // מפת חום: צוברים שקיפות סביב כל נקודה וצובעים לפי הצפיפות
