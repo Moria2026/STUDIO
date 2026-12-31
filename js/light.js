@@ -25,6 +25,8 @@
 
   const view = { az: -0.65, el: 0.5 };
   let sky = 'overcast';
+  let walk = 'y+';
+  const EYE_POINTS = 17;
 
   // ---------- color scale ----------
   const STOPS = [[0, [34, 24, 18]], [0.18, [84, 59, 43]], [0.4, [182, 123, 91]], [0.7, [207, 181, 155]], [1, [255, 250, 225]]];
@@ -87,6 +89,8 @@
     let pass = 0, i = 0;
     const passes = [{ floor: 80, other: 30 }, { floor: 2000, other: 900 }];
     list.forEach(q => { q.v = 0; });
+    model.eye = D.eyePath(p, walk, EYE_POINTS);
+    model.eye.forEach(q => { q.v = 0; });
     s.status.textContent = 'מחשב…';
 
     function slice() {
@@ -99,6 +103,10 @@
         i++;
       }
       if (i >= list.length) {
+        for (const e of model.eye) {
+          D.seedReset();
+          e.v = D.factor(model.g, p, e.pt, e.axis, e.n, 0, passes[pass].floor * 3);
+        }
         s.model = model;
         s.final = pass === passes.length - 1;
         draw(s);
@@ -151,6 +159,15 @@
     path([[x0, -1, z], [x1, -1, z], [x1, y1, z], [x0, y1, z], [x0, -1, z]]); ctx.stroke();
     ctx.setLineDash([]);
 
+    // the walking line at eye height, with an arrow in the walking direction
+    const [e0, e1] = [s.model.eye[0].pt, s.model.eye[s.model.eye.length - 1].pt];
+    ctx.strokeStyle = ctx.fillStyle = '#2E78C8'; ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]); path([e0, e1]); ctx.stroke(); ctx.setLineDash([]);
+    const [ax, ay] = P(e0), [bx, by] = P(e1), ang = Math.atan2(by - ay, bx - ax);
+    ctx.beginPath(); ctx.moveTo(bx, by);
+    for (const side of [-0.45, 0.45]) ctx.lineTo(bx - 22 * Math.cos(ang + side), by - 22 * Math.sin(ang + side));
+    ctx.fill();
+
     // a 1.7 m person on the floor, for scale
     const at = [p.W * 0.3, p.L * 0.35];
     ctx.strokeStyle = '#F037B0'; ctx.lineCap = 'round';
@@ -185,7 +202,11 @@
     const lit = f.reduce((a, q) => a + (q.v >= 0.02 ? q.area : 0), 0) / area;
     const p = s.p;
     const ground = p.method === 'court' ? p.courtW * Math.min(p.courtL, p.L) : Math.min(p.openW, p.W) * Math.min(p.openL, p.L);
-    return { mean, min, max, lit, ground, floor: area, per: mean / ground };
+    const eye = s.model.eye, top = eye.reduce((m, e) => e.v > m.v ? e : m);
+    const low = Math.min(...eye.map(e => e.v));
+    return { mean, min, max, lit, ground, floor: area, per: mean / ground,
+             eyeMean: eye.reduce((a, e) => a + e.v, 0) / eye.length, eyeMax: top.v, eyeAt: top.s,
+             contrast: low > 0.0005 ? top.v / low : NaN };
   }
 
   function report() {
@@ -196,13 +217,17 @@
       ['שטח רצפה עם 2% ומעלה', 'lit', v => Math.round(v * 100) + '%'],
       ['שטח שנתפס בפני הקרקע', 'ground', v => v.toFixed(1) + ' מ"ר'],
       ['ממוצע לכל 10 מ"ר קרקע', 'per', v => pct(v * 10)],
+      ['בגובה העין: ממוצע לאורך ההליכה', 'eyeMean', pct],
+      ['בגובה העין: הנקודה הבהירה', 'eyeMax', pct],
+      ['בגובה העין: מטרים עד הנקודה הבהירה', 'eyeAt', v => v.toFixed(1) + ' מ\'', false],
+      ['בגובה העין: הבהיר פי כמה מהחשוך', 'contrast', v => Number.isFinite(v) ? '×' + v.toFixed(1) : '—', false],
     ];
     const changed = PARAMS.filter(d => (!d.only || d.only.includes(spaces[0].p.method) || d.only.includes(spaces[1].p.method))
       && spaces[0].p[d.k] !== spaces[1].p[d.k]);
     PARAMS.forEach(d => spaces.forEach(s => s.rows[d.k].row.classList.toggle('differs', changed.includes(d))));
     let html = '<tr><th></th><th>חלל א</th><th>חלל ב</th><th>ב לעומת א</th></tr>';
-    for (const [label, k, fmt] of rows) {
-      const ratio = a[k] > 0.0005 ? '×' + (b[k] / a[k]).toFixed(2) : '—';
+    for (const [label, k, fmt, compare = true] of rows) {
+      const ratio = compare && a[k] > 0.0005 ? '×' + (b[k] / a[k]).toFixed(2) : '—';
       html += `<tr><th>${label}</th><td>${fmt(a[k])}</td><td>${fmt(b[k])}</td><td dir="ltr">${ratio}</td></tr>`;
     }
     const names = changed.map(d => d.label);
@@ -214,16 +239,21 @@
   }
 
   function profile() {
-    const c = document.getElementById('profile'), ctx = c.getContext('2d');
-    const w = c.width, h = c.height, l = 70, r = 20, t = 20, b = 46;
-    ctx.clearRect(0, 0, w, h);
-    const lines = spaces.map(s => {
+    const floorLines = spaces.map(s => {
       const floor = s.model.list.filter(q => q.floor);
       const ys = [...new Set(floor.map(q => q.c[1]))];
       const y = ys.reduce((m, v) => Math.abs(v - s.p.L / 2) < Math.abs(m - s.p.L / 2) ? v : m);
       return floor.filter(q => q.c[1] === y).map(q => [q.c[0], q.v]).sort((u, v) => u[0] - v[0]);
     });
-    const xmax = Math.max(...spaces.map(s => s.p.W));
+    chart('profile', floorLines, Math.max(...spaces.map(s => s.p.W)), '0 = הדופן שבצד החצר');
+    chart('eye', spaces.map(s => s.model.eye.map(e => [e.s, e.v])),
+      Math.max(...spaces.map(s => walk[0] === 'x' ? s.p.W : s.p.L)), '0 = תחילת ההליכה');
+  }
+
+  function chart(id, lines, xmax, footer) {
+    const c = document.getElementById(id), ctx = c.getContext('2d');
+    const w = c.width, h = c.height, l = 70, r = 20, t = 20, b = 46;
+    ctx.clearRect(0, 0, w, h);
     const ymax = Math.max(0.02, ...lines.flat().map(q => q[1])) * 1.1;
     const X = x => l + x / xmax * (w - l - r), Y = v => h - b - v / ymax * (h - t - b);
     ctx.font = '20px SouthWest, system-ui, sans-serif'; ctx.fillStyle = '#543B2B'; ctx.strokeStyle = '#D6D5D1'; ctx.lineWidth = 1;
@@ -241,7 +271,7 @@
       ctx.stroke();
       ctx.textAlign = 'right'; ctx.fillText(i ? 'חלל ב' : 'חלל א', w - r, t + 14 + i * 24);
     });
-    ctx.fillStyle = '#8C8B87'; ctx.textAlign = 'left'; ctx.fillText('0 = הדופן שבצד החצר', l, h - 2);
+    ctx.fillStyle = '#8C8B87'; ctx.textAlign = 'left'; ctx.fillText(footer, l, h - 2);
   }
 
   function refresh(s) {
@@ -255,6 +285,7 @@
   spaces.push(Space(elA, Object.assign({}, BASE, { method: 'glass' })), Space(elB, Object.assign({}, BASE)));
 
   document.getElementById('sky').addEventListener('change', e => { sky = e.target.value; spaces.forEach(compute); });
+  document.getElementById('walk').addEventListener('change', e => { walk = e.target.value; spaces.forEach(compute); });
   document.getElementById('copy').addEventListener('click', () => { spaces[1].p = Object.assign({}, spaces[0].p); refresh(spaces[1]); });
 
   const lg = document.getElementById('legend').getContext('2d');

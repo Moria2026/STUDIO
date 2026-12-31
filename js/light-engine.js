@@ -115,7 +115,18 @@
     return { g, list: out };
   }
 
+  // eye points along the centre line. dir: 'y+', 'y-', 'x+', 'x-' = the way the walker goes and looks.
+  // Each: {s: metres walked, pt, axis, n}; factor(pt, axis, n, 0) gives the vertical daylight factor at the eye.
+  function eyePath(p, dir, count) {
+    const axis = dir[0] === 'x' ? 0 : 1, n = dir[1] === '+' ? 1 : -1;
+    const len = axis ? p.L : p.W, z = Math.min(1.6, p.H - 0.1);
+    return Array.from({ length: count }, (_, i) => {
+      const s = 0.5 + i * (len - 1) / (count - 1), a = n > 0 ? s : len - s;
+      return { s, axis, n, pt: axis ? [p.W / 2, a, z] : [a, p.L / 2, z] };
+    });
+  }
+
   function seedReset() { seed = 12345; }
 
-  root.Daylight = { geometry, patches, factor, seedReset };
+  root.Daylight = { geometry, patches, factor, eyePath, seedReset };
 })(typeof module !== 'undefined' ? module.exports : window);

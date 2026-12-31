@@ -23,7 +23,7 @@
 .table-wrap { overflow-x: auto; }
 #compare { border-collapse: collapse; width: 100%; max-width: 720px; }
 #compare th, #compare td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
-#profile { width: 100%; height: auto; }
+#profile, #eye { width: 100%; height: auto; }
 .lab details.note { margin-top: 24px; }
 
 @media (max-width: 860px) {
