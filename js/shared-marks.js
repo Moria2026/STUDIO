@@ -52,5 +52,5 @@ window.SharedMarks = (() => {
       remove: (ids) => fs.setDoc(ref, { ids: fs.arrayRemove(...ids) }, { merge: true }),
     };
   }
-  return { editUrl, editMode: editUrl || remembered, load, edit };
+  return { config: CONFIG, editUrl, editMode: editUrl || remembered, load, edit };
 })();

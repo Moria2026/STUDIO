@@ -15,20 +15,12 @@ function choices(key){
  const [title,...opts]=fields[key];
  return '<fieldset><legend>'+title+'</legend>'+opts.map((v,i)=>'<label><input type="'+(["ties","cues"].includes(key)?"checkbox":"radio")+'" name="'+key+'" value="'+v+'" '+(key==="kind"&&!i?"checked":"")+'><span>'+(key==="home"&&photos[i]?'<img alt="" src="images/history/'+photos[i]+'.webp">':'')+v+'</span></label>').join("")+'</fieldset>';
 }
-if(research){
- const columns=["age","years","ties","home","cues","change","comment","audioRef","places"];
- main.innerHTML='<small>תצוגת מחקר · סקיצה ריקה</small><h1>זהות בעיני התושבים</h1><p>אין תשובות. המסננים והייצוא מדגימים את מבנה המחקר בלבד.</p>'+
- ["age","years","ties"].map(k=>'<label>'+fields[k][0]+' <select><option>הכול</option>'+fields[k].slice(1).map(v=>'<option>'+v+'</option>').join("")+'</select></label>').join("")+
- '<div class="split"><div><h2>בחירות בתמונות ובבינוי</h2><p>אין נתונים לפילוח</p><h2>טקסט והקלטות</h2><p>אין תשובות להציג</p><button>תבנית CSV</button> <button>תבנית JSON</button></div><div><h2>מקומות שסומנו</h2><img src="images/history/map-2026.webp" alt="מפה ללא סימונים"></div></div>';
- main.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
- const data=i?JSON.stringify({version:1,fields,columns,placesSchema:{map:"map-2026.webp",x:"0..1 from left",y:"0..1 from top",kind:"kind",note:"string"},multi:["ties","cues"],audioRef:"optional private reference",responses:[]},null,2):"\ufeff"+columns.join(",")+"\r\n";
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data]));a.download="identity-template."+(i?"json":"csv");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
- });
-}else{
+// research.html: דף התוצאות נבנה ב-js/survey-results.js, ומכאן הוא משתמש רק ב-fields
+if(!research){
  main.innerHTML=`<small>זהות בעיני התושבים　 /　 <b id="step"></b></small>
  <form autocomplete="off">
  <section class="split"><div><h1>מה הקשר שלך לרמלה?</h1>
- <p>3–4 דקות · כל השאלות לבחירה. אין צורך בשם או בטלפון.<br>זו סקיצה. התשובות נשארות בדף בלבד ונמחקות בסיום.</p>
+ <p>3–4 דקות · כל השאלות לבחירה. אין צורך בשם או בטלפון.<br>התשובות נשמרות באופן אנונימי לצורכי מחקר, רק בסיום ובהסכמתך. הקלטות לא נשמרות.</p>
  ${choices("age")+choices("years")+choices("ties")}</div>
  <figure><img src="images/history/market-1963.webp" alt="השוק ברמלה"><figcaption>השוק ברמלה, 1963</figcaption></figure></section>
  <section><h1>איפה מרגישים בבית?</h1>${choices("home")+choices("cues")}</section>
@@ -42,9 +34,11 @@ if(research){
  <audio controls hidden></audio><button hidden type="button" id="erase">מחיקה</button></section>
  <section class="split"><div><h1>איפה נשאר זיכרון?</h1><p>אפשר לבחור סוג ולסמן עד שלושה מקומות במפה. במקלדת משתמשים בחצים וב־Enter.</p>
  ${choices("kind")}<div id="places"></div></div>
- <div id="city" tabindex="0" role="application" aria-label="מפת רמלה, חצים להזזה ואנטר לסימון"><img src="images/history/map-2026.webp" alt="רמלה"><i></i></div></section>
- </form><footer><button id="back">חזרה</button><button id="forward"></button></footer>
- <div id="done" hidden><h1>תודה על המבט שלך על רמלה</h1><p>התשובות נמחקו. שום דבר לא נשלח.</p><button>להתחלה</button></div>`;
+ <div id="city" tabindex="0" role="application" aria-label="מפת רמלה, חצים להזזה ואנטר לסימון"><img src="images/history/map-2026.webp" alt="רמלה"><i></i></div>
+ <label class="save-consent"><input type="checkbox" id="save-consent">אני מסכימ/ה שהתשובות יישמרו באופן אנונימי לצורכי מחקר</label></section>
+ </form>
+ <div id="save-msg" role="alert" hidden><span></span> <button type="button" id="skip">סיום בלי שמירה</button></div><footer><button id="back">חזרה</button><button id="forward"></button></footer>
+ <div id="done" hidden><h1>תודה על ההשתתפות!</h1><p></p><button>להתחלה</button></div>`;
  const q=s=>main.querySelector(s),form=q("form"),sections=[...form.querySelectorAll("section")];
  form.onsubmit=e=>e.preventDefault();
  const city=q("#city"),points=[];
@@ -94,21 +88,56 @@ if(research){
  };
  function reset(){clearAudio();form.reset();record.disabled=true;points.splice(0).forEach(p=>{p.dot.remove();p.row.remove()});x=y=50;q("#city i").removeAttribute("style")}
  window.addEventListener("pagehide",reset);
- let stage=0,nav;
+ let stage=0,nav,sending=false;
+ const saveConsent=q("#save-consent"),forward=q("#forward"),message=q("#save-msg");
+ // תשובות לשאלון. ההקלטה לא נכללת
+ function answers(){
+ const data=new FormData(form),one=k=>data.get(k)||"",round=n=>Math.round(n*10)/1000;
+ return {age:one("age"),years:one("years"),ties:data.getAll("ties"),home:one("home"),cues:data.getAll("cues"),change:one("change"),
+  comment:q("textarea").value.trim(),
+  places:points.map(p=>({x:round(parseFloat(p.dot.style.left)),y:round(parseFloat(p.dot.style.top)),kind:p.kind,note:p.row.querySelector("input").value.trim()}))};
+ }
+ function say(text){message.hidden=!text;message.querySelector("span").textContent=text}
+ // מסך התודה. רק מכאן מגיעים אליו, כדי שניווט בחיצים לא ימחק תשובות בלי לשמור
+ function done(note){
+ reset();say("");
+ q("#done p").textContent=note;
+ q("#done").hidden=false;form.hidden=q("footer").hidden=true;
+ q("#step").textContent="סיום";window.scrollTo(0,0);
+ stage=4;
+ }
+ async function finish(){
+ const a=answers();
+ if(!Object.values(a).some(v=>v.length))return done("לא סומנו תשובות, ולכן לא נשמר שאלון.");
+ if(!saveConsent.checked){say("כדי לשמור את השאלון צריך לסמן את תיבת ההסכמה.");saveConsent.focus();return}
+ stop();audio.pause();say("");
+ sending=true;forward.disabled=true;forward.textContent="שומר…";
+ try{
+  await window.SurveyStore.save(a);
+  done("התשובות שלך נשמרו באופן אנונימי ויעזרו לנו להבין את הזהות של רמלה.");
+ }catch(e){
+  console.error(e);
+  say("השמירה לא הצליחה. התשובות עדיין כאן, אפשר לנסות שוב.");
+  forward.textContent="לנסות שוב";
+ }
+ sending=false;forward.disabled=false;
+ }
  function show(i){
+ if(sending)return;
  if(i<0){if(integrated)location.href="participate.html#last";return}
- if(i>4)return;
+ if(i>3)return;
  if(stage===2&&i!==2){stop();audio.pause()}
  stage=i;
- if(i===4)reset();
- q("#done").hidden=i!==4;form.hidden=q("footer").hidden=i===4;
+ say("");
+ q("#done").hidden=true;form.hidden=q("footer").hidden=false;
  sections.forEach((s,j)=>s.hidden=j!==i);
- q("#step").textContent=i===4?"סיום":(i+1)+" מתוך 4 · "+titles[i];
- q("#back").hidden=!i&&!integrated;q("#forward").textContent=i===3?"סיום ומחיקת התשובות":"המשך ←";
- nav?.update(Math.min(i,3));window.scrollTo(0,0);
+ q("#step").textContent=(i+1)+" מתוך 4 · "+titles[i];
+ q("#back").hidden=!i&&!integrated;forward.textContent=i===3?"סיום ושמירת השאלון":"המשך ←";
+ nav?.update(i);window.scrollTo(0,0);
  }
  if(integrated)nav=window.createStudioBreadcrumb("זהות בעיני התושבים",titles.map((title,index)=>({title,index})),show);
- q("#back").onclick=()=>show(stage-1);q("#forward").onclick=()=>show(stage+1);q("#done button").onclick=()=>show(0);
+ q("#back").onclick=()=>show(stage-1);forward.onclick=()=>stage===3?finish():show(stage+1);q("#skip").onclick=()=>done("התשובות לא נשמרו.");
+ saveConsent.onchange=()=>say("");q("#done button").onclick=()=>show(0);
  document.addEventListener("keydown",e=>{
  if(e.repeat||e.defaultPrevented||e.target.closest("input,textarea,audio,.site-header")||!["ArrowDown","ArrowUp"].includes(e.key))return;
  e.preventDefault();show(stage+(e.key==="ArrowDown"?1:-1))

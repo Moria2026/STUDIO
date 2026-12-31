@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; media-src blob:; style-src 'self' 'unsafe-inline'">
-<title>זהות בעיני התושבים</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com; frame-src https://metro-ramle.firebaseapp.com; form-action 'none'; media-src blob:; style-src 'self' 'unsafe-inline'">
+<meta name="robots" content="noindex">
+<title>תוצאות הסקר · זהות בעיני התושבים</title>
 <link rel="stylesheet" href="css/fonts.css">
 
 <link rel="stylesheet" href="css/identity.css">
-<script defer src="js/identity.js"></script>
+<script defer src="js/shared-marks.js?v=20"></script>
+<script defer src="js/identity.js?v=survey-1"></script>
+<script defer src="js/survey-results.js"></script>
 </head>
 <body class="identity">
 
