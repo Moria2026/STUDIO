@@ -310,7 +310,22 @@
         if (abs(d[ax]) < 1e-6 || t < 0.0) { col = paper; done = true; }
         else o += d*(t + 0.002);
       }
-      if (!done && o.z >= uGround) {                        // above the street
+      if (!done && uCut.z > 0.5) {                          // ground hidden: the station stands free
+        bool air = findRegion(o) >= 0;
+        bool shell = abs(o.x) <= 13.15 && o.z >= 31.9 && o.z <= 58.53 && o.y >= -1.0 && o.y <= 151.0;
+        if (!air && shell) { col = toRadiance(soil(o)); done = true; }       // the cut frame and slabs
+        else if (!(air && (shell || o.z > 58.53))) {
+          // enter the hall; walls and roof that face the camera are left out (the light still counts them)
+          vec3 inv = 1.0/d, t0 = (vec3(-12.14, 0.01, 33.39) - o)*inv, t1 = (vec3(12.14, 149.99, 57.52) - o)*inv;
+          vec3 lo = min(t0, t1), hi = max(t0, t1);
+          float tn = max(max(max(lo.x, lo.y), lo.z), 0.0), tf = min(min(hi.x, hi.y), hi.z);
+          if (tn >= tf) { col = paper; done = true; }
+          else {
+            o += d*(tn + 0.003);
+            if (findRegion(o) < 0) { col = toRadiance(soil(o)); done = true; }
+          }
+        }
+      } else if (!done && o.z >= uGround) {                 // above the street
         if (d.z >= 0.0) { col = paper; done = true; }
         else {
           vec3 g = o + d*((uGround - o.z)/d.z);
@@ -427,7 +442,7 @@
         gl.uniform3fv(u('uEye'), o.camera.eye); gl.uniform3fv(u('uFwd'), o.camera.fwd);
         gl.uniform3fv(u('uRight'), o.camera.right); gl.uniform3fv(u('uUp'), o.camera.up);
       }
-      gl.uniform4f(u('uCut'), o.cut ? o.cut.axis : 0, o.cut ? o.cut.value : 0, 0, 0);
+      gl.uniform4f(u('uCut'), o.cut ? o.cut.axis : 0, o.cut ? o.cut.value : 0, o.cut && o.cut.hideGround ? 1 : 0, 0);
       gl.uniform2f(u('uRes'), buf.w, buf.h);
       const bind = (unit, name, tex) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u(name), unit); };
       bind(0, 'uPrev', src.tex);

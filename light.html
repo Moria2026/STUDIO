@@ -49,6 +49,7 @@
           <select id="cutAxis"><option value="y">לרוחב התחנה</option><option value="x">לאורך התחנה</option></select>
         </label>
         <label data-only="cut">הזזת החתך <input type="range" id="cutAt" min="-40" max="40" step="1" value="0"></label>
+        <label data-only="cut"><input type="checkbox" id="soil"> להציג קרקע</label>
         <label data-only="cut"><input type="checkbox" id="aux" checked> אור עזר לקריאת המודל</label>
         <label>מפלס
           <select id="level"><option value="platform">רציף</option><option value="mezz">קומת ביניים</option><option value="concourse">קונקורס</option></select>
@@ -109,6 +110,7 @@
         <li><b>סכמטי:</b> עובי התקרות, פתחי התקרות, המדרגות הנעות, הרכבת והאנשים. הכניסות המשופעות אינן במודל.</li>
         <li><b>האור:</b> דגימת קרניים עם החזרות, בלי תאורה מלאכותית, לכלוך או ריהוט, ולכן המציאות צפויה להיות שונה. לא נבדק מול Radiance או מדידה.</li>
         <li><b>שמש:</b> עוצמת השמש והשמיים הבהירים היא הערכה לצורך הדמיה. החזרות שמש ממראה מקורבות ונראות מגורגרות.</li>
+        <li><b>בלי קרקע:</b> כשהקרקע מוסתרת, גם הקירות והגג שפונים אל הצופה לא מצוירים, כדי לראות פנימה. חישוב האור לא משתנה.</li>
         <li><b>אור עזר:</b> בחתך אפשר להוסיף אור שאינו אור יום, כדי לקרוא את המודל. הוא לא נכלל במספרים.</li>
         <li><b>לא נבדק:</b> עשן ואש בחלל פתוח בין הרציף לרחוב, תשתיות, עתיקות, והקו החום שעובר בסמוך.</li>
       </ul>

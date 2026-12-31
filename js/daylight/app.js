@@ -196,6 +196,7 @@
       fwd = scale(dir, -1);
       tan = Math.tan(19 * Math.PI / 180);
     }
+    if (cut) cut.hideGround = !$('soil').checked;
     const r = norm(cross(fwd, [0, 0, 1])), u = cross(r, fwd);
     return { eye, fwd, right: scale(r, tan), up: scale(u, tan * aspect), r, u, tan, aspect, cut };
   }
@@ -377,6 +378,7 @@
   bind('stops', t => { view.stops = Number(t.value); });
   bind('falseColor', t => { view.falseColor = t.checked; $('legendBox').hidden = !t.checked; });
   bind('aux', () => {});
+  bind('soil', () => {});
 
   // legend
   const lg = $('legend').getContext('2d');
