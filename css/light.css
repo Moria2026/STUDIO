@@ -21,6 +21,8 @@
 .lab .pane h2 { margin: 0 0 8px; font-size: 1.15rem; display: flex; gap: 10px; align-items: center; }
 .pane h2 select { flex: 1; min-width: 0; font-size: 1rem; }
 .pane canvas { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; }
+.visual { display: grid; gap: 8px; }
+.lab .visual canvas.section { border: 1px solid var(--line); cursor: default; touch-action: auto; }
 .pane-note { font-size: .85rem; color: var(--brown); margin: 6px 0; min-height: 1.3em; }
 
 .controls { display: grid; gap: 4px; font-size: .92rem; }
@@ -30,7 +32,8 @@
 .ctl select { grid-column: span 2; min-width: 0; }
 .ctl output { font-variant-numeric: tabular-nums; }
 
-.five { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+.five { display: grid; gap: 14px; }
+.five .visual { grid-template-columns: 1fr 1fr; align-items: start; }
 .five figure { margin: 0; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); }
 .five figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; }
 .five button { font: inherit; font-weight: 400; font-size: .85rem; padding: 2px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); cursor: pointer; }
@@ -48,6 +51,6 @@
 
 @media (max-width: 860px) {
   .pair { grid-template-columns: 1fr; }
-  .five { grid-template-columns: 1fr; }
+  .five .visual { grid-template-columns: 1fr; }
   .ctl { grid-template-columns: 9em 1fr 4em; }
 }

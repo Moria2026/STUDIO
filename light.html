@@ -74,20 +74,26 @@
         <label><input type="checkbox" id="falseColor"> צבעים לפי כמות האור</label>
         <span id="legendBox" class="legend" hidden><canvas id="legend" width="220" height="30" aria-label="מקרא: מקדם אור יום באחוזים"></canvas></span>
       </div>
-      <p class="hint">גוררים כדי לסובב או להסתכל. בחתך גלגלת העכבר מקרבת. בגובה העין אפשר ללכת גם בחיצים, אחרי לחיצה על התמונה. התמונה מתחדדת כשלא נוגעים.</p>
+      <p class="hint">גוררים כדי לסובב או להסתכל. בחתך גלגלת העכבר מקרבת. בגובה העין אפשר ללכת גם בחיצים, אחרי לחיצה על התמונה. התמונה מתחדדת כשלא נוגעים.<br>ליד כל הדמיה יש חתך דרך הפתח: הצבע הוא כמות האור בנקודה (אחוז מהאור בחוץ, בשמיים מעוננים, בסולם לוגריתמי), והחצים מראים לאן האור זורם. שלושת המספרים בצד ימין הם האור בגובה העין ליד הפתח, ולכן הם גבוהים מהממוצע למפלס שבטבלה.</p>
 
       <div class="five" id="grid" hidden></div>
 
       <div class="pair" id="pair">
         <section class="pane">
           <h2>חלון א <select class="method" aria-label="שיטה בחלון א"></select></h2>
+          <div class="visual">
           <canvas width="640" height="440" tabindex="0" aria-label="מודל תלת-ממדי של התחנה, חלון א"></canvas>
+          <canvas class="section" width="640" height="440" role="img" aria-label="חתך התפזרות האור, חלון א"></canvas>
+          </div>
           <p class="pane-note"></p>
           <div class="controls"></div>
         </section>
         <section class="pane">
           <h2>חלון ב <select class="method" aria-label="שיטה בחלון ב"></select></h2>
+          <div class="visual">
           <canvas width="640" height="440" tabindex="0" aria-label="מודל תלת-ממדי של התחנה, חלון ב"></canvas>
+          <canvas class="section" width="640" height="440" role="img" aria-label="חתך התפזרות האור, חלון ב"></canvas>
+          </div>
           <p class="pane-note"></p>
           <div class="controls"></div>
         </section>
@@ -120,6 +126,7 @@
   <script src="js/daylight/station.js"></script>
   <script src="js/daylight/methods.js"></script>
   <script src="js/daylight/tracer.js"></script>
+  <script src="js/daylight/section.js"></script>
   <script src="js/daylight/app.js"></script>
 </body>
 </html>

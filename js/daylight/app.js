@@ -21,7 +21,7 @@
 
   // ---------- panes ----------
   const panes = [...document.querySelectorAll('.pane')].map((el, i) => ({
-    el, i, method: i ? 'cone' : 'glass', canvas: el.querySelector('canvas'), note: el.querySelector('.pane-note'),
+    el, i, method: i ? 'cone' : 'glass', canvas: el.querySelector('canvas'), section: el.querySelector('.section'), note: el.querySelector('.pane-note'),
     controls: el.querySelector('.controls'), select: el.querySelector('.method'),
     scene: null, packed: null, full: tracer.buffer(...FULL), low: tracer.buffer(...LOW), dirty: true,
   }));
@@ -30,7 +30,8 @@
   const tiles = KEYS.map(key => {
     const el = document.createElement('figure');
     el.innerHTML = `<figcaption><span>${METHODS[key].name}</span> <button type="button">פרמטרים</button></figcaption>` +
-      `<canvas width="640" height="440" tabindex="0" aria-label="מודל התחנה: ${METHODS[key].name}"></canvas>`;
+      `<div class="visual"><canvas width="640" height="440" tabindex="0" aria-label="מודל התחנה: ${METHODS[key].name}"></canvas>` +
+      `<canvas class="section" width="640" height="440" role="img" aria-label="חתך התפזרות האור: ${METHODS[key].name}"></canvas></div>`;
     $('grid').append(el);
     el.querySelector('button').addEventListener('click', () => {       // open this method in window A
       panes[0].select.value = key;
@@ -38,11 +39,49 @@
       setLayout('pair');
       panes[0].el.scrollIntoView({ behavior: 'smooth' });
     });
-    return { method: key, canvas: el.querySelector('canvas'), scene: null, packed: null,
+    return { method: key, canvas: el.querySelector('canvas'), section: el.querySelector('.section'), scene: null, packed: null,
              full: tracer.buffer(480, 330), low: tracer.buffer(240, 165), dirty: true };
   });
   const shown = () => view.layout === 'all' ? tiles : panes;
   let turn = 0;
+
+  // ---------- light-spread section next to every view ----------
+  const sections = {};                       // method -> { sig, image }
+  let sjob = null;
+  const sectionSig = key => JSON.stringify([params[key], view.cut.axis, view.cut.offset]);
+  function paintSections() {
+    for (const pane of shown()) {
+      const ctx = pane.section.getContext('2d'), s = sections[pane.method];
+      ctx.clearRect(0, 0, 640, 440);
+      if (s) ctx.drawImage(s.image, 0, 0);
+      if (!s || s.sig !== sectionSig(pane.method)) {
+        ctx.fillStyle = '#543B2B'; ctx.font = '16px SouthWest, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
+        ctx.fillText('מחשב את החתך…', 320, 40);
+      }
+    }
+  }
+  function runSection() {
+    if (sjob && sjob.sig !== sectionSig(sjob.key)) { sjob.set.free(); sjob = null; }
+    if (!sjob) {
+      const pane = shown().find(p => !sections[p.method] || sections[p.method].sig !== sectionSig(p.method));
+      if (!pane || performance.now() < queueAt) return false;
+      const key = pane.method, scene = build(key, params[key]);
+      const plan = DL.section.plan(scene, params[key], view.cut.axis, view.cut.offset);
+      sjob = { key, sig: sectionSig(key), scene, packed: tracer.pack(scene), plan, set: tracer.sensorSet(plan.sensors), steps: 0 };
+      paintSections();
+    }
+    for (let i = 0; i < 2 && sjob.steps < 48; i++, sjob.steps++) {
+      tracer.step(sjob.set.buf, sjob.packed, { mode: 1, sky: 0, bounces: 5, spp: 4, sensors: sjob.set });
+    }
+    if (sjob.steps === 8 || sjob.steps >= 48) {
+      const image = (sections[sjob.key] && sections[sjob.key].image) || document.createElement('canvas');
+      DL.section.draw(image, sjob.scene, sjob.plan, sjob.set.read());
+      sections[sjob.key] = { sig: sjob.steps >= 48 ? sjob.sig : null, image };
+      if (sjob.steps >= 48) { sjob.set.free(); sjob = null; }
+      paintSections();
+    }
+    return true;
+  }
 
   // ---------- numbers for all methods ----------
   const results = {}, queue = new Set(KEYS);
@@ -289,7 +328,7 @@
       ctx.drawImage(tracer.present(buf, exposure), 0, 0, FULL[0], FULL[1]);
       overlay(ctx, pane, cam);
     }
-    if (!moving) runJob();
+    if (!moving && !runSection()) runJob();
   }
 
   // ---------- input ----------
@@ -331,7 +370,7 @@
   [...panes, ...tiles].forEach(p => attach(p.canvas));
   function setLayout(layout) {
     view.layout = layout;
-    syncBar(); redraw();
+    syncBar(); redraw(); paintSections();
   }
   document.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layout)));
   for (const pane of panes) {
@@ -339,7 +378,7 @@
     pane.select.value = pane.method;
     pane.select.addEventListener('change', () => {
       pane.method = pane.select.value;
-      buildControls(pane); syncControls(pane); rebuild(pane); table(); chart();
+      buildControls(pane); syncControls(pane); rebuild(pane); table(); chart(); paintSections();
       movedAt = performance.now();
     });
   }
