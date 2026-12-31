@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const DL = root.DL || (root.DL = {});
-  const MAXR = 48,MAXO = 56, MAXP = 8;
+  const MAXR = 48, MAXO = 72, MAXP = 8;
 
   const VS = `#version 300 es
   void main(){ vec2 v = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(v*2.0-1.0, 0.0, 1.0); }`;
@@ -19,6 +19,7 @@
   uniform vec4 uGrid, uGridN;              // x0,y0,s,- | nx,ny,r,on
   uniform vec4 uCanopy;                    // shape, T, h, frame
   uniform float uGround;
+  uniform vec4 uLamp[8]; uniform int uNL; uniform float uLampLe;     // fibre exits: disks facing down
   uniform vec3 uAlbedo;                    // wall, floor, ceil
   uniform int uSky;                        // 0 overcast, 1 uniform, 2 clear + sun
   uniform vec3 uSun;
@@ -91,7 +92,7 @@
 
   // ---------- obstacles ----------
   struct Hit { float t; vec3 n; int kind; int mat; vec3 color; float param; float rough; };
-  // kind: 0 surface, 1 sky, 2 nothing.  mat: 0 diffuse, 1 mirror, 2 glass, 3 perforated
+  // kind: 0 surface, 1 sky, 2 nothing.  mat: 0 diffuse, 1 mirror, 2 glass, 3 perforated (4 = mirrored box)
 
   void obstacle(int i, vec3 o, vec3 d, inout Hit h){
     vec4 a = uOa[i], b = uOb[i], c = uOc[i];
@@ -110,13 +111,14 @@
       }
       return;
     }
-    float m = c.w < 0.5 ? b.w : 0.0;                           // sheared box (escalators)
+    float m = c.w < 0.5 || c.w > 3.5 ? b.w : 0.0;              // sheared box (escalators, mirrors)
     vec3 os = vec3(o.xy, o.z - m*(o.y - a.y)), ds = vec3(d.xy, d.z - m*d.y);
     vec3 inv = 1.0/ds, t0 = (a.xyz - os)*inv, t1 = (b.xyz - os)*inv, lo = min(t0,t1), hi = max(t0,t1);
     float tn = max(max(lo.x,lo.y),lo.z), tf = min(min(hi.x,hi.y),hi.z);
     if (tn > tf || tn <= 1e-4 || tn >= h.t) return;
     vec3 n = lo.x > lo.y && lo.x > lo.z ? vec3(-sign(ds.x),0.0,0.0) : lo.y > lo.z ? vec3(0.0,-sign(ds.y),0.0) : normalize(vec3(0.0, m*sign(ds.z), -sign(ds.z)));
     h.t = tn; h.n = n; h.mat = int(c.w); h.color = c.rgb; h.param = b.w; h.kind = 0;
+    if (h.mat == 4) { h.mat = 1; h.param = 0.0; h.rough = 0.01; }
   }
 
   Hit trace(vec3 o, vec3 d){
@@ -157,9 +159,12 @@
     if (uCanopy.x < -0.5) return 1.0;
     if (d.z <= 1e-4) return 0.0;
     vec3 p = o + d*((uGround - o.z)/d.z);
-    vec4 r = uPort[0]; vec2 u = (p.xy - r.xy)/r.zw; float ht = uCanopy.z;
+    vec4 r = uPort[0];
+    for (int i = 1; i < uNP; i++) if (all(lessThanEqual(abs(p.xy - uPort[i].xy), uPort[i].zw))) r = uPort[i];
+    vec2 u = (p.xy - r.xy)/r.zw; float ht = uCanopy.z;
     vec3 n = vec3(0.0,0.0,1.0);
-    if (uCanopy.x > 1.5) n = abs(u.x) > abs(u.y) ? normalize(vec3(sign(u.x)*ht/r.z, 0.0, 1.0)) : normalize(vec3(0.0, sign(u.y)*ht/r.w, 1.0));
+    if (uCanopy.x > 2.5) n = normalize(vec3(sign(u.x)*ht/r.z, 0.0, 1.0));
+    else if (uCanopy.x > 1.5) n = abs(u.x) > abs(u.y) ? normalize(vec3(sign(u.x)*ht/r.z, 0.0, 1.0)) : normalize(vec3(0.0, sign(u.y)*ht/r.w, 1.0));
     else if (uCanopy.x > 0.5) n = normalize(vec3(2.0*ht*u.x/r.z, 0.0, 1.0));
     float T = uCanopy.y * (1.0 - pow(1.0 - min(abs(dot(n,d)),1.0), 5.0));
     if (uCanopy.w > 0.01) { vec2 f = mod(p.xy - r.xy, uCanopy.w); if (f.x < 0.09 || f.y < 0.09) T *= 0.1; }
@@ -202,13 +207,15 @@
   vec3 radiance(vec3 o, vec3 d, vec3 n0, bool start, bool white, out float first, out vec3 reading){
     vec3 L = vec3(0.0), thr = vec3(1.0); bool spec = true, alive = true; int diffuse = 0, b = 0;
     first = 0.0; reading = vec3(0.0);
-    int pending = 0;                       // bit 1: ray to an opening, bit 2: ray to the sun
+    int pending = 0;                       // bit 1: ray to an opening, bit 2: ray to the sun, bit 4: ray to a lamp
+    vec3 ld = vec3(0.0), lc = vec3(0.0); float ldist = 0.0;
+    float gain = uMode == 1 ? 1.0 : (uSky == 2 && uSun.z > 0.0 ? SUN_E : 0.0);   // fibres carry direct sun only
     vec3 qo = vec3(0.0), qd = vec3(0.0), qc = vec3(0.0); float tr = 1.0; int hops = 0; bool fresh = true;
     vec3 so = vec3(0.0), pd = vec3(0.0), pc = vec3(0.0), sc = vec3(0.0);
-    for (int it = 0; it < 36; it++) {
+    for (int it = 0; it < 48; it++) {
       bool isShadow = pending != 0;
       if (isShadow && fresh) {
-        qo = so; qd = (pending & 1) != 0 ? pd : uSun; qc = (pending & 1) != 0 ? pc : sc; tr = 1.0; hops = 0; fresh = false;
+        qo = so; qd = (pending & 1) != 0 ? pd : (pending & 2) != 0 ? uSun : ld; qc = (pending & 1) != 0 ? pc : (pending & 2) != 0 ? sc : lc; tr = 1.0; hops = 0; fresh = false;
       }
       if (!isShadow && !alive) break;
       bool virtualHit = !isShadow && start && b == 0;
@@ -217,9 +224,11 @@
 
       if (isShadow) {                      // through glass and mesh, never via mirrors
         bool over = true;
-        if (h.kind == 1) L += qc * tr * aperture(qo, qd);
-        else if (h.kind == 0 && h.mat != 0 && hops < 3) { tr *= h.param; hops++; qo += qd*(h.t + 0.07); over = tr < 0.01; }
-        if (over) { pending &= (pending & 1) != 0 ? 2 : 0; fresh = true; }
+        bool lamp = (pending & 3) == 0;
+        if (lamp && h.kind == 0 && h.t >= ldist - 0.02) L += qc * tr;
+        else if (!lamp && h.kind == 1) L += qc * tr * aperture(qo, qd);
+        else if (h.kind == 0 && h.mat != 0 && hops < 3) { tr *= h.param; hops++; qo += qd*(h.t + 0.07); if (lamp) ldist -= h.t + 0.07; over = tr < 0.01; }
+        if (over) { pending &= (pending & 1) != 0 ? 6 : (pending & 2) != 0 ? 4 : 0; fresh = true; }
         continue;
       }
 
@@ -227,6 +236,14 @@
       if (virtualHit) { p = o; n = n0; a = vec3(1.0); b++; }
       else {
         if (h.kind == 2) { alive = false; continue; }
+        if (spec && uNL > 0 && d.z > 1e-4) {              // a lamp seen directly or in a mirror
+          bool seen = false;
+          for (int i = 0; i < uNL; i++) {
+            float t = (uLamp[i].z - o.z)/d.z;
+            if (t > 0.0 && t < h.t && length(o.xy + d.xy*t - uLamp[i].xy) <= uLamp[i].w) seen = true;
+          }
+          if (seen) { L += thr * uLampLe * gain; alive = false; continue; }
+        }
         if (h.kind == 1) {
           if (spec) {
             float T = aperture(o, d);
@@ -263,6 +280,13 @@
         if (c > 0.0 && w.z > 0.0) { pending |= 1; pd = w; pc = thr * a/PI * min(skyL(w) * c * w.z * A / max(d2, 0.4), vec3(12.0)); }
       }
       if (uSky == 2 && uSun.z > 0.0 && dot(n, uSun) > 0.0) { pending |= 2; sc = thr * a/PI * SUN_E * dot(n, uSun); }
+      if (uNL > 0 && gain > 0.0) {
+        int k = min(int(rnd()*float(uNL)), uNL - 1);
+        float rr = uLamp[k].w*sqrt(rnd()), an = 2.0*PI*rnd();
+        vec3 w = uLamp[k].xyz + vec3(rr*cos(an), rr*sin(an), 0.0) - po; float d2 = dot(w,w), len = sqrt(d2); w /= len;
+        float c = dot(n, w), area = float(uNL)*PI*uLamp[k].w*uLamp[k].w;
+        if (c > 0.0 && w.z > 0.0) { pending |= 4; ld = w; ldist = len; lc = thr * a/PI * min(uLampLe * gain * c * w.z * area / max(d2, 0.4), 12.0); }
+      }
       spec = false; diffuse++;
       thr *= a;
       float m = max(thr.x, max(thr.y, thr.z));
@@ -403,7 +427,7 @@
       const Ra = new Float32Array(MAXR * 4), Rb = new Float32Array(MAXR * 4), Rc = new Float32Array(MAXR * 4);
       sc.regions.forEach((r, i) => {
         const k = i * 4;
-        if (r.type === 'box') { Ra.set([...r.min, 0], k); Rb.set([...r.max, 0], k); }
+        if (r.type === 'box') { Ra.set([...r.min, 0], k); Rb.set([...r.max, 0], k); Rc[k + 3] = r.mirror || 0; }
         else if (r.type === 'cone') { Ra.set([r.x, r.y, r.z0, 1], k); Rb.set([r.r0, r.r1, r.z1, 0], k); Rc[k + 3] = r.mirror || 0; }
         else if (r.type === 'tube') { Ra.set([r.x, r.z, r.r, 2], k); Rb.set([r.y0, r.y1, 0, 0], k); }
         else { Ra.set([r.x0, r.y0, r.z0, 3], k); Rb.set([r.nx, r.ny, r.z1, 0], k); Rc.set([r.s, r.r, 0, 0], k); }
@@ -413,16 +437,18 @@
         const k = i * 4;
         if (o.type === 'mesh') { Oa.set([o.x, o.y, o.z0, 1], k); Ob.set([o.r0, o.r1, o.z1, o.open], k); Oc.set([o.rho, o.rough, 0, 1], k); }
         else {
-          const mat = o.mat === 'glass' ? 2 : o.mat === 'perforated' ? 3 : 0;
-          Oa.set([...o.min, 0], k); Ob.set([...o.max, mat ? o.param : o.slope || 0], k); Oc.set([...(o.color || [0, 0, 0]), mat], k);
+          const mat = o.mat === 'glass' ? 2 : o.mat === 'perforated' ? 3 : o.mat === 'mirror' ? 4 : 0;
+          Oa.set([...o.min, 0], k); Ob.set([...o.max, mat === 2 || mat === 3 ? o.param : o.slope || 0], k); Oc.set([...(o.color || [0, 0, 0]), mat], k);
         }
       });
       const P = new Float32Array(MAXP * 4), PS = new Float32Array(MAXP);
       sc.portals.forEach((p, i) => { P.set([p.cx, p.cy, p.hx, p.hy], i * 4); PS[i] = p.shape === 'disk' ? 1 : 0; });
-      const g = sc.grid, c = sc.canopy;
+      const g = sc.grid, c = sc.canopy, lamps = sc.lamps || [];
+      const Lm = new Float32Array(32);
+      lamps.forEach((l, i) => Lm.set([l.x, l.y, l.z, l.r], i * 4));
       return { Ra, Rb, Rc, Oa, Ob, Oc, P, PS, nr: sc.regions.length, no: sc.obstacles.length, np: sc.portals.length,
         grid: g ? [g.x0, g.y0, g.s, 0] : [0, 0, 1, 0], gridN: g ? [g.nx, g.ny, g.r, 1] : [0, 0, 0, 0],
-        canopy: [c.shape, c.T, c.h, c.frame], ground: sc.ground, albedo: [sc.albedo.wall, sc.albedo.floor, sc.albedo.ceil] };
+        canopy: [c.shape, c.T, c.h, c.frame], Lm, nl: lamps.length, lampL: sc.lampL || 0, ground: sc.ground, albedo: [sc.albedo.wall, sc.albedo.floor, sc.albedo.ceil] };
     }
 
     function step(buf, packed, o) {
@@ -434,6 +460,7 @@
       gl.uniform1i(u('uNR'), packed.nr); gl.uniform1i(u('uNO'), packed.no); gl.uniform1i(u('uNP'), packed.np);
       gl.uniform4fv(u('uGrid'), packed.grid); gl.uniform4fv(u('uGridN'), packed.gridN);
       gl.uniform4fv(u('uCanopy'), packed.canopy); gl.uniform1f(u('uGround'), packed.ground); gl.uniform3fv(u('uAlbedo'), packed.albedo);
+      gl.uniform4fv(u('uLamp'), packed.Lm); gl.uniform1i(u('uNL'), packed.nl); gl.uniform1f(u('uLampLe'), packed.lampL);
       gl.uniform1i(u('uSky'), o.sky); gl.uniform3fv(u('uSun'), o.sun || [0, 0, 1]);
       gl.uniform1i(u('uMode'), o.mode); gl.uniform1i(u('uFrame'), buf.frames + 1);
       gl.uniform1i(u('uBounces'), o.bounces); gl.uniform1i(u('uSpp'), o.spp || 1);

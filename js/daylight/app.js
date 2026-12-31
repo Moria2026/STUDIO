@@ -48,7 +48,8 @@
   // ---------- light-spread section next to every view ----------
   const sections = {};                       // method -> { sig, image }
   let sjob = null;
-  const sectionSig = key => JSON.stringify([params[key], view.cut.axis, view.cut.offset]);
+  const sectionAxis = key => METHODS[key].axis || view.cut.axis;     // some methods only read along the station
+  const sectionSig = key => JSON.stringify([params[key], sectionAxis(key), view.cut.offset]);
   function paintSections() {
     for (const pane of shown()) {
       const ctx = pane.section.getContext('2d'), s = sections[pane.method];
@@ -66,7 +67,8 @@
       const pane = shown().find(p => !sections[p.method] || sections[p.method].sig !== sectionSig(p.method));
       if (!pane || performance.now() < queueAt) return false;
       const key = pane.method, scene = build(key, params[key]);
-      const plan = DL.section.plan(scene, params[key], view.cut.axis, view.cut.offset);
+      const plan = DL.section.plan(scene, params[key], sectionAxis(key), view.cut.offset);
+      plan.fibre = METHODS[key].fibre;
       sjob = { key, sig: sectionSig(key), scene, packed: tracer.pack(scene), plan, set: tracer.sensorSet(plan.sensors), steps: 0 };
       paintSections();
     }
@@ -91,7 +93,9 @@
     const key = queue.values().next().value;
     queue.delete(key);
     const scene = build(key, params[key]);
-    job = { key, scene, packed: tracer.pack(scene), set: tracer.sensorSet(sensors(view.level)), steps: 0 };
+    job = { key, scene, packed: tracer.pack(scene), set: null, steps: 0 };
+    // no floor sensors over an opening: just below them there is air, not a slab
+    job.set = tracer.sensorSet(sensors(view.level).filter(q => q.set === 'eye' || !DL.section.air(scene, [q.p[0], q.p[1], q.p[2] - 0.2])));
   }
   function runJob() {
     if (!job) { if (!queue.size || performance.now() < queueAt) return; startJob(); }
@@ -115,17 +119,17 @@
     const cols = [['קונקורס: ממוצע', r => pct(r.concourse.mean)], ['קונקורס: שטח עם 2% ומעלה', r => Math.round(r.concourse.lit * 100) + '%'],
       ['רציף: ממוצע', r => pct(r.platform.mean)], ['רציף: הנקודה הבהירה', r => pct(r.platform.max)],
       ['רציף: שטח עם 2% ומעלה', r => Math.round(r.platform.lit * 100) + '%'],
-      ['בגובה העין: ממוצע', r => pct(r.eye.mean)], ['בגובה העין: שיא', r => pct(r.eye.max)], ['פתח ברחוב', r => Math.round(r.area) + ' מ"ר']];
+      ['בגובה העין: ממוצע', r => pct(r.eye.mean)], ['בגובה העין: שיא', r => pct(r.eye.max)], ['פתח / איסוף ברחוב', r => Math.round(r.area) + ' מ"ר']];
     let html = '<tr><th>שיטה</th>' + cols.map(c => `<th>${c[0]}</th>`).join('') + '</tr>';
     for (const key of KEYS) {
       const r = results[key], on = panes.findIndex(p => p.method === key);
-      html += `<tr class="${on >= 0 ? 'on on' + on : ''}"><th>${METHODS[key].name}${on >= 0 ? ` <small>חלון ${on ? 'ב' : 'א'}</small>` : ''}</th>` +
+      html += `<tr class="${on >= 0 ? 'on on' + on : ''}"><th>${METHODS[key].name}${METHODS[key].fibre ? ' *' : ''}${on >= 0 ? ` <small>חלון ${on ? 'ב' : 'א'}</small>` : ''}</th>` +
         cols.map(c => `<td>${r ? c[1](r) : '…'}</td>`).join('') + '</tr>';
     }
     $('compare').innerHTML = html;
   }
   function chart() {
-    const c = $('eyeChart'), ctx = c.getContext('2d'), w = c.width, h = c.height, l = 70, r = 20, t = 24, b = 46;
+    const c = $('eyeChart'), ctx = c.getContext('2d'), w = c.width, h = c.height, l = 70, r = 45, t = 24, b = 46;
     ctx.clearRect(0, 0, w, h);
     const lines = panes.map(p => results[p.method] && results[p.method].line);
     const ymax = Math.max(0.005, ...lines.filter(Boolean).flat().map(q => q.v)) * 1.1;
@@ -183,10 +187,15 @@
       row.hidden = !!d.show && !d.show(p);
       if (out) out.textContent = d.unit === '%' ? Math.round(p[d.k] * 100) + '%' : p[d.k] + d.unit;
     }
-    const notes = [METHODS[pane.method].cases ? 'תקדימים: ' + METHODS[pane.method].cases : ''];
+    const m = METHODS[pane.method];
+    const notes = [m.cases ? 'תקדימים: ' + m.cases : ''];
     const width = pane.method === 'trench' || pane.method === 'glass' ? p.W : pane.method === 'cone' ? p.bot : pane.method === 'mesh' ? p.D : 0;
     if (width > maxWidth(p.level)) notes.push('מתחת לקונקורס הפתח בתקרה מוגבל ל-10 מ\', כדי לעבור בין המנהרות.');
     pane.note.textContent = notes.filter(Boolean).join(' · ');
+    if (m.src) {
+      const extra = m.fibre ? '<br><b>שימו לב:</b> בשמיים מעוננים אין כאן אור, כי ריכוז עובד רק בשמש ישירה. כדי לראות תמונה בוחרים "בהירים עם שמש". המספרים והחתך הם אחוז מאור השמש הישיר.' : '';
+      pane.note.insertAdjacentHTML('beforeend', `<span class="src"><b>מהמקור:</b> ${m.src}<br><b>הנחה שלי:</b> ${m.assume} <a href="${m.url}" target="_blank" rel="noopener">למקור</a>${extra}</span>`);
+    }
   }
 
   function rebuild(pane) {
@@ -222,7 +231,7 @@
       const c = view.cut, { az, el } = c;
       let target, dir, dist;
       if (c.axis === 'y') {
-        const at = params[pane.method].pos + c.offset;
+        const at = DL.section.centre(pane.scene, params[pane.method]) + c.offset;
         target = [0, at, 57]; dist = 108 * c.zoom;
         dir = [Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)];
         cut = { axis: 1, value: at };
@@ -283,14 +292,23 @@
       label(`${name} +${z.toFixed(2)}`, onCut(cross_ ? -21 : 10, z), cross_ ? 'right' : 'left');
     }
     ctx.setLineDash([]);
+    if (s.duct) {                                               // outline of the mirrored duct
+      const d = s.duct;
+      ctx.strokeStyle = '#2E78C8'; ctx.lineWidth = 1.2;
+      for (const x of [-d.x, d.x]) line([[x, d.y0, d.z0], [x, d.y1, d.z0], [x, d.y1, d.z1], [x, d.y0, d.z1], [x, d.y0, d.z0]]);
+      for (const y of [d.y0, d.y1]) for (const z of [d.z0, d.z1]) line([[-d.x, y, z], [d.x, y, z]]);
+    }
+    ctx.strokeStyle = '#2E78C8'; ctx.lineWidth = 3;
+    for (const l of s.lamps || []) line(cross_ ? [[l.x - l.r, l.y, l.z], [l.x + l.r, l.y, l.z]] : [[0, l.y - l.r, l.z], [0, l.y + l.r, l.z]]);
     if (cross_) {
       ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2;
       for (const x of [-L.track, L.track]) line(Array.from({ length: 33 }, (_, i) => onCut(x + L.tubeR * Math.cos(i / 16 * Math.PI), L.tubeZ + L.tubeR * Math.sin(i / 16 * Math.PI))));
       label(`עומק הרציף ${(s.ground - L.platform).toFixed(1)} מ'`, onCut(21, (s.ground + L.platform) / 2), 'right');
       ctx.strokeStyle = '#F037B0'; ctx.lineWidth = 1; line([onCut(17, s.ground), onCut(17, L.platform)]);
     }
-    if (s.canopy.shape >= 0) {                                  // glass roof above street level
-      const r = s.portals[0], g = s.ground, hh = s.canopy.h;
+    if (s.canopy.shape >= 0) for (const r of s.portals) {       // glass roof above street level
+      const g = s.ground, hh = s.canopy.h;
+      if (cross_ && Math.abs(at - r.cy) > r.hy + 1) continue;
       ctx.strokeStyle = '#2E78C8'; ctx.lineWidth = 1.6;
       if (cross_) {
         const y = Math.max(r.cy - r.hy, Math.min(at, r.cy + r.hy));

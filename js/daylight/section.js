@@ -31,10 +31,15 @@
   };
 
   // the plane of the section. axis 'y': cross section at y = at.  axis 'x': long section at x = at.
-  function frame(scene, params, axis, offset) {
+  // where the cross section passes: through a row of holes or an opening, not between them
+  function centreOf(scene, params) {
     let centre = params.pos;
     if (scene.grid) centre = scene.grid.y0 + (Math.floor(scene.grid.ny / 2) + 0.5) * scene.grid.s;
     else if (scene.portals.length > 1) centre = scene.portals.reduce((a, p) => Math.abs(p.cy - params.pos) < Math.abs(a - params.pos) ? p.cy : a, scene.portals[0].cy);
+    return centre;
+  }
+  function frame(scene, params, axis, offset) {
+    const centre = centreOf(scene, params);
     const cross = axis === 'y', at = cross ? centre + offset : offset * 0.2;
     const mid = cross ? 0 : params.pos;
     const world = (a, z) => cross ? [a, at, z] : [at, a, z];
@@ -147,13 +152,18 @@
         line([[o.min[0], o.min[2]], [o.min[0], o.max[2]]], '#2E78C8', 1.5);
       }
     }
-    if (scene.canopy.shape >= 0) {
-      const r = scene.portals[0], g = scene.ground, hh = scene.canopy.h, shape = scene.canopy.shape;
+    if (scene.canopy.shape >= 0) for (const r of scene.portals) {
+      if (f.cross && (f.at < r.cy - r.hy || f.at > r.cy + r.hy)) continue;
+      const g = scene.ground, hh = scene.canopy.h, shape = scene.canopy.shape;
       const c = f.cross ? r.cx : r.cy, half = f.cross ? r.hx : r.hy;
       const pts = !f.cross ? [[c - half, g], [c - half + (shape === 2 ? r.hy : 0), g + hh], [c + half - (shape === 2 ? r.hy : 0), g + hh], [c + half, g]]
         : shape === 1 ? Array.from({ length: 21 }, (_, i) => { const u = i / 10 - 1; return [c + u * half, g + hh * (1 - u * u)]; })
           : [[c - half, g], [c, g + hh], [c + half, g]];
       line(pts, '#2E78C8', 2);
+    }
+    for (const l of scene.lamps || []) {                       // fibre exits
+      const c = f.cross ? l.x : l.y;
+      if (!f.cross || Math.abs(f.at - l.y) <= l.r) line([[c - l.r, l.z], [c + l.r, l.z]], '#2E78C8', 4);
     }
     line([[f.a0, scene.ground], [f.a0 + W / SCALE, scene.ground]], 'rgba(0,0,0,.5)', 1);
     if (f.cross) for (const x of [-L.track, L.track]) {
@@ -174,6 +184,7 @@
       const g = near(Math.floor((centreA - 3.6 - f.a0) / CELL), Math.floor((z + 1.6 - Z0) / CELL));
       if (g) tag((100 * g.mean).toFixed(g.mean < 0.00995 ? 2 : 1) + '%', W - 66, Y(z) - 6);
     }
+    if (plan_.fibre) tag('% מאור השמש הישיר, ביום בהיר', 8, 38);
     tag(f.cross ? `חתך לרוחב, ${Math.round(f.at)} מ' מתחילת התחנה` : 'חתך לאורך התחנה', 8, 18);
     // scale
     for (let i = 0; i < 180; i++) {
@@ -184,5 +195,5 @@
     for (const v of [0.0001, 0.001, 0.01, 0.1, 0.5]) ctx.fillText(+(v * 100).toFixed(2) + '%', W - 190 + (Math.log10(v) - LO) / (HI - LO) * 179, H - 8);
   }
 
-  DL.section = { plan, draw };
+  DL.section = { plan, draw, centre: centreOf, air };
 })(window);
