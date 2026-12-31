@@ -1,0 +1,30 @@
+body.identity{margin:0;background:#fff;color:#242424;font:17px/1.4 SouthWest,Arial,sans-serif}
+#experience{max-width:1160px;width:90%;margin:4vh auto;direction:rtl;text-align:right}
+#experience *{box-sizing:border-box}
+#experience [hidden]{display:none!important}
+#experience small{border-bottom:1px solid #bbb;display:block;padding-bottom:10px;margin-bottom:24px;color:#555}
+#experience small b{color:#a42f60}
+#experience h1{font-size:clamp(30px,4vw,58px);line-height:1.1;letter-spacing:-.03em;margin:0 0 16px;color:#222}
+#experience .split{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:4vw}
+#experience figure{margin:0}
+#experience img{width:100%;display:block}
+#experience figcaption{font-size:15px;padding:6px 0}
+#experience fieldset{border:none;margin:18px 0;padding:0;min-width:0}
+#experience legend{font-size:20px;font-weight:bold;margin-bottom:6px}
+#experience label{display:inline-block;margin:3px;cursor:pointer}
+#experience :is(button,select,textarea,input),#experience label span{border:1px solid #ccc;border-radius:3px;background:white;color:#222;padding:7px 12px;font:inherit;cursor:pointer;display:inline-block;max-width:100%}
+#experience label:has(span) input{position:absolute;opacity:0;width:1px}
+#experience input:focus-visible+span{outline:2px solid}
+#experience input:checked+span,#experience button:hover,#experience label:hover span{border-color:#ae3062;background:#fff3f8;color:#96214f}
+#experience label:has(img){width:31%}
+#experience label span:has(img){width:100%;padding:5px}
+#experience label img{height:clamp(100px,21vw,260px);object-fit:cover;margin-bottom:5px}
+#experience textarea{display:block;width:100%;cursor:text}
+#experience button:disabled{opacity:.5}
+#experience footer{display:flex;border-top:1px solid #ddd;margin-top:24px;padding:15px 0;background:none;position:static}
+#experience #forward{margin-right:auto;background:#222;color:white;padding-inline:28px}
+#city{position:relative;cursor:crosshair}
+#city b,#city i{position:absolute;transform:translate(-50%,-50%);left:50%;top:50%;border-radius:100%;background:#ac215b;color:white;text-align:center;width:26px;height:26px;border:1px solid white;pointer-events:none}
+#city i{background:transparent;border:2px solid;display:none;color:black}
+#city:focus-visible i{display:block}
+@media(max-width:700px){#experience .split{grid-template-columns:1fr;gap:16px}#experience{margin-top:18px}#experience label:has(img){width:46%}#experience section:first-child img{height:130px;object-fit:cover}#experience fieldset{margin:10px 0}#experience label span{padding:6px 9px}}
