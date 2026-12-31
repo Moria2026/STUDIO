@@ -83,3 +83,6 @@ body.identity{margin:0;background:white;color:#222;font:17px/1.4 SouthWest,Arial
 }
 
 #experience .pick:is([data-id="r181"],[data-id="r108"],[data-id="w137"]) img{object-position:center 88%}
+
+#experience .photos.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#experience .photos.pair .pick img{height:auto;aspect-ratio:1;object-fit:contain;background:#fff}
