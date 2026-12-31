@@ -173,3 +173,6 @@
 .pl-fold[aria-expanded="true"]::before { transform: translateY(2px) rotate(225deg); }
 .pl-row:has(input:not(:checked)) .pl-fold { visibility: hidden; }
 .pl-all[open] { padding-bottom: 8px; }
+
+/* no focus frame around a line or area clicked on the map (not keyboard focusable) */
+#planner-map path.leaflet-interactive:focus { outline: none; }

@@ -148,7 +148,7 @@
     st.marker = L.marker(latlng, { draggable: false, icon: stationIcon(line.sys.color, !extra.added && (st.props.origin === "strategic" || st.props.status === "בבניה")), zIndexOffset: 500 })
       .bindTooltip(() => [st.name, st.props.status === "נוסעים" ? "קיימת" : st.props.status || (st.props.origin === "strategic" ? "מתוכננת" : "")].filter(Boolean).join(" · "), { direction: "top", offset: [0, -8] })
       .on("click", (e) => { L.DomEvent.stopPropagation(e); if (!adding && !pencil) openPopup(st); })
-      .on("dragend", () => { st.latlng = [st.marker.getLatLng().lat, st.marker.getLatLng().lng]; refresh(line); })
+      .on("dragend", () => { remember(line); st.latlng = [st.marker.getLatLng().lat, st.marker.getLatLng().lng]; refresh(line); updateButtons(); })
       .addTo(groups[line.sys.id].stations);
     line.stations.push(st);
     return st;
@@ -234,13 +234,19 @@
     div.className = "pl-popup";
     div.innerHTML = `<label>שם התחנה<br><input type="text"></label><br><button type="button" data-a="ok">שמירה</button><button type="button" data-a="del">מחיקה</button>`;
     div.querySelector("input").value = st.name;
-    div.querySelector('[data-a="ok"]').onclick = () => { st.name = div.querySelector("input").value.trim() || st.name; map.closePopup(); };
+    div.querySelector('[data-a="ok"]').onclick = () => {
+      const name = div.querySelector("input").value.trim();
+      if (name && name !== st.name) { remember(st.line); st.name = name; updateButtons(); }
+      map.closePopup();
+    };
     div.querySelector('[data-a="del"]').onclick = () => {
       map.closePopup();
+      remember(st.line);
       st.marker.remove();
       st.line.stations = st.line.stations.filter((x) => x !== st);
       if (!st.added) st.line.removed.push(st);
       refresh(st.line);
+      updateButtons();
     };
     L.popup().setLatLng(st.marker.getLatLng()).setContent(div).openOn(map);
   }
@@ -321,7 +327,9 @@
     const path = curPath(line);
     const pr = project(path, [ll.lat, ll.lng]);
     path.splice(Math.floor(pr.pos) + 1, 0, pr.pt);
+    remember(line);
     commitRoute(line, path);
+    updateButtons();
   }
 
   function showHandles() {
@@ -338,11 +346,12 @@
         icon: L.divIcon({ className: "", html: '<div class="pl-vertex"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }),
       }).addTo(vertexLayer);
       m.bindTooltip("גררו להזזה · לחיצה כפולה למחיקה", { direction: "top", offset: [0, -6] });
+      m.on("dragstart", () => remember(selected)); // לפני שהגרירה משנה את הקו
       m.on("drag", () => { path[i] = [m.getLatLng().lat, m.getLatLng().lng]; selected.layer.setLatLngs(path); });
-      m.on("dragend", () => commitRoute(selected, path));
+      m.on("dragend", () => { commitRoute(selected, path); updateButtons(); });
       m.on("dblclick", (e) => {
         L.DomEvent.stopPropagation(e);
-        if (path.length > 2) { path.splice(i, 1); commitRoute(selected, path); }
+        if (path.length > 2) { remember(selected); path.splice(i, 1); commitRoute(selected, path); updateButtons(); }
       });
     });
   }
@@ -352,7 +361,7 @@
   // ---------- עיפרון: שרטוט חופשי של קטע בתוואי ----------
   const SNAP_PX = 25;
   let pencil = false;
-  let history = []; // מצב הקו לפני כל שרטוט, לביטול
+  let history = []; // מצב הקו לפני כל פעולת עריכה, לביטול
   let stroke = null; // { id, pts: [נקודות מסך], preview }
   const pointers = new Set();
   const px = (ll) => map.latLngToContainerPoint(ll);
@@ -396,10 +405,7 @@
     const path = curPath(line);
     const res = reshape(path, draw);
     if (res.error) return say(res.error);
-    history.push({
-      line, custom: line.custom, shown: path,
-      stations: line.stations.map((s) => ({ s, latlng: s.latlng.slice(), ref: s.ref && s.ref.slice(), pos: s.pos, proj: s.proj })),
-    });
+    remember(line);
     // תחנות על הקטע שהוחלף (כולל קצה שהוארך) עוברות לתוואי החדש
     line.stations.forEach((s) => {
       const pos = project(path, s.latlng).pos;
@@ -412,21 +418,34 @@
     updateButtons();
   }
 
+  // צילום מצב של קו לפני פעולה: התוואי, רשימת התחנות ומה ששמור בכל תחנה
+  function remember(line) {
+    history.push({
+      line, custom: line.custom, follow: line.follow, shown: curPath(line), removed: line.removed.slice(),
+      stations: line.stations.map((s) => ({ s, name: s.name, latlng: s.latlng.slice(), ref: s.ref && s.ref.slice(), pos: s.pos, proj: s.proj })),
+    });
+  }
+
   function undo() {
     const h = history.pop();
     if (!h) return;
-    h.line.custom = h.custom;
-    h.stations.forEach(({ s, latlng, ref, pos, proj }) => {
-      if (!h.line.stations.includes(s)) return; // נמחקה אחרי השרטוט
-      Object.assign(s, { latlng, ref, pos, proj });
+    map.closePopup();
+    const kept = new Set(h.stations.map((x) => x.s));
+    h.line.stations.filter((s) => !kept.has(s)).forEach((s) => s.marker.remove()); // נוספו אחרי הצילום
+    const group = groups[h.line.sys.id];
+    h.stations.filter(({ s }) => !h.line.stations.includes(s)).forEach(({ s }) => {
+      s.marker.addTo(group.stations); // נמחקו אחרי הצילום
+      s.marker.setOpacity(h.line === selected ? 1 : 0.55);
+      if (s.marker.dragging) h.line === selected ? s.marker.dragging.enable() : s.marker.dragging.disable();
+    });
+    h.line.stations = h.stations.map(({ s, name, latlng, ref, pos, proj }) => {
+      Object.assign(s, { name, latlng, ref, pos, proj });
       s.marker.setLatLng(latlng);
+      return s;
     });
-    // תחנות שנוספו אחרי השרטוט מקבלות מיקום מחדש על התוואי ששוחזר
-    h.line.stations.filter((s) => !h.stations.some((x) => x.s === s)).forEach((s) => {
-      const pr = project(base(h.line), s.latlng);
-      s.pos = pr.pos;
-      s.proj = pr.pt;
-    });
+    h.line.removed = h.removed;
+    h.line.custom = h.custom;
+    h.line.follow = h.follow;
     h.line.layer.setLatLngs(h.shown);
     showHandles();
     renderPanel();
@@ -888,12 +907,13 @@
   // ---------- הוספת תחנה ----------
   map.on("click", (e) => {
     if (!adding || !selected) return;
+    remember(selected);
     const st = addStation(selected, `תחנה חדשה ${++newCount}`, [e.latlng.lat, e.latlng.lng], { added: true });
     st.origName = st.name;
     st.marker.dragging.enable();
     adding = false;
-    updateButtons();
     refresh(selected);
+    updateButtons();
     openPopup(st);
   });
   let newCount = 0;
@@ -914,7 +934,16 @@
     updateButtons();
     showHandles();
   });
-  $("#follow-stations").onchange = (e) => { if (selected) { selected.follow = e.target.checked; refresh(selected); } };
+  $("#follow-stations").onchange = (e) => { if (selected) { remember(selected); selected.follow = e.target.checked; refresh(selected); updateButtons(); } };
+  // חלון מידע שנפתח מתחת לכותרת הדביקה (כשהדף גלול) נגלל לתוך המסך
+  map.on("popupopen", (e) => {
+    setTimeout(() => {
+      const box = e.popup.getElement(), header = document.querySelector(".site-header");
+      if (!box || !header) return;
+      const over = box.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 8;
+      if (over < 0) window.scrollBy({ top: over, behavior: "smooth" });
+    }, 300); // אחרי ההזזה האוטומטית של המפה
+  });
   $("#btn-add").onclick = () => { adding = !adding; if (adding) pencil = false; updateButtons(); };
   $("#btn-reset-line").onclick = () => {
     if (selected && confirm(`לאפס את הקו "${selected.name}" למקור?`)) resetLine(selected);

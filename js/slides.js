@@ -576,7 +576,10 @@
   function bind() {
     document.addEventListener("keydown", (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented ||
-          e.target.closest?.("input, textarea, select, button, [contenteditable=true]")) return;
+          e.target.closest?.("input, textarea, select, [contenteditable=true]")) return;
+      // על כפתור (למשל אחרי סגירת תפריט) החיצים ממשיכים לדפדף. רווח נשאר להפעלת הכפתור, ובתפריט פתוח לא מדפדפים
+      const button=e.target.closest?.("button");
+      if(button&&(e.key===" "||button.getAttribute("aria-expanded")==="true"||button.closest(".metro-section-nav, .site-nav"))) return;
       if(e.key==="Escape"&&nearest()===heritageIndex&&heritageMap?.stage>=0){heritageMap.clear();return;}
       if(e.key==="Escape"&&nearest()===stationIndex&&stationMap?.stage>=0){stationMap.clear();return;}
       if (e.key === "Escape" && nearest() === mapIndex && metroMap?.stage >= 0) { metroMap.clear(); return; }

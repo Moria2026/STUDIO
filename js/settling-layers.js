@@ -131,8 +131,11 @@
   function keydown(event){
     if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.repeat)return;
     if(event.target instanceof HTMLElement && event.target.matches("input,textarea,select,[contenteditable='true']"))return;
-    if(event.key==="ArrowDown"||event.key==="PageDown"){event.preventDefault();goTo(current+1);}
-    else if(event.key==="ArrowUp"||event.key==="PageUp"){event.preventDefault();goTo(current-1);}
+    // אותם מקשים כמו בשאר המצגות: שמאלה ורווח = הבא, ימינה = הקודם
+    const button=event.target instanceof Element&&event.target.closest("button");
+    if(button&&(event.key===" "||button.getAttribute("aria-expanded")==="true"||button.closest(".metro-section-nav, .site-nav")))return;
+    if(["ArrowDown","PageDown","ArrowLeft"," "].includes(event.key)){event.preventDefault();goTo(current+1);}
+    else if(["ArrowUp","PageUp","ArrowRight"].includes(event.key)){event.preventDefault();goTo(current-1);}
   }
   function wheel(event){
     if(current>2||event.ctrlKey||event.shiftKey||Math.abs(event.deltaY)<2)return;
