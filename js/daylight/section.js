@@ -55,7 +55,7 @@
   }
 
   // values: irradiance per sensor, six per cell
-  function draw(canvas, scene, plan_, values) {
+  function draw(canvas, scene, plan_, values, zoom = 1) {
     const { f, na, nz, cells } = plan_;
     const grid = new Array(na * nz).fill(null);
     cells.forEach((c, k) => {
@@ -72,7 +72,7 @@
       return null;
     };
 
-    canvas.width = W; canvas.height = H;
+    canvas.width = W * zoom; canvas.height = H * zoom;
     const ctx = canvas.getContext('2d');
     const img = ctx.createImageData(W, H);
     for (let py = 0; py < H; py += PX) for (let px = 0; px < W; px += PX) {
@@ -94,7 +94,12 @@
         img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
       }
     }
-    ctx.putImageData(img, 0, 0);
+    const base = document.createElement('canvas');
+    base.width = W; base.height = H;
+    base.getContext('2d').putImageData(img, 0, 0);
+    ctx.scale(zoom, zoom);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(base, 0, 0);
 
     const X = a => (a - f.a0) * SCALE, Y = z => H - (z - Z0) * SCALE;
     const line = (pts, col, width) => {

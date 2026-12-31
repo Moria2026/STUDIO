@@ -6,6 +6,7 @@
   const { METHODS, COMMON, defaults, build, maxWidth } = DL.methods;
   const KEYS = Object.keys(METHODS);
   const $ = id => document.getElementById(id);
+  const GROUPS = [['מהמצגת (1–5)', KEYS.slice(0, 5)], ['לפי ניסויים ומקרים (6–10)', KEYS.slice(5)]];
 
   const tracer = DL.tracer.create();
   if (!tracer) { $('unsupported').hidden = false; $('app').hidden = true; return; }
@@ -28,23 +29,28 @@
   }));
 
   // ---------- all five together: one small view per method, same camera ----------
-  const tiles = KEYS.map(key => {
+  const tiles = KEYS.map((key, i) => {
+    const group = GROUPS.find(g => g[1][0] === key);
+    if (group) $('grid').insertAdjacentHTML('beforeend', `<h3 class="group-head">${group[0]}</h3>`);
     const el = document.createElement('figure');
-    el.innerHTML = `<figcaption><span>${METHODS[key].name}</span> <button type="button">פרמטרים</button></figcaption>` +
+    el.innerHTML = `<figcaption><span>${METHODS[key].name}</span> <span><button type="button" class="open">פרמטרים</button> <button type="button" data-save="png">PNG</button> <button type="button" data-save="csv">CSV רשת</button></span></figcaption>` +
       `<div class="visual"><canvas width="640" height="440" tabindex="0" aria-label="מודל התחנה: ${METHODS[key].name}"></canvas>` +
       `<canvas class="section" width="640" height="440" role="img" aria-label="חתך התפזרות האור: ${METHODS[key].name}"></canvas></div>`;
     $('grid').append(el);
-    el.querySelector('button').addEventListener('click', () => {       // open this method in window A
+    el.querySelector('.open').addEventListener('click', () => {       // open this method in window A
       panes[0].select.value = key;
       panes[0].select.dispatchEvent(new Event('change'));
       setLayout('pair');
       panes[0].el.scrollIntoView({ behavior: 'smooth' });
     });
-    return { method: key, canvas: el.querySelector('canvas'), section: el.querySelector('.section'), scene: null, packed: null,
+    el.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => save(b.dataset.save, tiles[i])));
+    return { el, method: key, canvas: el.querySelector('canvas'), section: el.querySelector('.section'), scene: null, packed: null,
              full: tracer.buffer(480, 330), low: tracer.buffer(240, 165), dirty: true };
   });
   const shown = () => view.layout === 'all' ? tiles : panes;
   let turn = 0;
+  // only what is on the screen is computed and drawn
+  const onScreen = p => { const r = p.el.getBoundingClientRect(); return r.width > 0 && r.bottom > -100 && r.top < innerHeight + 100; };
 
   // ---------- light-spread section next to every view ----------
   const sections = {};                       // method -> { sig, image }
@@ -58,25 +64,25 @@
       if (s) ctx.drawImage(s.image, 0, 0);
       if (!s || s.sig !== sectionSig(pane.method)) {
         ctx.fillStyle = '#543B2B'; ctx.font = '16px SouthWest, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
-        ctx.fillText('מחשב את החתך…', 320, 40);
+        ctx.fillText(`מחשב את החתך…${sjob && sjob.key === pane.method ? ' ' + Math.round(sjob.steps / 0.48) + '%' : ''}`, 320, 40);
       }
     }
   }
   function runSection() {
     if (sjob && sjob.sig !== sectionSig(sjob.key)) { sjob.set.free(); sjob = null; }
     if (!sjob) {
-      const pane = shown().find(p => !sections[p.method] || sections[p.method].sig !== sectionSig(p.method));
+      const pane = shown().find(p => onScreen(p) && (!sections[p.method] || sections[p.method].sig !== sectionSig(p.method)));
       if (!pane || performance.now() < queueAt) return false;
       const key = pane.method, scene = build(key, params[key]);
       const plan = DL.section.plan(scene, params[key], sectionAxis(key), view.cut.offset);
       plan.fibre = METHODS[key].fibre;
-      sjob = { key, sig: sectionSig(key), scene, packed: tracer.pack(scene), plan, set: tracer.sensorSet(plan.sensors), steps: 0 };
+      sjob = { key, sig: sectionSig(key), scene, offset: view.cut.offset, packed: tracer.pack(scene), plan, set: tracer.sensorSet(plan.sensors), steps: 0 };
       paintSections();
     }
     for (let i = 0; i < 2 && sjob.steps < 48; i++, sjob.steps++) {
       tracer.step(sjob.set.buf, sjob.packed, { mode: 1, sky: 0, bounces: 5, spp: 4, sensors: sjob.set });
     }
-    if (sjob.steps === 8 || sjob.steps >= 48) {
+    if (sjob.steps % 16 === 8 || sjob.steps >= 48) {
       const image = (sections[sjob.key] && sections[sjob.key].image) || document.createElement('canvas');
       DL.section.draw(image, sjob.scene, sjob.plan, sjob.set.read());
       sections[sjob.key] = { sig: sjob.steps >= 48 ? sjob.sig : null, image };
@@ -100,17 +106,18 @@
     }
     return pane.floors;
   };
+  const outdoorOf = key => METHODS[key].fibre ? 100000 : view.outdoor;
+  const skyText = key => METHODS[key].fibre ? 'שמש ישירה ביום בהיר (הנחה: 100,000 לוקס)' : `שמיים מעוננים, ${view.outdoor.toLocaleString('en')} לוקס בחוץ (הנחה)`;
   function paintFloors() {
     if (view.display !== 'analysis' || view.mode !== 'cut') return;
     for (const pane of shown()) {
       const c = floorCanvas(pane), f = floors[pane.method], m = METHODS[pane.method];
       const stale = !f || f.sig !== floorSig(pane.method);
       c.setAttribute('aria-label', `רשת אור ברצפות: ${m.name}`);
-      const state = stale ? ' · מחשב…' : '';
+      const state = stale ? ` · מחשב…${fjob && fjob.key === pane.method ? ' ' + Math.round(fjob.steps / 0.64) + '%' : ''}` : '';
       if (f) {
         DL.analysis.draw(c, f.plan, f.values, {
-          outdoor: m.fibre ? 100000 : view.outdoor, max: view.luxMax, title: m.name + state,
-          subtitle: m.fibre ? 'שמש ישירה ביום בהיר (הנחה: 100,000 לוקס)' : `שמיים מעוננים, ${view.outdoor.toLocaleString('en')} לוקס בחוץ (הנחה)`,
+          outdoor: outdoorOf(pane.method), max: view.luxMax, title: m.name + state, subtitle: skyText(pane.method), legend: view.layout !== 'all',
         });
       } else {
         const ctx = c.getContext('2d');
@@ -124,7 +131,7 @@
     if (view.display !== 'analysis' || view.mode !== 'cut') return false;
     if (fjob && fjob.sig !== floorSig(fjob.key)) { fjob.set.free(); fjob = null; }
     if (!fjob) {
-      const pane = shown().find(p => !floors[p.method] || floors[p.method].sig !== floorSig(p.method));
+      const pane = shown().find(p => onScreen(p) && (!floors[p.method] || floors[p.method].sig !== floorSig(p.method)));
       if (!pane || performance.now() < queueAt) return false;
       const key = pane.method, scene = build(key, params[key]), plan = DL.analysis.plan(scene);
       fjob = { key, sig: floorSig(key), plan, packed: tracer.pack(scene), set: tracer.sensorSet(plan.sensors), steps: 0 };
@@ -132,7 +139,7 @@
     for (let i = 0; i < 2 && fjob.steps < 64; i++, fjob.steps++) {
       tracer.step(fjob.set.buf, fjob.packed, { mode: 1, sky: 0, bounces: 5, spp: 4, sensors: fjob.set });
     }
-    if (fjob.steps === 8 || fjob.steps >= 64) {
+    if (fjob.steps % 16 === 8 || fjob.steps >= 64) {
       floors[fjob.key] = { sig: fjob.steps >= 64 ? fjob.sig : null, plan: fjob.plan, values: fjob.set.read() };
       if (fjob.steps >= 64) { fjob.set.free(); fjob = null; }
       paintFloors();
@@ -158,7 +165,7 @@
     }
     return pane.eye;
   }
-  function drawEye(pane, buf, exposure) {
+  function drawEye(pane, buf, exposure, legend) {
     const [gray, lum] = eyeCanvases(pane), fibre = METHODS[pane.method].fibre;
     // fibres only work in direct sun (assumed 100,000 lux, 6 units in the engine); the rest under an overcast sky
     const scale = fibre ? 100000 / 6 : view.outdoor;
@@ -175,6 +182,7 @@
     tag(g, METHODS[pane.method].name, FULL[0] - 14, 26);
     tag(g, where, FULL[0] - 14, FULL[1] - 14);
     tag(c, fibre ? 'שמש ישירה, 100,000 לוקס (הנחה)' : `מעונן, ${view.outdoor.toLocaleString('en')} לוקס בחוץ (הנחה)`, FULL[0] - 14, 26);
+    if (view.layout === 'all' && !legend) return;
     const n = DL.colors.ramp.length;
     c.direction = 'ltr'; c.textAlign = 'left'; c.font = '14px system-ui';
     c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(8, 8, 86, n * 22 + 30);
@@ -207,7 +215,9 @@
     }
     if (job.steps === 16 || job.steps >= 64) summarise(job);
     if (job.steps >= 64) { job.set.free(); job = null; }
-    $('progress').textContent = job || queue.size ? `מחשב מספרים… ${job ? METHODS[job.key].name : ''}` : '';
+    const done = KEYS.length - queue.size - (job ? 1 - job.steps / 64 : 0);
+    $('progress').textContent = job || queue.size ? `מחשב מספרים… ${Math.round(100 * done / KEYS.length)}%${job ? ' (' + METHODS[job.key].name + ')' : ''}` : '';
+    $('csvTable').disabled = !!(job || queue.size);
   }
   function summarise(j) {
     const v = j.set.read(), by = {};
@@ -218,18 +228,151 @@
     table(); chart();
   }
   const pct = v => (100 * v).toFixed(v < 0.0995 ? (v < 0.00995 ? 2 : 1) : 0) + '%';
+  // [title, number to sort and colour by, text]
+  const COLS = [
+    ['קונקורס: ממוצע', r => r.concourse.mean, pct], ['קונקורס: שטח עם 2% ומעלה', r => r.concourse.lit, v => Math.round(v * 100) + '%'],
+    ['רציף: ממוצע', r => r.platform.mean, pct], ['רציף: הנקודה הבהירה', r => r.platform.max, pct],
+    ['רציף: שטח עם 2% ומעלה', r => r.platform.lit, v => Math.round(v * 100) + '%'],
+    ['בגובה העין: ממוצע', r => r.eye.mean, pct], ['בגובה העין: שיא', r => r.eye.max, pct],
+    ['פתח / איסוף ברחוב', r => r.area, v => Math.round(v) + ' מ"ר', 'plain'],
+    ['רציף: לוקס לכל 100 מ"ר פתח', (r, k) => METHODS[k].fibre || !r.area ? null : r.platform.mean * view.outdoor / r.area * 100, v => v.toFixed(v < 10 ? 1 : 0)],
+  ];
+  let sort = null, saved = null;
+  const value = (col, key) => results[key] ? COLS[col][1](results[key], key) : null;
+  const short = key => saved && results[key] && results[key].area < 185;     // cannot open 200 m2
   function table() {
-    const cols = [['קונקורס: ממוצע', r => pct(r.concourse.mean)], ['קונקורס: שטח עם 2% ומעלה', r => Math.round(r.concourse.lit * 100) + '%'],
-      ['רציף: ממוצע', r => pct(r.platform.mean)], ['רציף: הנקודה הבהירה', r => pct(r.platform.max)],
-      ['רציף: שטח עם 2% ומעלה', r => Math.round(r.platform.lit * 100) + '%'],
-      ['בגובה העין: ממוצע', r => pct(r.eye.mean)], ['בגובה העין: שיא', r => pct(r.eye.max)], ['פתח / איסוף ברחוב', r => Math.round(r.area) + ' מ"ר']];
-    let html = '<tr><th>שיטה</th>' + cols.map(c => `<th>${c[0]}</th>`).join('') + '</tr>';
-    for (const key of KEYS) {
-      const r = results[key], on = panes.findIndex(p => p.method === key);
-      html += `<tr class="${on >= 0 ? 'on on' + on : ''}"><th>${METHODS[key].name}${METHODS[key].fibre ? ' *' : ''}${on >= 0 ? ` <small>חלון ${on ? 'ב' : 'א'}</small>` : ''}</th>` +
-        cols.map(c => `<td>${r ? c[1](r) : '…'}</td>`).join('') + '</tr>';
+    const keys = [...KEYS];
+    // fibres stay at the bottom: their numbers are not on the same scale
+    if (sort) keys.sort((a, b) => !!METHODS[a].fibre - !!METHODS[b].fibre || sort.dir * ((value(sort.col, a) ?? -1) - (value(sort.col, b) ?? -1)));
+    // colours compare the overcast methods with each other; fibres are measured against the sun
+    const top = COLS.map((c, i) => Math.max(1e-9, ...KEYS.filter(k => !METHODS[k].fibre).map(k => value(i, k) || 0)));
+    let html = '<tr><th><button type="button" data-sort="-1">שיטה</button></th>' + COLS.map((c, i) =>
+      `<th aria-sort="${sort && sort.col === i ? (sort.dir < 0 ? 'descending' : 'ascending') : 'none'}"><button type="button" data-sort="${i}">${c[0]}${sort && sort.col === i ? (sort.dir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`).join('') + '</tr>';
+    for (const key of keys) {
+      const on = panes.findIndex(p => p.method === key), fibre = METHODS[key].fibre;
+      html += `<tr class="${on >= 0 ? 'on on' + on : ''}"><th>${METHODS[key].name}${fibre ? ' *' : ''}${on >= 0 ? ` <small>חלון ${on ? 'ב' : 'א'}</small>` : ''}${short(key) ? ' <small class="short">לא מגיע ל-200 מ"ר</small>' : ''}</th>` +
+        COLS.map((c, i) => {
+          if (!results[key]) return '<td>…</td>';
+          const v = value(i, key);
+          if (v === null) return '<td>—</td>';
+          if (fibre || c[3]) return `<td>${c[2](v)}</td>`;
+          const t = v / top[i];
+          return `<td style="background:${DL.colors.hex(t)};color:${t < 0.6 ? '#fff' : DL.colors.ink}">${c[2](v)}</td>`;
+        }).join('') + '</tr>';
     }
     $('compare').innerHTML = html;
+  }
+
+  // the same opening area for everyone, as far as each method can
+  const OPEN200 = {
+    trench: () => ({ W: 10, len: 20 }), glass: () => ({ W: 10, len: 20 }), cone: () => ({ top: 16 }), mesh: () => ({ D: 16 }),
+    top: p => ({ slit: { sw: 2, sl: 100 }, oculus: { od: 10 }, strips: { gw: 1, gl: 10, gn: 8 }, grid: { rows: 4, per: 28, hd: 1.5, hs: 2 } })[p.type],
+    shanghai: () => ({ type: 'spread', n: 6, w: 3.5, ratio: 2.75, gap: 15 }), mdlp: () => ({ D: 8 }),
+    anidolic: () => ({ W: 9, h: 2.4, accept: 25 }), lowline: () => ({ dc: 8, n: 4 }), ntu: () => ({ db: 0.8, n: 400 }),
+  };
+  function apply(next) {
+    KEYS.forEach(k => Object.assign(params[k], next(k)));
+    KEYS.forEach(changed);
+    panes.forEach(syncControls);
+  }
+  function open200() {
+    if (!saved) saved = Object.fromEntries(KEYS.map(k => [k, Object.assign({}, params[k])]));
+    $('restore').hidden = false;
+    apply(k => OPEN200[k](params[k]));
+  }
+  function restore() {
+    const back = saved;
+    saved = null;
+    $('restore').hidden = true;
+    apply(k => back[k]);
+  }
+
+  // ---------- one shared legend when all methods are shown ----------
+  function sharedLegend() {
+    const eye = view.mode === 'walk', n = DL.colors.ramp.length;
+    const label = i => eye ? +(view.cdMax * Math.pow(10, -3 * (1 - i / n))).toPrecision(2) : Math.round(view.luxMax * i / n);
+    $('sharedLegend').innerHTML = `<b>${eye ? 'cd/m²' : 'לוקס'}</b><span class="steps">` +
+      DL.colors.ramp.map((c, i) => `<span><i style="background:${c}"></i>${i === n - 1 ? '≥' : ''}${i === 0 ? 0 : label(i)}</span>`).join('') + '</span>';
+  }
+
+  // ---------- export ----------
+  // finish a calculation now, so that the file never holds a half-computed picture
+  function floorsOf(key) {
+    const f = floors[key];
+    if (f && f.sig === floorSig(key)) return f;
+    const scene = build(key, params[key]), plan = DL.analysis.plan(scene), packed = tracer.pack(scene), set = tracer.sensorSet(plan.sensors);
+    for (let i = 0; i < 64; i++) tracer.step(set.buf, packed, { mode: 1, sky: 0, bounces: 5, spp: 4, sensors: set });
+    floors[key] = { sig: floorSig(key), plan, values: set.read() };
+    set.free();
+    return floors[key];
+  }
+  function sectionImage(key, zoom) {
+    const scene = build(key, params[key]), plan = DL.section.plan(scene, params[key], sectionAxis(key), view.cut.offset);
+    plan.fibre = METHODS[key].fibre;
+    const packed = tracer.pack(scene), set = tracer.sensorSet(plan.sensors), image = document.createElement('canvas');
+    for (let i = 0; i < 48; i++) tracer.step(set.buf, packed, { mode: 1, sky: 0, bounces: 5, spp: 4, sensors: set });
+    DL.section.draw(image, scene, plan, set.read(), zoom);
+    set.free();
+    return image;
+  }
+  const paramText = key => METHODS[key].params.concat(COMMON).filter(d => !d.show || d.show(params[key])).map(d => {
+    const v = params[key][d.k];
+    return `${d.label}: ${d.options ? d.options[v] : d.unit === '%' ? Math.round(v * 100) + '%' : v + d.unit}`;
+  }).join(' · ');
+  const MODEL = 'מודל סכמטי של התחנה לפי תת"ל 101/א. אור בדגימת קרניים, בלי תאורה מלאכותית, לכלוך או ריהוט. לא נבדק מול Radiance או מדידה.';
+  const day = () => new Date().toISOString().slice(0, 10);
+
+  function exportPng(pane) {
+    const key = pane.method, m = METHODS[key], grid = view.display === 'analysis' && view.mode === 'cut';
+    let items, kind, sky;
+    if (grid) {
+      const f = floorsOf(key), c = document.createElement('canvas');
+      DL.analysis.draw(c, f.plan, f.values, { outdoor: outdoorOf(key), max: view.luxMax, title: '', subtitle: '', k: 1.5 });
+      items = [{ canvas: c, width: 1500 }, { canvas: sectionImage(key, 2), width: 940 }];
+      kind = 'אור על הרצפות (לוקס)'; sky = skyText(key);
+    } else if (eyeView()) {
+      if (!pane.eye || pane.dirty || Math.max(pane.full.frames, 0) < 100) return 'התמונה עוד מתחדדת, נסו שוב בעוד כמה שניות';
+      drawEye(pane, pane.full, Math.pow(2, view.stops), true);       // the file needs its own legend
+      items = pane.eye.map(c => ({ canvas: c, width: 1220 })).concat({ canvas: sectionImage(key, 2), width: 1220 });
+      kind = 'בגובה העין: תמונה אפורה ובהירות (cd/m²)'; sky = skyText(key);
+    } else {
+      items = [{ canvas: pane.canvas, width: 1220 }, { canvas: sectionImage(key, 2), width: 1220 }];
+      kind = 'הדמיה וחתך'; sky = view.sky === 'sun' ? 'ההדמיה: שמיים בהירים עם שמש (הערכה)' : 'שמיים מעוננים';
+    }
+    const blocks = [{ head: 'פרמטרים', text: paramText(key) },
+      { head: 'הנחות', text: `${sky}. ${MODEL} בחתך הצבע הוא אחוז מהאור בחוץ, בסולם לוגריתמי.` }];
+    if (m.src) blocks.push({ head: 'מקור והנחות השיטה', text: `${m.src} הנחה שלי: ${m.assume} ${m.url}` });
+    DL.export.png(DL.export.page({ title: m.name, subtitle: `תחנת רמלה מרכז · ${kind}`, items, blocks }), `ramla-light-${key}-${day()}.png`);
+    return '';
+  }
+
+  function csvGrid(key) {
+    const f = floorsOf(key), outdoor = outdoorOf(key);
+    const rows = [['שיטה', 'מפלס', 'x (מ\')', 'y (מ\')', 'מקדם אור יום %', 'לוקס']];
+    f.plan.cells.forEach((c, i) => rows.push([METHODS[key].name, LEVELS[c.lv].name, ((c.x0 + c.x1) / 2).toFixed(2), ((c.y0 + c.y1) / 2).toFixed(2),
+      (100 * f.values[i]).toFixed(4), (f.values[i] * outdoor).toFixed(1)]));
+    rows.push([], ['פרמטרים', paramText(key)], ['הנחות', `${skyText(key)}. ${MODEL}`]);
+    DL.export.csv(rows, `ramla-grid-${key}-${day()}.csv`);
+  }
+
+  function csvTable() {
+    const rows = [['שיטה'].concat(COLS.map(c => c[0]), 'פרמטרים')];
+    for (const key of KEYS) {
+      rows.push([METHODS[key].name].concat(COLS.map((c, i) => {
+        const v = value(i, key);
+        if (v === null) return '';
+        return i === 7 ? v.toFixed(1) : i === 8 ? v.toFixed(2) : (100 * v).toFixed(3);
+      }), paramText(key)));
+    }
+    rows.push([], ['יחידות', 'ערכי האור והשטח המואר באחוזים; פתח במ"ר; העמודה האחרונה בלוקס'],
+      ['הנחות', `שמיים מעוננים, ${view.outdoor} לוקס בחוץ. ${MODEL} בשיטות הסיבים (9, 10) האחוז הוא מאור השמש הישיר, ואינו בר השוואה לאחרות.`]);
+    DL.export.csv(rows, `ramla-methods-${day()}.csv`);
+  }
+
+  function save(kind, pane) {
+    $('saveNote').textContent = '';
+    const problem = kind === 'png' ? exportPng(pane) : csvGrid(pane.method);
+    if (problem) $('saveNote').textContent = problem;
   }
   function chart() {
     const c = $('eyeChart'), ctx = c.getContext('2d'), w = c.width, h = c.height, l = 70, r = 45, t = 24, b = 46;
@@ -259,8 +402,12 @@
     const key = pane.method, p = params[key];
     pane.controls.innerHTML = '';
     pane.rows = [];
+    let box = pane.controls;
     for (const d of METHODS[key].params.concat(COMMON)) {
-      if (d === COMMON[0]) pane.controls.insertAdjacentHTML('beforeend', '<div class="group">משותף: מיקום, עומק וחומרים</div>');
+      if (d === COMMON[0]) {
+        pane.controls.insertAdjacentHTML('beforeend', '<details class="common"><summary>משותף: מיקום, עומק וחומרים</summary><div class="controls"></div></details>');
+        box = pane.controls.querySelector('.common .controls');
+      }
       const row = document.createElement('label'); row.className = 'ctl';
       row.innerHTML = `<span>${d.label}</span>`;
       let input, out = null;
@@ -279,7 +426,7 @@
         p[d.k] = d.options ? input.value : Number(input.value);
         changed(key);
       });
-      pane.controls.append(row);
+      box.append(row);
       pane.rows.push({ d, row, input, out });
     }
   }
@@ -294,10 +441,11 @@
     const notes = [m.cases ? 'תקדימים: ' + m.cases : ''];
     const width = pane.method === 'trench' || pane.method === 'glass' ? p.W : pane.method === 'cone' ? p.bot : pane.method === 'mesh' ? p.D : 0;
     if (width > maxWidth(p.level)) notes.push('מתחת לקונקורס הפתח בתקרה מוגבל ל-10 מ\', כדי לעבור בין המנהרות.');
+    const open = !!pane.note.querySelector('details[open]');
     pane.note.textContent = notes.filter(Boolean).join(' · ');
     if (m.src) {
       const extra = m.fibre ? '<br><b>שימו לב:</b> בשמיים מעוננים אין כאן אור, כי ריכוז עובד רק בשמש ישירה. כדי לראות תמונה בוחרים "בהירים עם שמש". המספרים והחתך הם אחוז מאור השמש הישיר.' : '';
-      pane.note.insertAdjacentHTML('beforeend', `<span class="src"><b>מהמקור:</b> ${m.src}<br><b>הנחה שלי:</b> ${m.assume} <a href="${m.url}" target="_blank" rel="noopener">למקור</a>${extra}</span>`);
+      pane.note.insertAdjacentHTML('beforeend', `<details class="src"${open ? ' open' : ''}><summary>מקור והנחות</summary><b>מהמקור:</b> ${m.src}<br><b>הנחה שלי:</b> ${m.assume} <a href="${m.url}" target="_blank" rel="noopener">למקור</a>${extra}</details>`);
     }
   }
 
@@ -311,7 +459,7 @@
     tiles.filter(t => t.method === key).forEach(rebuild);
     queue.add(key); queueAt = performance.now() + 500;
     if (job && job.key === key) { job.set.free(); job = null; }
-    delete results[key]; table();
+    delete results[key]; $('csvTable').disabled = true; table();
     movedAt = performance.now();
   }
   const redraw = () => { [...panes, ...tiles].forEach(p => { p.dirty = true; }); movedAt = performance.now(); };
@@ -432,11 +580,11 @@
     const moving = performance.now() - movedAt < 180;
     const exposure = Math.pow(2, view.stops);
     const eye = eyeView();
-    const list = view.display === 'analysis' && !eye ? [] : shown();
-    if (eye) list.forEach(eyeCanvases);
+    if (eye) shown().forEach(eyeCanvases);
+    const list = view.display === 'analysis' && !eye ? [] : shown().filter(onScreen);
     turn = (turn + 1) % (list.length || 1);
     for (const [index, pane] of list.entries()) {
-      // five views take turns while nothing moves, to stay responsive
+      // the views take turns while nothing moves, to stay responsive
       if (view.layout === 'all' && !moving && !pane.dirty && index !== turn) continue;
       const buf = moving ? pane.low : pane.full;
       if (pane.dirty) { pane.full.reset(); pane.low.reset(); pane.dirty = false; }
@@ -504,8 +652,14 @@
   }
   document.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layout)));
   for (const pane of panes) {
-    for (const [v, m] of Object.entries(METHODS)) pane.select.add(new Option(m.name, v));
+    for (const [label, keys] of GROUPS) {
+      const group = document.createElement('optgroup');
+      group.label = label;
+      keys.forEach(k => group.append(new Option(METHODS[k].name, k)));
+      pane.select.append(group);
+    }
     pane.select.value = pane.method;
+    pane.el.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => save(b.dataset.save, pane)));
     pane.select.addEventListener('change', () => {
       pane.method = pane.select.value;
       buildControls(pane); syncControls(pane); rebuild(pane); table(); chart(); paintSections(); paintFloors();
@@ -533,11 +687,22 @@
     document.querySelectorAll('.grid-only').forEach(e => { e.hidden = !(view.display === 'analysis' && view.mode === 'cut'); });
     document.querySelectorAll('.eye-only').forEach(e => { e.hidden = !eyeView(); });
     document.querySelectorAll('.analysis-only').forEach(e => { e.hidden = view.display !== 'analysis'; });
+    $('sharedLegend').hidden = !(view.display === 'analysis' && view.layout === 'all');
+    sharedLegend();
     document.querySelectorAll('.sun-only').forEach(e => { e.hidden = view.display === 'analysis' || view.sky !== 'sun'; });
     const h = Math.floor(view.hour), m = Math.round((view.hour - h) * 60);
     $('hourOut').textContent = `${h}:${String(m).padStart(2, '0')}`;
   }
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { view.mode = b.dataset.mode; syncBar(); redraw(); paintFloors(); }));
+  $('open200').addEventListener('click', open200);
+  $('restore').addEventListener('click', restore);
+  $('csvTable').addEventListener('click', csvTable);
+  $('compare').addEventListener('click', e => {
+    const b = e.target.closest('[data-sort]'); if (!b) return;
+    const col = Number(b.dataset.sort);
+    sort = col < 0 ? null : { col, dir: sort && sort.col === col ? -sort.dir : -1 };
+    table();
+  });
   const bind = (id, fn) => $(id).addEventListener('input', e => { fn(e.target); syncBar(); redraw(); });
   bind('level', t => {
     view.level = t.value;
@@ -561,9 +726,9 @@
     view.display = b.dataset.display; syncBar(); redraw(); paintSections(); paintFloors();
   }));
   $('outdoor').addEventListener('change', e => { view.outdoor = Number(e.target.value); paintFloors(); });
-  $('luxMax').addEventListener('change', e => { view.luxMax = Number(e.target.value); paintFloors(); });
+  $('luxMax').addEventListener('change', e => { view.luxMax = Number(e.target.value); syncBar(); paintFloors(); });
   $('outdoor').addEventListener('change', () => redraw());
-  $('cdMax').addEventListener('change', e => { view.cdMax = Number(e.target.value); redraw(); });
+  $('cdMax').addEventListener('change', e => { view.cdMax = Number(e.target.value); syncBar(); redraw(); });
   bind('eyeStops', t => { view.stops = Number(t.value); $('stops').value = t.value; });
 
   // legend

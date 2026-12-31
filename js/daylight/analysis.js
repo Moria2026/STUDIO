@@ -35,8 +35,10 @@
 
   // o: { outdoor, max, title, subtitle }
   function draw(canvas, plan_, values, o) {
-    canvas.width = W; canvas.height = H;
+    const k = o.k || 1;
+    canvas.width = W * k; canvas.height = H * k;
     const ctx = canvas.getContext('2d'), ink = DL.colors.ink;
+    ctx.scale(k, k);
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     const P = (lv, x, y, up) => [50 + y * 4.3 + (x + L.halfIn) * 9, 420 + ORDER.indexOf(lv) * 390 - y * 1.6 + (x + L.halfIn) * 7.5 - (up || 0)];
     const path = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); };
@@ -70,6 +72,7 @@
     ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = ink;
     ctx.font = 'bold 38px SouthWest, system-ui, sans-serif'; ctx.fillText(o.title, W - 16, 46);
     ctx.font = '25px SouthWest, system-ui, sans-serif'; ctx.fillText(o.subtitle, W - 16, 86);
+    if (o.legend === false) return;          // one shared legend for all methods is on the page
     // stepped legend
     const n = DL.colors.ramp.length;
     ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.font = '24px system-ui';
@@ -77,7 +80,7 @@
     DL.colors.ramp.forEach((c, i) => {
       const y = 42 + (n - 1 - i) * 30;
       ctx.fillStyle = c; ctx.fillRect(16, y, 36, 30);
-      ctx.fillStyle = ink; ctx.fillText(lux(o.max * i / n) + (i === n - 1 ? ' ≤' : ''), 62, y + 23);
+      ctx.fillStyle = ink; ctx.fillText((i === n - 1 ? '≥ ' : '') + lux(o.max * i / n), 62, y + 23);
     });
   }
 

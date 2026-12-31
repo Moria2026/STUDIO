@@ -11,6 +11,20 @@
 .seg button:first-child { border-radius: 0 8px 8px 0; }
 .seg button:last-child { border-radius: 8px 0 0 8px; }
 .seg button.active { background: var(--brown); border-color: var(--brown); color: var(--paper); }
+.lab h2 button, #compare button { font: inherit; cursor: pointer; }
+.lab h2 button { font-size: .85rem; font-weight: 400; padding: 3px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.lab-bar button:disabled { opacity: .45; cursor: default; }
+#compare th button { border: 0; background: none; padding: 0; color: inherit; font-weight: 700; text-align: right; }
+#compare .short { display: block; font-weight: 400; color: var(--metro); }
+.warn-line { font-size: .85rem; color: var(--metro); margin: 0; }
+.shared-legend { position: sticky; top: 64px; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 6px 10px; margin-bottom: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font-size: .8rem; }
+.shared-legend .steps { display: flex; direction: ltr; flex: 1; max-width: 640px; }
+.shared-legend .steps span { flex: 1; text-align: left; }
+.shared-legend i { display: block; height: 12px; }
+.five .group-head { margin: 8px 0 0; }
+.common summary, .pane-note summary { cursor: pointer; }
+.common summary { margin-top: 10px; font-weight: 700; border-top: 1px solid var(--line); padding-top: 8px; }
+.common .controls { margin-top: 6px; }
 .walk-buttons { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .legend { display: inline-flex; }
 .hint { font-size: .85rem; color: var(--gray); margin: 0 0 12px; }
@@ -37,7 +51,6 @@
 .pane-note { font-size: .85rem; color: var(--brown); margin: 6px 0; min-height: 1.3em; }
 
 .controls { display: grid; gap: 4px; font-size: .92rem; }
-.controls .group { margin-top: 10px; font-weight: 700; border-top: 1px solid var(--line); padding-top: 8px; }
 .ctl { display: grid; grid-template-columns: 11em 1fr 4.5em; gap: 10px; align-items: center; }
 .ctl input { width: 100%; }
 .ctl select { grid-column: span 2; min-width: 0; }
