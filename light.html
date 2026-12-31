@@ -37,11 +37,21 @@
 
     <div id="app">
       <div class="lab-bar">
+        <div class="seg" role="group" aria-label="סוג התצוגה">
+          <button type="button" data-display="render">הדמיה</button>
+          <button type="button" data-display="analysis">ניתוח</button>
+        </div>
+        <label class="analysis-only">אור בחוץ
+          <select id="outdoor"><option value="5000">5,000 לוקס</option><option value="10000" selected>10,000 לוקס</option><option value="20000">20,000 לוקס</option></select>
+        </label>
+        <label class="analysis-only">ראש המקרא
+          <select id="luxMax"><option value="100">100 לוקס</option><option value="300">300 לוקס</option><option value="500" selected>500 לוקס</option><option value="2000">2,000 לוקס</option></select>
+        </label>
         <div class="seg" role="group" aria-label="תצוגה">
           <button type="button" data-layout="pair">שתיים להשוואה</button>
           <button type="button" data-layout="all">כל השיטות יחד</button>
         </div>
-        <div class="seg" role="group" aria-label="מבט">
+        <div class="seg render-only" role="group" aria-label="מבט">
           <button type="button" data-mode="cut">חתך</button>
           <button type="button" data-mode="walk">בגובה העין</button>
         </div>
@@ -51,7 +61,7 @@
         <label data-only="cut">הזזת החתך <input type="range" id="cutAt" min="-40" max="40" step="1" value="0"></label>
         <label data-only="cut"><input type="checkbox" id="soil"> להציג קרקע</label>
         <label data-only="cut"><input type="checkbox" id="aux" checked> אור עזר לקריאת המודל</label>
-        <label>מפלס
+        <label class="render-only">מפלס
           <select id="level"><option value="platform">רציף</option><option value="mezz">קומת ביניים</option><option value="concourse">קונקורס</option></select>
         </label>
         <span data-only="walk" class="walk-buttons">
@@ -62,7 +72,7 @@
           <button type="button" id="under">אל הפתח</button>
         </span>
       </div>
-      <div class="lab-bar">
+      <div class="lab-bar render-only">
         <label>שמיים
           <select id="sky"><option value="overcast">מעוננים</option><option value="sun">בהירים עם שמש</option></select>
         </label>
@@ -74,7 +84,8 @@
         <label><input type="checkbox" id="falseColor"> צבעים לפי כמות האור</label>
         <span id="legendBox" class="legend" hidden><canvas id="legend" width="220" height="30" aria-label="מקרא: מקדם אור יום באחוזים"></canvas></span>
       </div>
-      <p class="hint">גוררים כדי לסובב או להסתכל. בחתך גלגלת העכבר מקרבת. בגובה העין אפשר ללכת גם בחיצים, אחרי לחיצה על התמונה. התמונה מתחדדת כשלא נוגעים.<br>ליד כל הדמיה יש חתך דרך הפתח: הצבע הוא כמות האור בנקודה (אחוז מהאור בחוץ, בשמיים מעוננים, בסולם לוגריתמי), והחצים מראים לאן האור זורם. שלושת המספרים בצד ימין הם האור בגובה העין ליד הפתח, ולכן הם גבוהים מהממוצע למפלס שבטבלה.</p>
+      <p class="hint analysis-only">ברשת: כל ריבוע הוא 1.5 מ', והצבע הוא כמות האור בגובה הרצפה. הערך בלוקס הוא מקדם אור היום כפול האור בחוץ. בחתך הצבע הוא אחוז מהאור בחוץ.</p>
+      <p class="hint render-only">גוררים כדי לסובב או להסתכל. בחתך גלגלת העכבר מקרבת. בגובה העין אפשר ללכת גם בחיצים, אחרי לחיצה על התמונה. התמונה מתחדדת כשלא נוגעים.<br>ליד כל הדמיה יש חתך דרך הפתח: הצבע הוא כמות האור בנקודה (אחוז מהאור בחוץ, בשמיים מעוננים, בסולם לוגריתמי), והחצים מראים לאן האור זורם. שלושת המספרים בצד ימין הם האור בגובה העין ליד הפתח, ולכן הם גבוהים מהממוצע למפלס שבטבלה.</p>
 
       <div class="five" id="grid" hidden></div>
 
@@ -124,11 +135,13 @@
     </details>
   </main>
 
+  <script src="js/daylight/colors.js"></script>
   <script src="js/daylight/station.js"></script>
   <script src="js/daylight/methods.js"></script>
   <script src="js/daylight/experiments.js"></script>
   <script src="js/daylight/tracer.js"></script>
   <script src="js/daylight/section.js"></script>
+  <script src="js/daylight/analysis.js"></script>
   <script src="js/daylight/app.js"></script>
 </body>
 </html>

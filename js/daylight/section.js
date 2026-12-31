@@ -6,16 +6,9 @@
   const { L } = DL.station;
   const W = 640, H = 440, SCALE = 8.8, Z0 = 31, CELL = 0.75, PX = 2;
   const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-  const STOPS = [[0, [34, 24, 18]], [0.3, [84, 59, 43]], [0.55, [182, 123, 91]], [0.78, [207, 181, 155]], [1, [255, 250, 225]]];
   const LO = Math.log10(0.0001), HI = Math.log10(0.5);
 
-  function color(v) {
-    const t = Math.max(0, Math.min(1, (Math.log10(Math.max(v, 1e-6)) - LO) / (HI - LO)));
-    let i = 1;
-    while (i < STOPS.length - 1 && t > STOPS[i][0]) i++;
-    const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], f = (t - a) / (b - a);
-    return ca.map((c, k) => Math.round(c + (cb[k] - c) * f));
-  }
+  const color = v => DL.colors.rgb((Math.log10(Math.max(v, 1e-6)) - LO) / (HI - LO));
 
   function inRegion(r, x, y, z) {
     if (r.type === 'box') return x >= r.min[0] && x <= r.max[0] && y >= r.min[1] && y <= r.max[1] && z >= r.min[2] && z <= r.max[2];
@@ -87,10 +80,10 @@
       const p = f.world(a, z);
       let c;
       if (z > scene.ground) c = [250, 249, 246];
-      else if (scene.obstacles.some(o => o.type === 'box' && o.mat !== 'glass' && inBox(o, ...p))) c = [20, 14, 16];
+      else if (scene.obstacles.some(o => o.type === 'box' && o.mat !== 'glass' && inBox(o, ...p))) c = [140, 139, 135];
       else if (air(scene, p)) {
         const g = near(Math.floor((a - f.a0) / CELL), Math.floor((z - Z0) / CELL));
-        c = g ? color(g.mean) : [34, 24, 18];
+        c = g ? color(g.mean) : color(0);
       } else {
         const x = p[0], y = p[1];
         const shell = Math.abs(x) <= L.halfOut && z >= L.bottom - 1.5 && z <= L.roof && y >= -1 && y <= L.len + 1;
@@ -121,7 +114,7 @@
       const a = f.a0 + (i + 0.5) * CELL, z = Z0 + (j + 0.5) * CELL;
       const ua = va / len, uz = vz / len, tip = [a + ua * k / 2, z + uz * k / 2], tail = [a - ua * k / 2, z - uz * k / 2];
       const col = color(g.mean), dark = col[0] * 0.3 + col[1] * 0.6 + col[2] * 0.1 > 140;
-      const ink = dark ? '#221812' : '#FFFFFF';
+      const ink = dark ? DL.colors.ink : '#FFFFFF';
       line([tail, tip], ink, 1.4);
       line([[tip[0] - ua * 0.6 - uz * 0.35, tip[1] - uz * 0.6 + ua * 0.35], tip, [tip[0] - ua * 0.6 + uz * 0.35, tip[1] - uz * 0.6 - ua * 0.35]], ink, 1.4);
     }

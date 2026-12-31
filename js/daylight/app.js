@@ -12,6 +12,7 @@
 
   const params = Object.fromEntries(KEYS.map(k => [k, defaults(k)]));
   const view = {
+    display: 'render', outdoor: 10000, luxMax: 500,
     layout: 'pair', mode: 'cut', level: 'platform', sky: 'overcast', season: 0, hour: 12, stops: 6, falseColor: false,
     walk: { x: -3.2, y: 50, yaw: 0, pitch: 0.12 },
     cut: { axis: 'y', offset: 0, az: 0.35, el: 0.16, zoom: 1 },
@@ -85,6 +86,60 @@
     return true;
   }
 
+  // ---------- analysis view: coloured squares on the three floors ----------
+  const floors = {};                         // method -> { sig, plan, values }
+  let fjob = null;
+  const floorSig = key => JSON.stringify(params[key]);
+  const floorCanvas = pane => {
+    if (!pane.floors) {
+      pane.floors = document.createElement('canvas');
+      pane.floors.className = 'floors';
+      pane.floors.setAttribute('role', 'img');
+      pane.floors.width = 1000; pane.floors.height = 1400;
+      pane.section.before(pane.floors);
+    }
+    return pane.floors;
+  };
+  function paintFloors() {
+    if (view.display !== 'analysis') return;
+    for (const pane of shown()) {
+      const c = floorCanvas(pane), f = floors[pane.method], m = METHODS[pane.method];
+      const stale = !f || f.sig !== floorSig(pane.method);
+      c.setAttribute('aria-label', `רשת אור ברצפות: ${m.name}`);
+      const state = stale ? ' · מחשב…' : '';
+      if (f) {
+        DL.analysis.draw(c, f.plan, f.values, {
+          outdoor: m.fibre ? 100000 : view.outdoor, max: view.luxMax, title: m.name + state,
+          subtitle: m.fibre ? 'שמש ישירה ביום בהיר (הנחה: 100,000 לוקס)' : `שמיים מעוננים, ${view.outdoor.toLocaleString('en')} לוקס בחוץ (הנחה)`,
+        });
+      } else {
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = DL.colors.ink; ctx.font = '28px SouthWest, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
+        ctx.fillText(`${m.name}: מחשב את רשת הרצפות…`, c.width / 2, 60);
+      }
+    }
+  }
+  function runFloors() {
+    if (view.display !== 'analysis') return false;
+    if (fjob && fjob.sig !== floorSig(fjob.key)) { fjob.set.free(); fjob = null; }
+    if (!fjob) {
+      const pane = shown().find(p => !floors[p.method] || floors[p.method].sig !== floorSig(p.method));
+      if (!pane || performance.now() < queueAt) return false;
+      const key = pane.method, scene = build(key, params[key]), plan = DL.analysis.plan(scene);
+      fjob = { key, sig: floorSig(key), plan, packed: tracer.pack(scene), set: tracer.sensorSet(plan.sensors), steps: 0 };
+    }
+    for (let i = 0; i < 2 && fjob.steps < 64; i++, fjob.steps++) {
+      tracer.step(fjob.set.buf, fjob.packed, { mode: 1, sky: 0, bounces: 5, spp: 4, sensors: fjob.set });
+    }
+    if (fjob.steps === 8 || fjob.steps >= 64) {
+      floors[fjob.key] = { sig: fjob.steps >= 64 ? fjob.sig : null, plan: fjob.plan, values: fjob.set.read() };
+      if (fjob.steps >= 64) { fjob.set.free(); fjob = null; }
+      paintFloors();
+    }
+    return true;
+  }
+
   // ---------- numbers for all methods ----------
   const results = {}, queue = new Set(KEYS);
   let job = null, queueAt = 0;
@@ -94,16 +149,17 @@
     queue.delete(key);
     const scene = build(key, params[key]);
     job = { key, scene, packed: tracer.pack(scene), set: null, steps: 0 };
-    // no floor sensors over an opening: just below them there is air, not a slab
-    job.set = tracer.sensorSet(sensors(view.level).filter(q => q.set === 'eye' || !DL.section.air(scene, [q.p[0], q.p[1], q.p[2] - 0.2])));
+    // the same squares as the analysis view, so the table and the grid agree
+    const grid = DL.analysis.plan(scene);
+    job.set = tracer.sensorSet(grid.sensors.map((q, k) => Object.assign({ set: grid.cells[k].lv }, q)).concat(sensors(view.level).filter(q => q.set === 'eye')));
   }
   function runJob() {
     if (!job) { if (!queue.size || performance.now() < queueAt) return; startJob(); }
-    for (let i = 0; i < 3 && job.steps < 96; i++, job.steps++) {
-      tracer.step(job.set.buf, job.packed, { mode: 1, sky: 0, bounces: 5, spp: 8, sensors: job.set });
+    for (let i = 0; i < 2 && job.steps < 64; i++, job.steps++) {
+      tracer.step(job.set.buf, job.packed, { mode: 1, sky: 0, bounces: 5, spp: 4, sensors: job.set });
     }
-    if (job.steps === 24 || job.steps >= 96) summarise(job);
-    if (job.steps >= 96) { job.set.free(); job = null; }
+    if (job.steps === 16 || job.steps >= 64) summarise(job);
+    if (job.steps >= 64) { job.set.free(); job = null; }
     $('progress').textContent = job || queue.size ? `מחשב מספרים… ${job ? METHODS[job.key].name : ''}` : '';
   }
   function summarise(j) {
@@ -111,7 +167,7 @@
     j.set.list.forEach((s, i) => (by[s.set] || (by[s.set] = [])).push({ v: v[i], s: s.s }));
     const stat = a => ({ mean: a.reduce((t, q) => t + q.v, 0) / a.length, max: Math.max(...a.map(q => q.v)),
                          lit: a.filter(q => q.v >= 0.02).length / a.length });
-    results[j.key] = { concourse: stat(by.concourse), platform: stat(by.platform), eye: stat(by.eye), line: by.eye, area: j.scene.area, final: j.steps >= 96 };
+    results[j.key] = { concourse: stat(by.concourse), platform: stat(by.platform), eye: stat(by.eye), line: by.eye, area: j.scene.area, final: j.steps >= 64 };
     table(); chart();
   }
   const pct = v => (100 * v).toFixed(v < 0.0995 ? (v < 0.00995 ? 2 : 1) : 0) + '%';
@@ -328,8 +384,8 @@
     if (tracer.lost()) { $('progress').textContent = 'כרטיס המסך איבד את החיבור. צריך לרענן את הדף.'; return; }
     const moving = performance.now() - movedAt < 180;
     const exposure = Math.pow(2, view.stops);
-    const list = shown();
-    turn = (turn + 1) % list.length;
+    const list = view.display === 'analysis' ? [] : shown();
+    turn = (turn + 1) % (list.length || 1);
     for (const [index, pane] of list.entries()) {
       // five views take turns while nothing moves, to stay responsive
       if (view.layout === 'all' && !moving && !pane.dirty && index !== turn) continue;
@@ -346,7 +402,7 @@
       ctx.drawImage(tracer.present(buf, exposure), 0, 0, FULL[0], FULL[1]);
       overlay(ctx, pane, cam);
     }
-    if (!moving && !runSection()) runJob();
+    if (!moving && !runFloors() && !runSection()) runJob();
   }
 
   // ---------- input ----------
@@ -388,7 +444,7 @@
   [...panes, ...tiles].forEach(p => attach(p.canvas));
   function setLayout(layout) {
     view.layout = layout;
-    syncBar(); redraw(); paintSections();
+    syncBar(); redraw(); paintSections(); paintFloors();
   }
   document.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layout)));
   for (const pane of panes) {
@@ -396,7 +452,7 @@
     pane.select.value = pane.method;
     pane.select.addEventListener('change', () => {
       pane.method = pane.select.value;
-      buildControls(pane); syncControls(pane); rebuild(pane); table(); chart(); paintSections();
+      buildControls(pane); syncControls(pane); rebuild(pane); table(); chart(); paintSections(); paintFloors();
       movedAt = performance.now();
     });
   }
@@ -407,12 +463,16 @@
   });
 
   function syncBar() {
+    $('app').classList.toggle('analysis', view.display === 'analysis');
+    document.querySelectorAll('[data-display]').forEach(b => b.classList.toggle('active', b.dataset.display === view.display));
     document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === view.mode));
     document.querySelectorAll('[data-layout]').forEach(b => b.classList.toggle('active', b.dataset.layout === view.layout));
     $('pair').hidden = view.layout !== 'pair';
     $('grid').hidden = view.layout !== 'all';
-    document.querySelectorAll('[data-only]').forEach(e => { e.hidden = e.dataset.only !== view.mode; });
-    document.querySelectorAll('.sun-only').forEach(e => { e.hidden = view.sky !== 'sun'; });
+    document.querySelectorAll('[data-only]').forEach(e => { e.hidden = view.display === 'analysis' || e.dataset.only !== view.mode; });
+    document.querySelectorAll('.render-only').forEach(e => { e.hidden = view.display === 'analysis'; });
+    document.querySelectorAll('.analysis-only').forEach(e => { e.hidden = view.display !== 'analysis'; });
+    document.querySelectorAll('.sun-only').forEach(e => { e.hidden = view.display === 'analysis' || view.sky !== 'sun'; });
     const h = Math.floor(view.hour), m = Math.round((view.hour - h) * 60);
     $('hourOut').textContent = `${h}:${String(m).padStart(2, '0')}`;
   }
@@ -436,6 +496,11 @@
   bind('falseColor', t => { view.falseColor = t.checked; $('legendBox').hidden = !t.checked; });
   bind('aux', () => {});
   bind('soil', () => {});
+  document.querySelectorAll('[data-display]').forEach(b => b.addEventListener('click', () => {
+    view.display = b.dataset.display; syncBar(); redraw(); paintSections(); paintFloors();
+  }));
+  $('outdoor').addEventListener('change', e => { view.outdoor = Number(e.target.value); paintFloors(); });
+  $('luxMax').addEventListener('change', e => { view.luxMax = Number(e.target.value); paintFloors(); });
 
   // legend
   const lg = $('legend').getContext('2d');
@@ -452,6 +517,6 @@
   panes.forEach(p => { buildControls(p); syncControls(p); rebuild(p); });
   tiles.forEach(rebuild);
   syncBar(); table(); chart();
-  DL.debug = { view, params, panes, results, tracer };
+  DL.debug = { view, params, panes, results, tracer, floors };
   frame();
 })();
