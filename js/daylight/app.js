@@ -1,0 +1,398 @@
+// לשונית "אור יום": מצלמה, ממשק, שני חלונות להשוואה וטבלת מספרים.
+(function () {
+  'use strict';
+  const DL = window.DL;
+  const { L, LEVELS, sensors } = DL.station;
+  const { METHODS, COMMON, defaults, build, maxWidth } = DL.methods;
+  const KEYS = Object.keys(METHODS);
+  const $ = id => document.getElementById(id);
+
+  const tracer = DL.tracer.create();
+  if (!tracer) { $('unsupported').hidden = false; $('app').hidden = true; return; }
+
+  const params = Object.fromEntries(KEYS.map(k => [k, defaults(k)]));
+  const view = {
+    layout: 'pair', mode: 'cut', level: 'platform', sky: 'overcast', season: 0, hour: 12, stops: 6, falseColor: false,
+    walk: { x: -3.2, y: 50, yaw: 0, pitch: 0.12 },
+    cut: { axis: 'y', offset: 0, az: 0.35, el: 0.16, zoom: 1 },
+  };
+  const FULL = [640, 440], LOW = [320, 220], TARGET = 700;
+  let movedAt = 0;
+
+  // ---------- panes ----------
+  const panes = [...document.querySelectorAll('.pane')].map((el, i) => ({
+    el, i, method: i ? 'cone' : 'glass', canvas: el.querySelector('canvas'), note: el.querySelector('.pane-note'),
+    controls: el.querySelector('.controls'), select: el.querySelector('.method'),
+    scene: null, packed: null, full: tracer.buffer(...FULL), low: tracer.buffer(...LOW), dirty: true,
+  }));
+
+  // ---------- all five together: one small view per method, same camera ----------
+  const tiles = KEYS.map(key => {
+    const el = document.createElement('figure');
+    el.innerHTML = `<figcaption><span>${METHODS[key].name}</span> <button type="button">פרמטרים</button></figcaption>` +
+      `<canvas width="640" height="440" tabindex="0" aria-label="מודל התחנה: ${METHODS[key].name}"></canvas>`;
+    $('grid').append(el);
+    el.querySelector('button').addEventListener('click', () => {       // open this method in window A
+      panes[0].select.value = key;
+      panes[0].select.dispatchEvent(new Event('change'));
+      setLayout('pair');
+      panes[0].el.scrollIntoView({ behavior: 'smooth' });
+    });
+    return { method: key, canvas: el.querySelector('canvas'), scene: null, packed: null,
+             full: tracer.buffer(480, 330), low: tracer.buffer(240, 165), dirty: true };
+  });
+  const shown = () => view.layout === 'all' ? tiles : panes;
+  let turn = 0;
+
+  // ---------- numbers for all methods ----------
+  const results = {}, queue = new Set(KEYS);
+  let job = null, queueAt = 0;
+
+  function startJob() {
+    const key = queue.values().next().value;
+    queue.delete(key);
+    const scene = build(key, params[key]);
+    job = { key, scene, packed: tracer.pack(scene), set: tracer.sensorSet(sensors(view.level)), steps: 0 };
+  }
+  function runJob() {
+    if (!job) { if (!queue.size || performance.now() < queueAt) return; startJob(); }
+    for (let i = 0; i < 3 && job.steps < 96; i++, job.steps++) {
+      tracer.step(job.set.buf, job.packed, { mode: 1, sky: 0, bounces: 5, spp: 8, sensors: job.set });
+    }
+    if (job.steps === 24 || job.steps >= 96) summarise(job);
+    if (job.steps >= 96) { job.set.free(); job = null; }
+    $('progress').textContent = job || queue.size ? `מחשב מספרים… ${job ? METHODS[job.key].name : ''}` : '';
+  }
+  function summarise(j) {
+    const v = j.set.read(), by = {};
+    j.set.list.forEach((s, i) => (by[s.set] || (by[s.set] = [])).push({ v: v[i], s: s.s }));
+    const stat = a => ({ mean: a.reduce((t, q) => t + q.v, 0) / a.length, max: Math.max(...a.map(q => q.v)),
+                         lit: a.filter(q => q.v >= 0.02).length / a.length });
+    results[j.key] = { concourse: stat(by.concourse), platform: stat(by.platform), eye: stat(by.eye), line: by.eye, area: j.scene.area, final: j.steps >= 96 };
+    table(); chart();
+  }
+  const pct = v => (100 * v).toFixed(v < 0.0995 ? (v < 0.00995 ? 2 : 1) : 0) + '%';
+  function table() {
+    const cols = [['קונקורס: ממוצע', r => pct(r.concourse.mean)], ['קונקורס: שטח עם 2% ומעלה', r => Math.round(r.concourse.lit * 100) + '%'],
+      ['רציף: ממוצע', r => pct(r.platform.mean)], ['רציף: הנקודה הבהירה', r => pct(r.platform.max)],
+      ['רציף: שטח עם 2% ומעלה', r => Math.round(r.platform.lit * 100) + '%'],
+      ['בגובה העין: ממוצע', r => pct(r.eye.mean)], ['בגובה העין: שיא', r => pct(r.eye.max)], ['פתח ברחוב', r => Math.round(r.area) + ' מ"ר']];
+    let html = '<tr><th>שיטה</th>' + cols.map(c => `<th>${c[0]}</th>`).join('') + '</tr>';
+    for (const key of KEYS) {
+      const r = results[key], on = panes.findIndex(p => p.method === key);
+      html += `<tr class="${on >= 0 ? 'on on' + on : ''}"><th>${METHODS[key].name}${on >= 0 ? ` <small>חלון ${on ? 'ב' : 'א'}</small>` : ''}</th>` +
+        cols.map(c => `<td>${r ? c[1](r) : '…'}</td>`).join('') + '</tr>';
+    }
+    $('compare').innerHTML = html;
+  }
+  function chart() {
+    const c = $('eyeChart'), ctx = c.getContext('2d'), w = c.width, h = c.height, l = 70, r = 20, t = 24, b = 46;
+    ctx.clearRect(0, 0, w, h);
+    const lines = panes.map(p => results[p.method] && results[p.method].line);
+    const ymax = Math.max(0.005, ...lines.filter(Boolean).flat().map(q => q.v)) * 1.1;
+    const X = s => l + s / L.len * (w - l - r), Y = v => h - b - v / ymax * (h - t - b);
+    ctx.font = '20px SouthWest, system-ui, sans-serif'; ctx.fillStyle = '#543B2B'; ctx.strokeStyle = '#D6D5D1'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const v = ymax * i / 4;
+      ctx.beginPath(); ctx.moveTo(l, Y(v)); ctx.lineTo(w - r, Y(v)); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(pct(v), l - 8, Y(v) + 6);
+    }
+    ctx.textAlign = 'center';
+    for (let s = 0; s <= L.len; s += 25) ctx.fillText(s + ' מ\'', X(s), h - 16);
+    lines.forEach((pts, i) => {
+      if (!pts) return;
+      ctx.strokeStyle = ctx.fillStyle = i ? '#F037B0' : '#543B2B'; ctx.lineWidth = 3; ctx.beginPath();
+      pts.forEach((q, j) => j ? ctx.lineTo(X(q.s), Y(q.v)) : ctx.moveTo(X(q.s), Y(q.v)));
+      ctx.stroke(); ctx.textAlign = 'right';
+      ctx.fillText(`חלון ${i ? 'ב' : 'א'}: ${METHODS[panes[i].method].name}`, w - r, t + i * 24);
+    });
+  }
+
+  // ---------- controls ----------
+  function buildControls(pane) {
+    const key = pane.method, p = params[key];
+    pane.controls.innerHTML = '';
+    pane.rows = [];
+    for (const d of METHODS[key].params.concat(COMMON)) {
+      if (d === COMMON[0]) pane.controls.insertAdjacentHTML('beforeend', '<div class="group">משותף: מיקום, עומק וחומרים</div>');
+      const row = document.createElement('label'); row.className = 'ctl';
+      row.innerHTML = `<span>${d.label}</span>`;
+      let input, out = null;
+      if (d.options) {
+        input = document.createElement('select');
+        for (const [v, n] of Object.entries(d.options)) input.add(new Option(n, v));
+        row.append(input);
+      } else {
+        input = document.createElement('input');
+        Object.assign(input, { type: 'range', min: d.min, max: d.max, step: d.step });
+        out = document.createElement('output');
+        row.append(input, out);
+      }
+      input.value = p[d.k];
+      input.addEventListener('input', () => {
+        p[d.k] = d.options ? input.value : Number(input.value);
+        changed(key);
+      });
+      pane.controls.append(row);
+      pane.rows.push({ d, row, input, out });
+    }
+  }
+  function syncControls(pane) {
+    const p = params[pane.method];
+    for (const { d, row, input, out } of pane.rows) {
+      input.value = p[d.k];
+      row.hidden = !!d.show && !d.show(p);
+      if (out) out.textContent = d.unit === '%' ? Math.round(p[d.k] * 100) + '%' : p[d.k] + d.unit;
+    }
+    const notes = [METHODS[pane.method].cases ? 'תקדימים: ' + METHODS[pane.method].cases : ''];
+    const width = pane.method === 'trench' || pane.method === 'glass' ? p.W : pane.method === 'cone' ? p.bot : pane.method === 'mesh' ? p.D : 0;
+    if (width > maxWidth(p.level)) notes.push('מתחת לקונקורס הפתח בתקרה מוגבל ל-10 מ\', כדי לעבור בין המנהרות.');
+    pane.note.textContent = notes.filter(Boolean).join(' · ');
+  }
+
+  function rebuild(pane) {
+    pane.scene = build(pane.method, params[pane.method]);
+    pane.packed = tracer.pack(pane.scene);
+    pane.dirty = true;
+  }
+  function changed(key) {
+    for (const pane of panes) if (pane.method === key) { syncControls(pane); rebuild(pane); }
+    tiles.filter(t => t.method === key).forEach(rebuild);
+    queue.add(key); queueAt = performance.now() + 500;
+    if (job && job.key === key) { job.set.free(); job = null; }
+    delete results[key]; table();
+    movedAt = performance.now();
+  }
+  const redraw = () => { [...panes, ...tiles].forEach(p => { p.dirty = true; }); movedAt = performance.now(); };
+
+  // ---------- camera ----------
+  const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
+  const scale = (a, k) => a.map(v => v * k);
+
+  function camera(pane) {
+    const aspect = FULL[1] / FULL[0];
+    let eye, fwd, tan, cut = null;
+    if (view.mode === 'walk') {
+      const w = view.walk;
+      eye = [w.x, w.y, LEVELS[view.level].z + 1.6];
+      fwd = [Math.sin(w.yaw) * Math.cos(w.pitch), Math.cos(w.yaw) * Math.cos(w.pitch), Math.sin(w.pitch)];
+      tan = Math.tan(40 * Math.PI / 180);
+    } else {
+      const c = view.cut, { az, el } = c;
+      let target, dir, dist;
+      if (c.axis === 'y') {
+        const at = params[pane.method].pos + c.offset;
+        target = [0, at, 57]; dist = 108 * c.zoom;
+        dir = [Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)];
+        cut = { axis: 1, value: at };
+      } else {
+        target = [0, 75, 56]; dist = 200 * c.zoom;
+        dir = [Math.cos(az) * Math.cos(el), Math.sin(az) * Math.cos(el), Math.sin(el)];
+        cut = { axis: 2, value: c.offset * 0.2 };
+      }
+      eye = target.map((v, i) => v + dir[i] * dist);
+      fwd = scale(dir, -1);
+      tan = Math.tan(19 * Math.PI / 180);
+    }
+    const r = norm(cross(fwd, [0, 0, 1])), u = cross(r, fwd);
+    return { eye, fwd, right: scale(r, tan), up: scale(u, tan * aspect), r, u, tan, aspect, cut };
+  }
+
+  function sunDir() {
+    const rad = Math.PI / 180, lat = 31.93 * rad, dec = view.season * rad, H = (view.hour - 12) * 15 * rad;
+    const east = -Math.cos(dec) * Math.sin(H), north = Math.cos(lat) * Math.sin(dec) - Math.sin(lat) * Math.cos(dec) * Math.cos(H);
+    const up = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H);
+    return [east * 0.7806 - north * 0.6251, east * 0.6251 + north * 0.7806, up];
+  }
+
+  // ---------- drawing over the image: levels, tunnels, canopy ----------
+  function overlay(ctx, pane, cam) {
+    const [w, h] = FULL;
+    const project = p => {
+      const v = sub(p, cam.eye), z = dot(v, cam.fwd);
+      return z <= 0.5 ? null : [w / 2 + dot(v, cam.r) / z / cam.tan * w / 2, h / 2 - dot(v, cam.u) / z / (cam.tan * cam.aspect) * h / 2];
+    };
+    const line = pts => {
+      ctx.beginPath();
+      pts.map(project).forEach((q, i) => q && (i ? ctx.lineTo(...q) : ctx.moveTo(...q)));
+      ctx.stroke();
+    };
+    const label = (text, p, align) => {
+      const q = project(p); if (!q) return;
+      ctx.textAlign = align || 'right';
+      const tw = ctx.measureText(text).width, x = align === 'left' ? q[0] : q[0] - tw;
+      ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.fillRect(x - 3, q[1] - 11, tw + 6, 15);
+      ctx.fillStyle = '#000'; ctx.fillText(text, q[0], q[1]);
+    };
+    ctx.font = '12px SouthWest, system-ui, sans-serif'; ctx.direction = 'rtl';
+    if (view.mode === 'walk') {
+      label(`${LEVELS[view.level].name} +${LEVELS[view.level].z.toFixed(2)} · ${Math.round(view.walk.y)} מ' מתחילת התחנה`, null || [
+        cam.eye[0] + cam.fwd[0] * 5 - cam.r[0] * cam.tan * 4.6 - cam.u[0] * cam.tan * cam.aspect * 4.6,
+        cam.eye[1] + cam.fwd[1] * 5 - cam.r[1] * cam.tan * 4.6 - cam.u[1] * cam.tan * cam.aspect * 4.6,
+        cam.eye[2] + cam.fwd[2] * 5 - cam.r[2] * cam.tan * 4.6 - cam.u[2] * cam.tan * cam.aspect * 4.6], 'left');
+      return;
+    }
+    const s = pane.scene, p = params[pane.method], cross_ = view.cut.axis === 'y', at = cam.cut.value;
+    const onCut = (a, z) => cross_ ? [a, at, z] : [at, a, z];
+    const marks = [['רחוב', s.ground], ['גג התחנה', L.roof], ['קונקורס', L.concourse], ['קומת ביניים', L.mezz], ['רציף', L.platform], ['תחתית', L.bottom]];
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 0.8; ctx.setLineDash([4, 4]);
+    for (const [name, z] of marks) {
+      line(cross_ ? [onCut(-21, z), onCut(-13.2, z)] : [onCut(10, z), onCut(26, z)]);
+      label(`${name} +${z.toFixed(2)}`, onCut(cross_ ? -21 : 10, z), cross_ ? 'right' : 'left');
+    }
+    ctx.setLineDash([]);
+    if (cross_) {
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2;
+      for (const x of [-L.track, L.track]) line(Array.from({ length: 33 }, (_, i) => onCut(x + L.tubeR * Math.cos(i / 16 * Math.PI), L.tubeZ + L.tubeR * Math.sin(i / 16 * Math.PI))));
+      label(`עומק הרציף ${(s.ground - L.platform).toFixed(1)} מ'`, onCut(21, (s.ground + L.platform) / 2), 'right');
+      ctx.strokeStyle = '#F037B0'; ctx.lineWidth = 1; line([onCut(17, s.ground), onCut(17, L.platform)]);
+    }
+    if (s.canopy.shape >= 0) {                                  // glass roof above street level
+      const r = s.portals[0], g = s.ground, hh = s.canopy.h;
+      ctx.strokeStyle = '#2E78C8'; ctx.lineWidth = 1.6;
+      if (cross_) {
+        const y = Math.max(r.cy - r.hy, Math.min(at, r.cy + r.hy));
+        if (s.canopy.shape === 1) line(Array.from({ length: 21 }, (_, i) => { const u = i / 10 - 1; return [r.cx + u * r.hx, y, g + hh * (1 - u * u)]; }));
+        else line([[r.cx - r.hx, y, g], [r.cx, y, g + hh], [r.cx + r.hx, y, g]]);
+      } else {
+        const z = g + hh, inset = s.canopy.shape === 2 ? r.hy : 0;
+        line([[0, r.cy - r.hy, g], [0, r.cy - r.hy + inset, z], [0, r.cy + r.hy - inset, z], [0, r.cy + r.hy, g]]);
+      }
+    }
+    label(`${METHODS[pane.method].name} · ${p.level === 'platform' ? 'עד הרציף' : p.level === 'mezz' ? 'עד קומת הביניים' : 'עד הקונקורס'}`, onCut(0, s.ground + 16), 'right');
+  }
+
+  // ---------- render loop ----------
+  function frame() {
+    requestAnimationFrame(frame);
+    if (tracer.lost()) { $('progress').textContent = 'כרטיס המסך איבד את החיבור. צריך לרענן את הדף.'; return; }
+    const moving = performance.now() - movedAt < 180;
+    const exposure = Math.pow(2, view.stops);
+    const list = shown();
+    turn = (turn + 1) % list.length;
+    for (const [index, pane] of list.entries()) {
+      // five views take turns while nothing moves, to stay responsive
+      if (view.layout === 'all' && !moving && !pane.dirty && index !== turn) continue;
+      const buf = moving ? pane.low : pane.full;
+      if (pane.dirty) { pane.full.reset(); pane.low.reset(); pane.dirty = false; }
+      if (!moving && buf.frames >= TARGET) continue;
+      const cam = camera(pane);
+      tracer.step(buf, pane.packed, {
+        mode: 0, camera: cam, cut: cam.cut, sky: view.sky === 'sun' ? 2 : 0, sun: sunDir(), exposure,
+        aux: view.mode === 'cut' && $('aux').checked && !view.falseColor ? 0.12 : 0,
+        falseColor: view.falseColor, bounces: moving ? 2 : 5,
+      });
+      const ctx = pane.canvas.getContext('2d');
+      ctx.drawImage(tracer.present(buf, exposure), 0, 0, FULL[0], FULL[1]);
+      overlay(ctx, pane, cam);
+    }
+    if (!moving) runJob();
+  }
+
+  // ---------- input ----------
+  function step(forward, side) {
+    const w = view.walk, half = LEVELS[view.level].halfWalk;
+    w.x = Math.max(-half, Math.min(half, w.x + Math.sin(w.yaw) * forward + Math.cos(w.yaw) * side));
+    w.y = Math.max(1, Math.min(L.len - 1, w.y + Math.cos(w.yaw) * forward - Math.sin(w.yaw) * side));
+    redraw();
+  }
+  function attach(c) {
+    let last = null;
+    c.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); c.focus({ preventScroll: true }); });
+    c.addEventListener('pointerup', () => { last = null; });
+    c.addEventListener('pointercancel', () => { last = null; });
+    c.addEventListener('pointermove', e => {
+      if (!last) return;
+      const dx = e.clientX - last[0], dy = e.clientY - last[1];
+      last = [e.clientX, e.clientY];
+      if (view.mode === 'walk') {
+        view.walk.yaw -= dx * 0.004;
+        view.walk.pitch = Math.max(-1.3, Math.min(1.45, view.walk.pitch + dy * 0.004));
+      } else {
+        view.cut.az = Math.max(-1.1, Math.min(1.1, view.cut.az - dx * 0.006));
+        view.cut.el = Math.max(-0.1, Math.min(1.2, view.cut.el + dy * 0.006));
+      }
+      redraw();
+    });
+    c.addEventListener('wheel', e => {
+      if (view.mode !== 'cut') return;
+      e.preventDefault();
+      view.cut.zoom = Math.max(0.35, Math.min(2.2, view.cut.zoom * Math.exp(e.deltaY * 0.001)));
+      redraw();
+    }, { passive: false });
+    c.addEventListener('keydown', e => {
+      const m = { ArrowUp: [2, 0], KeyW: [2, 0], ArrowDown: [-2, 0], KeyS: [-2, 0], ArrowLeft: [0, -1], KeyA: [0, -1], ArrowRight: [0, 1], KeyD: [0, 1] }[e.code];
+      if (m && view.mode === 'walk') { e.preventDefault(); step(...m); }
+    });
+  }
+  [...panes, ...tiles].forEach(p => attach(p.canvas));
+  function setLayout(layout) {
+    view.layout = layout;
+    syncBar(); redraw();
+  }
+  document.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layout)));
+  for (const pane of panes) {
+    for (const [v, m] of Object.entries(METHODS)) pane.select.add(new Option(m.name, v));
+    pane.select.value = pane.method;
+    pane.select.addEventListener('change', () => {
+      pane.method = pane.select.value;
+      buildControls(pane); syncControls(pane); rebuild(pane); table(); chart();
+      movedAt = performance.now();
+    });
+  }
+  document.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => step(...b.dataset.move.split(',').map(Number))));
+  $('under').addEventListener('click', () => {
+    Object.assign(view.walk, { x: -3.2, y: Math.max(1, params[shown()[0].method].pos - 16), yaw: 0.1, pitch: 0.42 });
+    redraw();
+  });
+
+  function syncBar() {
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === view.mode));
+    document.querySelectorAll('[data-layout]').forEach(b => b.classList.toggle('active', b.dataset.layout === view.layout));
+    $('pair').hidden = view.layout !== 'pair';
+    $('grid').hidden = view.layout !== 'all';
+    document.querySelectorAll('[data-only]').forEach(e => { e.hidden = e.dataset.only !== view.mode; });
+    document.querySelectorAll('.sun-only').forEach(e => { e.hidden = view.sky !== 'sun'; });
+    const h = Math.floor(view.hour), m = Math.round((view.hour - h) * 60);
+    $('hourOut').textContent = `${h}:${String(m).padStart(2, '0')}`;
+  }
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { view.mode = b.dataset.mode; syncBar(); redraw(); }));
+  const bind = (id, fn) => $(id).addEventListener('input', e => { fn(e.target); syncBar(); redraw(); });
+  bind('level', t => {
+    view.level = t.value;
+    view.walk.x = Math.max(-LEVELS[t.value].halfWalk, Math.min(LEVELS[t.value].halfWalk, view.walk.x));
+    KEYS.forEach(k => { queue.add(k); delete results[k]; });     // the eye line moves with the level
+    if (job) { job.set.free(); job = null; }
+    table();
+  });
+  bind('cutAxis', t => { view.cut.axis = t.value; view.cut.offset = 0; $('cutAt').value = 0; view.cut.az = t.value === 'y' ? 0.35 : 0.2; view.cut.zoom = 1; });
+  bind('cutAt', t => { view.cut.offset = Number(t.value); });
+  bind('sky', t => {                                        // the eye closes by two stops in sunlight
+    view.stops += t.value === 'sun' ? -2 : 2; view.sky = t.value; $('stops').value = view.stops;
+  });
+  bind('season', t => { view.season = Number(t.value); });
+  bind('hour', t => { view.hour = Number(t.value); });
+  bind('stops', t => { view.stops = Number(t.value); });
+  bind('falseColor', t => { view.falseColor = t.checked; $('legendBox').hidden = !t.checked; });
+  bind('aux', () => {});
+
+  // legend
+  const lg = $('legend').getContext('2d');
+  const STOPS = [[0, '#221812'], [0.18, '#543B2B'], [0.4, '#B67B5B'], [0.7, '#CFB59B'], [1, '#FFFAE1']];
+  const grad = lg.createLinearGradient(0, 0, 220, 0);
+  STOPS.forEach(([t, c]) => grad.addColorStop(t, c));
+  lg.fillStyle = grad; lg.fillRect(0, 0, 220, 14);
+  lg.fillStyle = '#000'; lg.font = '12px system-ui';
+  for (const v of [0, 0.01, 0.02, 0.05, 0.1, 0.25]) {
+    lg.textAlign = v === 0 ? 'left' : v === 0.25 ? 'right' : 'center';
+    lg.fillText(Math.round(v * 100) + (v === 0.25 ? '%+' : ''), Math.sqrt(v / 0.25) * 220, 27);
+  }
+
+  panes.forEach(p => { buildControls(p); syncControls(p); rebuild(p); });
+  tiles.forEach(rebuild);
+  syncBar(); table(); chart();
+  DL.debug = { view, params, panes, results, tracer };
+  frame();
+})();

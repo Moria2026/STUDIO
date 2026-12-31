@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-  <link rel="stylesheet" href="css/fonts.css">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>אור יום | המטרו ברמלה</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/mobile.css"><link rel="stylesheet" href="css/chapters.css?v=studio-r11"><script defer src="js/site.js?v=studio-r11"></script>
   <link rel="stylesheet" href="css/light.css">
 </head>
 <body>
@@ -14,13 +14,14 @@
       <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">תפריט</button>
       <nav class="site-nav" id="site-nav" aria-label="ניווט ראשי">
         <ul>
-        <li><a href="index.html">שער</a></li>
-        <li><a href="metro.html">המטרו</a></li>
+        <li><a href="metro.html#1" class="site-entry-link" aria-label="חזרה למסך הכניסה" title="מסך הכניסה"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4 12L10 6l6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li><a href="metro.html#3">המטרו</a></li>
         <li><a href="settling.html">התמקמות</a></li>
         <li><a href="history.html">היסטוריה</a></li>
         <li><a href="cut.html">חתך</a></li>
         <li><a href="participate.html">השתתפות</a></li>
         <li><a href="light.html" aria-current="page">אור יום</a></li>
+        <li><a href="identity.html">זהות בעיני התושבים</a></li>
         </ul>
       </nav>
     </div>
@@ -28,68 +29,95 @@
 
   <main class="lab">
     <div class="page-head">
-      <h1>אור יום אל תת הקרקע</h1>
-      <p>שני חללים זה לצד זה. משנים פרמטר בכל אחד ומשווים. גוררים את המודל כדי לסובב.</p>
+      <h1>אור יום בתחנת רמלה מרכז</h1>
+      <p>חמש דרכים להכניס אור אל התחנה. בוחרים שיטה בכל חלון, משנים פרמטרים ומשווים מאותה נקודת מבט.</p>
     </div>
 
-    <div class="lab-bar">
-      <label>שמיים
-        <select id="sky">
-          <option value="overcast">מעוננים (CIE)</option>
-          <option value="uniform">אחידים</option>
-        </select>
-      </label>
-      <label>כיוון ההליכה
-        <select id="walk">
-          <option value="y+">לאורך החלל, קדימה</option>
-          <option value="y-">לאורך החלל, אחורה</option>
-          <option value="x-">לרוחב, אל דופן החצר</option>
-          <option value="x+">לרוחב, מדופן החצר והלאה</option>
-        </select>
-      </label>
-      <button type="button" class="btn secondary" id="copy">העתקת א אל ב</button>
-      <div class="legend" aria-label="מקרא: מקדם אור יום באחוזים">
-        <span>מקדם אור יום</span><canvas id="legend" width="220" height="30"></canvas>
+    <p id="unsupported" class="warn" hidden>הדפדפן או כרטיס המסך לא תומכים ב-WebGL2 עם חישוב מדויק, ולכן המודל לא יכול לרוץ כאן.</p>
+
+    <div id="app">
+      <div class="lab-bar">
+        <div class="seg" role="group" aria-label="תצוגה">
+          <button type="button" data-layout="pair">שתיים להשוואה</button>
+          <button type="button" data-layout="all">כל החמש יחד</button>
+        </div>
+        <div class="seg" role="group" aria-label="מבט">
+          <button type="button" data-mode="cut">חתך</button>
+          <button type="button" data-mode="walk">בגובה העין</button>
+        </div>
+        <label data-only="cut">חתך
+          <select id="cutAxis"><option value="y">לרוחב התחנה</option><option value="x">לאורך התחנה</option></select>
+        </label>
+        <label data-only="cut">הזזת החתך <input type="range" id="cutAt" min="-40" max="40" step="1" value="0"></label>
+        <label data-only="cut"><input type="checkbox" id="aux" checked> אור עזר לקריאת המודל</label>
+        <label>מפלס
+          <select id="level"><option value="platform">רציף</option><option value="mezz">קומת ביניים</option><option value="concourse">קונקורס</option></select>
+        </label>
+        <span data-only="walk" class="walk-buttons">
+          <button type="button" data-move="3,0">קדימה</button>
+          <button type="button" data-move="-3,0">אחורה</button>
+          <button type="button" data-move="0,-1.5">שמאלה</button>
+          <button type="button" data-move="0,1.5">ימינה</button>
+          <button type="button" id="under">אל הפתח</button>
+        </span>
       </div>
+      <div class="lab-bar">
+        <label>שמיים
+          <select id="sky"><option value="overcast">מעוננים</option><option value="sun">בהירים עם שמש</option></select>
+        </label>
+        <label class="sun-only">עונה
+          <select id="season"><option value="23.44">21 ביוני</option><option value="0" selected>שוויון</option><option value="-23.44">21 בדצמבר</option></select>
+        </label>
+        <label class="sun-only">שעה (שמש) <input type="range" id="hour" min="6" max="18" step="0.25" value="12"> <output id="hourOut"></output></label>
+        <label>הסתגלות העין <input type="range" id="stops" min="3" max="11" step="0.25" value="6"></label>
+        <label><input type="checkbox" id="falseColor"> צבעים לפי כמות האור</label>
+        <span id="legendBox" class="legend" hidden><canvas id="legend" width="220" height="30" aria-label="מקרא: מקדם אור יום באחוזים"></canvas></span>
+      </div>
+      <p class="hint">גוררים כדי לסובב או להסתכל. בחתך גלגלת העכבר מקרבת. בגובה העין אפשר ללכת גם בחיצים, אחרי לחיצה על התמונה. התמונה מתחדדת כשלא נוגעים.</p>
+
+      <div class="five" id="grid" hidden></div>
+
+      <div class="pair" id="pair">
+        <section class="pane">
+          <h2>חלון א <select class="method" aria-label="שיטה בחלון א"></select></h2>
+          <canvas width="640" height="440" tabindex="0" aria-label="מודל תלת-ממדי של התחנה, חלון א"></canvas>
+          <p class="pane-note"></p>
+          <div class="controls"></div>
+        </section>
+        <section class="pane">
+          <h2>חלון ב <select class="method" aria-label="שיטה בחלון ב"></select></h2>
+          <canvas width="640" height="440" tabindex="0" aria-label="מודל תלת-ממדי של התחנה, חלון ב"></canvas>
+          <p class="pane-note"></p>
+          <div class="controls"></div>
+        </section>
+      </div>
+
+      <h2>כל השיטות במספרים <small id="progress"></small></h2>
+      <p>מקדם אור יום: כמה אחוזים מהאור שבחוץ מגיעים לנקודה. מחושב בשמיים מעוננים, גם כשהתמונה מציגה שמש.</p>
+      <div class="table-wrap"><table id="compare"></table></div>
+
+      <h3>בגובה העין, לאורך התחנה</h3>
+      <p>אור שמגיע לעין (1.6 מ') של מי שהולכים לכיוון צפון-מזרח, במפלס שנבחר למעלה.</p>
+      <canvas id="eyeChart" width="1100" height="300" aria-label="גרף אור בגובה העין לאורך התחנה בשתי השיטות שנבחרו"></canvas>
     </div>
-
-    <div class="pair">
-      <section class="space" data-key="A">
-        <h2>חלל א <small class="status"></small></h2>
-        <canvas class="view" width="1040" height="820" aria-label="מודל תלת-ממדי של חלל א"></canvas>
-        <div class="controls"></div>
-      </section>
-      <section class="space" data-key="B">
-        <h2>חלל ב <small class="status"></small></h2>
-        <canvas class="view" width="1040" height="820" aria-label="מודל תלת-ממדי של חלל ב"></canvas>
-        <div class="controls"></div>
-      </section>
-    </div>
-
-    <h2>השוואה</h2>
-    <div class="table-wrap"><table id="compare"></table></div>
-
-    <h3>חתך דרך האור: ברצפה, לאורך קו האמצע</h3>
-    <canvas id="profile" width="1100" height="320" aria-label="גרף מקדם אור יום ברצפה בשני החללים"></canvas>
-
-    <h3>בגובה העין: אור בכיוון ההליכה</h3>
-    <p>כמה אור מגיע לעין (גובה 1.6 מ') של מי שהולכים בקו האמצע ומסתכלים קדימה. הקו הכחול במודל מראה את המסלול.</p>
-    <canvas id="eye" width="1100" height="320" aria-label="גרף אור בגובה העין לאורך ההליכה בשני החללים"></canvas>
 
     <details class="note">
-      <summary>מה החישוב עושה ומה לא</summary>
+      <summary>מה המודל כולל, ומה לא</summary>
       <ul>
-        <li>מקדם אור יום = האור בנקודה כאחוז מהאור על משטח אופקי פתוח בחוץ. אין כאן שמש ישירה, שעה או תאריך.</li>
-        <li>החישוב דוגם קרני אור (מונטה קרלו) עם החזרות, ולכן יש בו רעש קטן. הפרש של פחות מחצי אחוז אינו משמעותי.</li>
-        <li>האור בגובה העין הוא עוצמת אור על מישור אנכי, לא בהירות המשטחים שרואים ולא סנוור. מחקר בקניון תת־קרקעי בסוג'ואו (Sui ואחרים, 2025) מצא שבהירות בשדה הראייה מנבאת נוחות טוב יותר מעוצמה אנכית.</li>
-        <li>בלי זכוכית, לכלוך, סורגים, עובי תקרה או ריהוט. המציאות כהה יותר.</li>
-        <li>נבדק מול נוסחה לפתח עליון בלי החזרות (8.3% ו-3.7%). לא נבדק מול תוכנת תאורה כמו Radiance ולא מול מדידה.</li>
+        <li><b>מידות:</b> לפי תת"ל 101/א, חתך 1-1: קופסה ברוחב 26.3 מ', גג +58.53, קונקורס +50.43, קומת ביניים +43.48, רציף +36.43, תחתית +33.38. הרחוב מעל התחנה +75.00. אורך 150 מ' לפי המודל בריינו.</li>
+        <li><b>סתירה במקורות:</b> תסקיר ההשפעה על הסביבה (2020) מתאר את רמלה מרכז כתחנה צרה בכרייה (NATM). החתך הרשמי מציג קופסה רחבה, והמודל לפי החתך. צריך לברר מול נת"ע.</li>
+        <li><b>סכמטי:</b> עובי התקרות, פתחי התקרות, המדרגות הנעות, הרכבת והאנשים. הכניסות המשופעות אינן במודל.</li>
+        <li><b>האור:</b> דגימת קרניים עם החזרות, בלי תאורה מלאכותית, לכלוך או ריהוט, ולכן המציאות צפויה להיות שונה. לא נבדק מול Radiance או מדידה.</li>
+        <li><b>שמש:</b> עוצמת השמש והשמיים הבהירים היא הערכה לצורך הדמיה. החזרות שמש ממראה מקורבות ונראות מגורגרות.</li>
+        <li><b>אור עזר:</b> בחתך אפשר להוסיף אור שאינו אור יום, כדי לקרוא את המודל. הוא לא נכלל במספרים.</li>
+        <li><b>לא נבדק:</b> עשן ואש בחלל פתוח בין הרציף לרחוב, תשתיות, עתיקות, והקו החום שעובר בסמוך.</li>
       </ul>
     </details>
   </main>
 
-  <script src="js/site.js"></script>
-  <script src="js/light-engine.js"></script>
-  <script src="js/light.js"></script>
+  <script src="js/daylight/station.js"></script>
+  <script src="js/daylight/methods.js"></script>
+  <script src="js/daylight/tracer.js"></script>
+  <script src="js/daylight/app.js"></script>
 </body>
 </html>
