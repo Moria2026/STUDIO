@@ -11,6 +11,9 @@
   };
   L.bed = L.rail - 0.17;
 
+  // מפלס לתצוגה: ביחס לרחוב שמעל התחנה (0.00). החישובים נשארים ברום מוחלט.
+  DL.levelText = (z, street) => '\u2066' + (z - street < -0.005 ? '-' : '') + Math.abs(z - street).toFixed(2) + '\u2069';
+
   const LEVELS = {
     concourse: { name: 'קונקורס', z: L.concourse, top: L.roof - L.roofSlab, halfWalk: 11 },
     mezz: { name: 'קומת ביניים', z: L.mezz, top: L.concourse - L.slab, halfWalk: 11 },

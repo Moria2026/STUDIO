@@ -597,7 +597,7 @@
     };
     ctx.font = '12px SouthWest, system-ui, sans-serif'; ctx.direction = 'rtl';
     if (view.mode === 'walk') {
-      label(`${LEVELS[view.level].name} +${LEVELS[view.level].z.toFixed(2)} · ${Math.round(view.walk.y)} מ' מתחילת התחנה`, null || [
+      label(`${LEVELS[view.level].name} ${DL.levelText(LEVELS[view.level].z, pane.scene.ground)} · ${Math.round(view.walk.y)} מ' מתחילת התחנה`, null || [
         cam.eye[0] + cam.fwd[0] * 5 - cam.r[0] * cam.tan * 4.6 - cam.u[0] * cam.tan * cam.aspect * 4.6,
         cam.eye[1] + cam.fwd[1] * 5 - cam.r[1] * cam.tan * 4.6 - cam.u[1] * cam.tan * cam.aspect * 4.6,
         cam.eye[2] + cam.fwd[2] * 5 - cam.r[2] * cam.tan * 4.6 - cam.u[2] * cam.tan * cam.aspect * 4.6], 'left');
@@ -609,7 +609,7 @@
     ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 0.8; ctx.setLineDash([4, 4]);
     for (const [name, z] of marks) {
       line(cross_ ? [onCut(-21, z), onCut(-13.2, z)] : [onCut(10, z), onCut(26, z)]);
-      label(`${name} +${z.toFixed(2)}`, onCut(cross_ ? -21 : 10, z), cross_ ? 'right' : 'left');
+      label(`${name} ${DL.levelText(z, s.ground)}`, onCut(cross_ ? -21 : 10, z), cross_ ? 'right' : 'left');
     }
     ctx.setLineDash([]);
     if (s.duct) {                                               // outline of the mirrored duct

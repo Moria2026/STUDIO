@@ -175,7 +175,7 @@
       ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillRect(x - 3, y - 12, w + 6, 16);
       ctx.fillStyle = '#000'; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillText(text, x + w, y);
     };
-    for (const [name, z] of [['רחוב', scene.ground], ['קונקורס', L.concourse], ['ביניים', L.mezz], ['רציף', L.platform]]) tag(`${name} +${z.toFixed(2)}`, 8, Y(z) - 2);
+    for (const [name, z] of [['רחוב', scene.ground], ['קונקורס', L.concourse], ['ביניים', L.mezz], ['רציף', L.platform]]) tag(`${name} ${DL.levelText(z, scene.ground)}`, 8, Y(z) - 2);
     // value at eye height under the opening
     const centreA = f.cross ? 0 : f.mid;
     for (const z of [L.concourse, L.mezz, L.platform]) {
